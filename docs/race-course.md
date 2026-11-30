@@ -4,6 +4,8 @@ A **race course** is a property of a run (`docs/runs.md`): the player marks a re
 
 Source: `src/config/race.ts` (every number), `src/sim/race/RaceCourse.ts` (system), `src/render/race/RaceCourseView.ts`, `src/render/meshes/buildings/raceHuts.ts`, the Racer row in `src/config/guestTypes.ts`.
 
+Note (0.9.1): a Park Jam day (`docs/snow-park.md`) shares the one event day a week with race days.
+
 ## Buildings
 | Building | Size | Cost / upkeep | Unlock | Notes |
 |---|---|---|---|---|

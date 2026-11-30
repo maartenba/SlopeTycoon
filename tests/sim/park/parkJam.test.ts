@@ -6,6 +6,17 @@ import { absDay, advanceTo, nextSaturday, prepareCourse, mainRun } from '../race
 import { parkFixture, freestylers } from './helpers';
 import type { ParkInfo } from '../../../src/sim/park/SnowPark';
 
+import { buildEventsView } from '../../../src/ui/eventsFormat';
+describe('Park Jam day events card (0.9.1)', () => {
+  it('lists the park with dates, blockers and the booked jam as upcoming', () => {
+    const { s, id } = parkFixture(2, 61); s.setRunPark(id, true); s.tick(1);
+    const today = absDay(s), v = buildEventsView(s.events, today, s.game.money, { raceDay: s.raceDay, courses: s.race.courses(), courseName: (c) => s.courseName(c), jam: { parkJam: s.parkJam, parks: s.park.parks(), parkName: (p) => s.parkName(p) } });
+    expect(v.parkJamCard!.parks.length).toBe(1); expect(v.parkJamCard!.options[id]!.some((o) => !o.blocker)).toBe(true);
+    s.bookParkJam(id, nextSaturday(s));
+    const v2 = buildEventsView(s.events, today, s.game.money, { raceDay: s.raceDay, courses: s.race.courses(), courseName: (c) => s.courseName(c), jam: { parkJam: s.parkJam, parks: s.park.parks(), parkName: (p) => s.parkName(p) } });
+    expect(v2.upcoming.some((u) => u.id === `parkJam:${id}` && u.cancellable)).toBe(true);
+  });
+});
 describe('Park Jam day (0.9.1)', () => {
   it('books on a winter weekend only, 2 days ahead, shares the one event day a week with race days, paid', () => {
     const { s, id } = parkFixture(2, 61);

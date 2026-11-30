@@ -78,7 +78,7 @@ export const PARK = {
     /** Riders in the field (inclusive range), +campaignField while the Snowboard Park Jam promotion is running. */
     field: [14, 22] as readonly [number, number], campaignField: 4,
     /** Entry fee per rider (income `recreation`). A Saturday is worth more than the day's prize pool: the guard is `earnCapVsSaturday`. */
-    entryFee: 10,
+    entryFee: 8,
     /** Spectators (existing guests walking to the park foot): cap, +campaignSpectators with the promotion; hard ceiling 40. */
     spectators: 16, campaignSpectators: 4, maxSpectators: 40,
     /** Spectators are drawn from this many tiles around the foot of the park. */

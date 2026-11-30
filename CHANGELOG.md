@@ -2,6 +2,17 @@
 
 All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Highlights
+
+- **Park Jam day**: book a freestyle contest on your snow park for a winter weekend (Events, $2,500, level 3). The park closes to everyone else from 10:00 to 14:00, a field of riders lands tricks on it, guests walk down to the foot of the park to watch, a sponsor pays, and the winner and the judges' score go into the news and the run's inspector.
+- **Higher airs**: freestylers now climb the kicker, leave the lip and fly a long, high arc before landing, with spins on the bigger jumps; boxes and rails are ridden on top.
+- **A Halfpipe that reads**: orange coping, a dark steel-blue channel, riders at the size of normal guests, and a pipe that lies on the slope, so most small maps have a site for it.
+- **Features keep clear of buildings**: kickers, boxes and rails no longer land on snow cannons or other buildings beside the run; they shift one tile or are left out.
+
+Added: the Park Jam day (`ParkJam`, `snowPark` save module v2: older saves load with no jam), `analysis:park -- --jam 1`, the `park:sanity` Park Jam story. A Park Jam day shares the one event day a week with race days. Balance: no golden moved.
+
 ## [0.9.0] - 2026-11-25 (pre-release)
 
 ### Highlights

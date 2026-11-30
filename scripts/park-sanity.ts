@@ -184,10 +184,10 @@ try {
     await focus(10, 0.785398, 'pipe'); await shot('halfpipe');
     // freestylers in the air: step until one is within a feature's reach, then freeze
     const air = await page.evaluate(() => { const s = (window as any).__slope, sim = s.sim, st = sim.guestSim.store, pv = s.parkView, out = { h: 0, spin: 0, slide: false }; sim.guestSim.spawner.rateMult = 10; s.loop.setSpeed(1); let g = 0, hit = -1, hh = 0;
-      while (g++ < 1500 && hit < 0) { s.loop.advance(1); pv.update(0.5); for (let i = 0; i < st.limit; i++) if (st.alive[i] && st.type[i] === 16 && pv.airFor(st.x[i], st.y[i], st.id[i], out) && out.h > 0.25) { hit = i; hh = out.h; break; } }
-      s.loop.setSpeed(0); if (hit >= 0) { const c2 = s.renderer.controls; c2.target.set(st.x[hit], st.z[hit], st.y[hit]); c2.zoom = 1; c2.zoomBy(16); c2.yaw = 0.785398; } return { hit, hh, g }; });
+      while (g++ < 3000 && hit < 0) { s.loop.advance(1); pv.update(0.5); for (let i = 0; i < st.limit; i++) if (st.alive[i] && st.type[i] === 16 && pv.airFor(st.x[i], st.y[i], st.id[i], out) && out.h > 0.5) { hit = i; hh = out.h; break; } }
+      s.loop.setSpeed(0); if (hit >= 0) { const c2 = s.renderer.controls; c2.target.set(st.x[hit], s.grid.getCorner(Math.round(st.x[hit]), Math.round(st.y[hit])) * 0.5 + hh, st.y[hit]); c2.zoom = 1; c2.zoomBy(14); c2.yaw = 0.785398; } return { hit, hh, g }; });
     console.log(JSON.stringify(air));
-    check('a freestyler was caught in an air (hop > 0.25) for the close-up', air.hit >= 0, air);
+    check('a freestyler was caught in an air (peak > 0.5) for the close-up', air.hit >= 0, air);
     await shot('air-close');
     await focus(7, 0.785398); await shot('riders');
     // worn vs shaped

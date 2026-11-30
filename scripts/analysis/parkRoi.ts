@@ -7,6 +7,7 @@ import { createSim, type Sim } from '../../src/game/createSim';
 import { placeBuilding } from '../../src/sim/PlaceBuilding';
 import { Layer } from '../../src/world/Networks';
 import { FREESTYLER_TYPE } from '../../src/config/guestTypes';
+import { PARK } from '../../src/config/park';
 import { DAYS_PER_YEAR } from '../../src/config/balance';
 
 const argv = process.argv.slice(2);
@@ -42,6 +43,36 @@ function year(s: Sim): { income: number; expense: number; arrivals: number; laps
   return { ...t, laps: s.park.total };
 }
 const money = (n: number): string => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
+
+/**
+ * Park Jam day guard (0.9.1, docs/snow-park.md "Park Jam day"): `npm run analysis:park -- --jam 1`. Per seed and colour two identical resorts (same seed, a park groomed daily) run to a winter
+ * Saturday; one books a Park Jam day there. The day's income (every ledger category; the booking cost is an expense, reported separately) is compared with the control's
+ * (the mean of three Saturdays): the guard is `PARK.jam.earnCapVsSaturday` (1.5x).
+ */
+if (arg('jam', '0') === '1') {
+  const absDay = (s: Sim): number => s.game.date.year * DAYS_PER_YEAR + s.game.date.day;
+  const incomeDay = (s: Sim, day: number): number => { while (absDay(s) < day) s.tick(1); const a = s.economy.lifetimeIncome(); while (absDay(s) === day) s.tick(1); return s.economy.lifetimeIncome() - a; };
+  let worst = 0;
+  for (const [name, stored] of [['blue', 1], ['red', 2], ['black', 3]] as const) for (const seed of SEEDS) {
+    const mkRun = (book: boolean): { s: Sim; sat: number; id: number } | null => {
+      const s = mk(seed); s.game.date.day = Number(arg('day', '120')); s.progression.unlockAll = true;
+      const n = s.size; s.networks.paint(Layer.Ski, main(s).tiles.map((t) => ({ x: t % n, y: (t / n) | 0 })), stored); s.tick(240 * 3);
+      const id = s.names.pisteId(main(s)); if (!s.setRunPark(id, true).ok) return null;
+      let d = absDay(s) + 3; while (((d % 7) + 7) % 7 !== 5) d++;
+      if (book && s.bookParkJam(id, d)) throw new Error('park jam refused');
+      return { s, sat: d, id };
+    };
+    const a = mkRun(false), b = mkRun(true);
+    if (!a || !b) { console.log(`${name} seed ${seed}: park not possible`); continue; }
+    const run = (r: { s: Sim; sat: number; id: number }): number => { while (absDay(r.s) < r.sat) { for (const t of main(r.s).tiles) r.s.ops.quality.groom(t); r.s.tick(1); } return incomeDay(r.s, r.sat); };
+    const jam = run(b), first = run(a); let sum = first;
+    for (let k = 1; k <= 2; k++) { while (absDay(a.s) < a.sat + 7 * k - 1) { for (const t of main(a.s).tiles) a.s.ops.quality.groom(t); a.s.tick(1); } sum += incomeDay(a.s, a.sat + 7 * k); }
+    const normal = sum / 3, res = b.s.parkJam.results[0], ratio = normal > 0 ? jam / normal : 0; worst = Math.max(worst, ratio);
+    console.log(`${name.padEnd(5)} seed ${seed}: normal Saturday (mean of 3) ${money(normal)} park jam day ${money(jam)} x${ratio.toFixed(2)} (fees+sponsor ${money(res?.earned ?? 0)}, spectators ${res?.spectators ?? 0}, field ${res?.field ?? 0}, cost -$2,500)`);
+  }
+  console.log(`\nWorst park jam day / Saturday ratio ${worst.toFixed(2)} (guard ${PARK.jam.earnCapVsSaturday})`);
+  process.exit(worst <= PARK.jam.earnCapVsSaturday ? 0 : 1);
+}
 
 let sumPark = 0, sumPipe = 0, cnt = 0;
 for (const seed of SEEDS) {

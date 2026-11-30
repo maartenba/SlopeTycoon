@@ -25,8 +25,10 @@ export function halfpipe(b: PartBuilder, w: number, h: number): void {
   const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false });
   g.translate(0, 0, -len / 2);
   // 0.9.1 contrast: the walls are a cool blue-grey (not the white of the snow around), the floor a darker steel blue, the coping a wide orange bar, a dark kerb under each outer wall: it reads as a channel on white snow.
-  b.add(g, 'stone', 0xb4c8de, 0, 0, 0);
-  b.box(0, 0.065, 0, flat * 2 + 0.16, 0.03, len - 0.04, 0x4f76a6, 'wood'); // the floor top sits 0.015 above the extruded floor (0.06): no coplanar faces
+  b.add(g, 'stone', 0x7e9fc6, 0, 0, 0);
+  b.box(0, 0.065, 0, flat * 2 + 0.16, 0.03, len - 0.04, 0x2c5a96, 'wood'); // the floor top sits 0.015 above the extruded floor (0.06): no coplanar faces
+  // vertical steel-blue strips where the floor meets the walls: vertical faces keep their colour under the roof-snow shader (upward faces all turn white), so the channel reads from the iso camera
+  for (const sx of [-1, 1]) b.box(sx * (flat + 0.02), 0.11, 0, 0.04, 0.14, len - 0.1, 0x2c5a96, 'wood');
   // coping: a blue bar along each lip
   for (const sx of [-1, 1]) {
     b.box(sx * (half + 0.0), wallH - 0.015, 0, 0.16, 0.07, len + 0.06, 0xf08a24, 'wood');
