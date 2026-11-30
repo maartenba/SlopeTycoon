@@ -32,6 +32,8 @@ export interface AmbienceState {
   lifts: number;
   /** Buildings (village) proximity 0..1. */
   buildings: number;
+  /** Thermal Spa proximity 0..1 (0.9.2): the nearest OPEN spa; absent / 0 = none. Drives the lapping layer at PROX.spa.level of the pond level, even under winter ice. */
+  spa?: number;
   /** Chapel proximity 0..1 (0.7.1). Present only while a connected chapel exists: the village hour chime then sounds from the chapel instead of from any building. Absent = the old behaviour. */
   chapel?: number;
   /** Cows near the camera. */
@@ -134,7 +136,7 @@ export function ambienceMix(s: AmbienceState): AmbienceMix {
   const crowd = crowdLevel * (0.5 + 0.5 * close) * (1 - 0.8 * night) * quiet;
   const lift = clamp01(s.lifts) * (0.2 + 0.8 * close) * (1 - 0.5 * night);
   const iced = s.iceFrozen ?? winter; // pond lapping: silent under winter ice (the probe passes the real global freeze)
-  const water = pondLevel(s.water, s.zoom, iced) * (spring ? 1 : 0.8);
+  const water = Math.max(pondLevel(s.water, s.zoom, iced) * (spring ? 1 : 0.8), (s.spa ?? 0) * PROX.spa.level * pondLevel(1, s.zoom, false)); // + an open spa (never frozen)
   const { brook: stream, rush: rapids } = streamLevels({ dist: s.streamDist, cls: s.streamCls, zoom: s.zoom, frozen: s.iceFrozen ?? false }) ;
   const apres = apresLevel(s.apres ?? 0, s.zoom) * (1 - wet * 0.3);
   const snowcat = clamp01(s.snowcat) * night * (0.4 + 0.6 * close);

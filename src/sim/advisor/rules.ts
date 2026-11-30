@@ -405,6 +405,16 @@ export const RULES: readonly Rule[] = [
     if (sim.buildings.all().some((b) => b.type === 'chapel') || sim.progression.locked('building', 'chapel') || sim.game.money < BUILDINGS.chapel!.cost + (c.shown ? 1_000 : 2_500)) return null;
     return { id: 'chapel.suggest', severity: 'info', ...TEXT.chapelSuggest(), panel: { drawer: 'buildings', item: 'chapel' } };
   }),
+  // Thermal Spa (0.9.2, docs/spa.md): a cold-season suggestion when couples and seniors make up a good share of the guests and no spa stands; names a spring site when the map has one.
+  rule('spa.build', 1, (c) => {
+    const sim = c.sim, st = sim.guestSim.store;
+    if (c.season !== 'winter' || st.count < (c.shown ? 20 : 30) || sim.rating.stars < 3) return null;
+    if (sim.buildings.all().some((b) => b.type === 'spa') || sim.progression.locked('building', 'spa') || sim.game.money < BUILDINGS.spa!.cost + (c.shown ? 2_000 : 5_000)) return null;
+    let n = 0, fit = 0;
+    for (let i = 0; i < st.limit; i++) if (st.alive[i]) { n++; if (st.type[i] === GuestType.Couple || st.type[i] === 8) fit++; } // 8 = Senior
+    if (n < 10 || fit < 0.3 * n) return null;
+    return { id: 'spa.build', severity: 'info', ...TEXT.spaBuild(sim.rivers.natural.length > 0), panel: { drawer: 'buildings', item: 'spa' } };
+  }),
   rule('chapel.wedding', 1, (c) => {
     const r = c.sim.wedding.rec;
     return r ? { id: 'chapel.wedding', severity: 'info', ...TEXT.chapelWedding(), target: { x: Math.floor(r.cx), y: Math.floor(r.cy) } } : null;

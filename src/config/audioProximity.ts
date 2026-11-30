@@ -21,6 +21,8 @@ export const PROX = {
   },
   /** Lakes / ponds (the old `water` layer, tile fraction near the camera): very soft lapping only when zoomed in; winter ice = silent. */
   pond: { zoomFar: 30, zoomNear: 10, max: 0.45, frozen: 0 },
+  /** Thermal Spa (0.9.2, docs/spa.md): the pond lapping layer at `level` x its pond level near an OPEN spa (reach in tiles from the camera target); a heated pool never freezes, so ice does not silence it. */
+  spa: { reach: 10, level: 0.6 },
   /** Apres-Ski Bar music: only an OPEN, serving bar contributes. The songs, levels and hand-off with the game music live in `audioMusic.ts` (BAR_PLAYLIST, BAR_AUDIO, HANDOFF). */
   apres: {
     /** Camera -> bar distance (tiles) at which a bar is silent; per-bar level (1 - d / reach)^falloff. */

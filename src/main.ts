@@ -1447,6 +1447,7 @@ try {
       sleighs: () => (sim.tours.isEmpty ? [] : sim.tours.carriers(sim.loop.tickCount, quadBuf).filter((c) => c.kind === 'sleigh')),
       trunks: (x, z, r) => countTrunks(props, x, z, r),
       cannons: () => (opsRef?.snowmaking.runningIds() ?? []).map((id) => buildings.get(id)).filter((b): b is NonNullable<typeof b> => !!b).map((b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })),
+      spas: () => buildings.all().filter((b) => b.type === 'spa' && b.active).filter((b) => attractions.get(b.id)?.open).map((b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })),
       apresBars: () => buildings.all().filter((b) => (b.type === 'apresBar' || b.type === 'schirmbar') && b.active).filter((b) => { const a = attractions.get(b.id); return !!a && attractions.servingNow(a) && a.open; }).map((b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })),
       streamClassAt: (x, y) => { // tile -> flow class, rebuilt only when the flow table changes
         const tbl = sim.flow.all();

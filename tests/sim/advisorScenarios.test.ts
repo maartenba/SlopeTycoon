@@ -355,6 +355,15 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    id: 'spa.build', daily: true,
+    setup: (s) => { s.game.date.day = seasonStartDay('winter') + 5; s.progression.unlockAll = true; s.game.money = 80_000; for (let k = 0; k < 40; k++) s.guestSim.store.add({ x: 5, y: 5, z: 0, type: GuestType.Couple, skill: 1, budget: 300, group: 0, mode: 0, overnight: false, leaveDay: 99, tick: 0, hunger: 0.1 } as never); },
+    fixes: [
+      { name: 'a Thermal Spa stands', apply: (s) => { s.buildings.add('spa', 8, 8); } },
+      { name: 'cash drops below the threshold', apply: (s) => { s.game.money = 5_000; } },
+      { name: 'summer arrives', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
+    ],
+  },
+  {
     id: 'chapel.wedding', daily: true,
     setup: (s) => { s.wedding.rec = { day: 1, guests: 5, ox: 5, oy: 5, fx: 8, fy: 8, cx: 9, cy: 9, sx: null, sy: null, tDepart: 0, tArrive: 10, tBell: 60, tEnd: 180, tFeast: 240, tGone: 300, bell1: false, bell2: false, held: false, paid: false, income: 0 }; },
     fixes: [{ name: 'the party has gone home', apply: (s) => { s.wedding.rec = null; } }],
