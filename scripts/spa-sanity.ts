@@ -46,7 +46,7 @@ try {
     if (b) {
       let placed = false;
       for (let r = 2; r <= 3 && !placed; r++) for (let dy = -r; dy <= r + b.h && !placed; dy++) for (let dx = -r; dx <= r + b.w && !placed; dx++) {
-        const x = b.x + dx, y = b.y + dy, plan = sim.rivers && imp ? null : null; void plan;
+        const x = b.x + dx, y = b.y + dy;
         if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) continue;
         if (Math.hypot(x + 0.5 - (b.x + b.w / 2), y + 0.5 - (b.y + b.h / 2)) > 3) continue;
         if (!sim.rivers.isPlacedSpring(x, y)) { sim.rivers.addSpring({ x, y }); placed = true; }

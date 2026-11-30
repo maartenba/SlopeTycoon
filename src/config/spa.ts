@@ -6,7 +6,7 @@ export const SPA_USE = {
   /** Guest pull on top of the type appeal: x fatigue, x cold (0 summer .. 1 deep winter), x the evening window. Added to the activity score (never drawn from the rng). */
   fatiguePull: 0.3, coldPull: 0.25, eveningPull: 0.3,
   /** Added to the spa's activity score (a spa is a treat, never the default idle stop: the ice rink's 0.6 evening base is too eager for a $22 visit). */
-  offset: -0.04,
+  offset: -0.048,
   /** The après window (hours): the pull is doubled here. */
   eveningFrom: 16, eveningTo: 22,
   /** Opening hours. */

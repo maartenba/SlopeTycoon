@@ -52,67 +52,80 @@ Year = 180 days from 1 December in the sandbox starter resort (all defaults on),
 
 | Building | Role | Seeds | Capex | Upkeep/day | Income Δ/yr | Expense Δ/yr | **Net Δ/yr** | Payback (days) | Happiness Δ | Stars Δ | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Adventure Park | summerFun | 5 | $9,318 | $25 | $26,285 | $3,594 | **$22,691** ±$2,416 | 74 | +0.014 | -0.03 | – |
-| Apartment | lodging | 5 | $9,000 | $30 | $25,407 | $5,791 | **$19,617** ±$4,490 | 83 | +0.021 | -0.03 | – |
-| Small Hotel | lodging | 5 | $24,052 | $55 | $31,326 | $12,771 | **$18,555** ±$6,116 | 233 | +0.022 | +0.02 | – |
-| Chalet | lodging | 5 | $5,000 | $20 | $22,131 | $4,261 | **$17,870** ±$2,953 | 50 | +0.008 | -0.03 | – |
-| Luxury Hotel | lodging | 5 | $48,384 | $90 | $39,166 | $23,207 | **$15,959** ±$2,478 | 546 | +0.022 | -0.03 | slow payback (> 3 years) |
-| Snowscooter Base | winterFun | 5 | $9,000 | $30 | $13,038 | $4,530 | **$8,508** ±$2,921 | 190 | +0.071 | -0.03 | – |
-| Stunt Park | winterFun | 5 | $9,072 | $25 | $7,682 | $835 | **$6,846** ±$3,238 | 239 | +0.014 | +0.03 | – |
-| Quad Base | summerFun | 5 | $6,500 | $25 | $10,893 | $5,203 | **$5,690** ±$1,237 | 206 | +0.035 | -0.02 | – |
-| Boat Rental | summerFun | 5 | $2,500 | $10 | $5,821 | $1,079 | **$4,742** ±$2,461 | 95 | +0.054 | +0 | – |
-| Small Hydro | energy | 5 | $11,000 | $3 | $1,240 | -$3,158 | **$4,398** ±$1,443 | 450 | +0.001 | +0.07 | – |
-| Solar Plant | energy | 5 | $16,000 | $4 | $920 | -$3,328 | **$4,248** ±$3,019 | 678 | -0.004 | +0.04 | slow payback (> 3 years) |
-| Rental | - | 5 | $3,000 | $15 | $10,075 | $6,075 | **$4,000** ±$1,663 | 135 | +0.017 | +0.04 | – |
-| Shop | - | 5 | $2,000 | $10 | $5,886 | $2,801 | **$3,085** ±$752 | 117 | +0.038 | +0.03 | – |
-| Solar Array | energy | 5 | $6,500 | $2 | $1,104 | -$1,847 | **$2,951** ±$790 | 396 | +0.031 | +0.05 | – |
-| Magic Carpet | - | 5 | $3,000 | $10 | $2,901 | $435 | **$2,466** ±$1,713 | 219 | +0.024 | +0.05 | – |
-| Wind Turbine | energy | 5 | $10,000 | $3 | $388 | -$1,601 | **$1,990** ±$1,741 | 905 | +0.025 | +0.02 | slow payback (> 3 years) |
-| Après-Ski Bar | food | 5 | $7,000 | $24 | $9,128 | $7,518 | **$1,610** ±$1,287 | 783 | -0.014 | +0.02 | slow payback (> 3 years) |
-| First-Aid Hut | cost centre | 5 | $1,800 | $8 | $2,365 | $1,167 | **$1,198** ±$1,162 | 270 | -0.013 | +0.02 | – |
-| Heated Terrace | food | 5 | $3,500 | $14 | $2,137 | $995 | **$1,143** ±$1,752 | 551 | +0.071 | +0.02 | slow payback (> 3 years) |
-| Sleigh Stable | winterFun | 5 | $5,500 | $12 | $2,909 | $1,776 | **$1,133** ±$2,122 | 874 | +0.048 | -0.01 | slow payback (> 3 years) |
-| Petting Zoo | summerFun | 5 | $3,000 | $10 | $3,703 | $2,588 | **$1,115** ±$1,906 | 484 | +0.017 | +0 | – |
-| Viewpoint | summerFun | 5 | $1,500 | $2 | $1,313 | $213 | **$1,100** ±$2,651 | 245 | +0.023 | -0.03 | – |
-| Kids Ground | winterFun | 5 | $2,500 | $8 | $1,992 | $938 | **$1,054** ±$2,100 | 427 | +0.006 | +0.02 | – |
-| Recycling & Compost Centre | cost centre | 5 | $2,500 | $2 | $1,176 | $163 | **$1,013** ±$2,141 | 444 | +0.028 | +0.05 | – |
-| Ski School HQ | - | 5 | $6,000 | $25 | $3,150 | $2,192 | **$958** ±$3,494 | 1127 | +0.047 | +0.02 | slow payback (> 3 years) |
-| Beach | summerFun | 5 | $3,174 | $8 | $526 | -$78 | **$605** ±$2,055 | 945 | +0.018 | -0.02 | slow payback (> 3 years) |
-| Altiport | cost centre | 5 | $15,088 | $40 | $6,565 | $5,986 | **$579** ±$1,910 | 4694 | +0.001 | -0.04 | – |
-| Climbing Crag | summerFun | 5 | $4,500 | $14 | $2,584 | $2,130 | **$454** ±$7,002 | 1785 | +0.009 | -0.14 | slow payback (> 3 years) |
-| Alpine Farm | summerFun | 5 | $7,000 | $20 | $4,092 | $3,769 | **$324** ±$4,034 | 3893 | +0.032 | +0 | slow payback (> 3 years) |
-| Tree Nursery | cost centre | 5 | $3,000 | $3 | $194 | $83 | **$110** ±$1,534 | 4895 | +0.02 | -0.02 | – |
-| Ticket Office | cost centre | 5 | $2,000 | $10 | $1,313 | $1,653 | **-$340** ±$2,651 | never | +0.023 | -0.03 | – |
-| Tackle & Bait Hut | summerFun | 5 | $1,800 | $6 | $813 | $1,208 | **-$395** ±$1,621 | never | +0.007 | +0 | no measurable profit (within noise) |
-| Snowshoe Hut | winterFun | 5 | $2,800 | $10 | $408 | $1,014 | **-$606** ±$2,522 | never | +0.01 | -0.01 | no measurable profit (within noise) |
-| Playground | summerFun | 5 | $1,800 | $6 | $837 | $1,500 | **-$664** ±$1,858 | never | +0.02 | -0.03 | no measurable profit (within noise) |
-| Warning Sign | cost centre | 5 | $100 | $0 | -$955 | -$276 | **-$679** ±$4,206 | never | +0.002 | -0.02 | – |
-| Biomass Heating | energy | 5 | $5,000 | $2 | -$2,321 | -$924 | **-$1,397** ±$2,759 | never | +0.006 | -0.02 | no measurable profit (within noise) |
-| Train Station | cost centre | 2 | $10,000 | $30 | $3,955 | $5,595 | **-$1,640** ±$3,238 | never | +0.065 | +0.02 | – |
-| Treehouse | summerFun | 5 | $2,500 | $4 | -$1,377 | $782 | **-$2,159** ±$3,512 | never | +0.031 | +0.01 | no measurable profit (within noise) |
-| Snowmaking Cannon | cost centre | 5 | $800 | $5 | -$1,054 | $1,112 | **-$2,167** ±$1,945 | never | -0.015 | -0.03 | – |
-| Lift Maintenance Workshop | cost centre | 5 | $6,000 | $25 | $917 | $3,100 | **-$2,183** ±$2,082 | never | +0.063 | +0.02 | – |
-| Ice Rink | winterFun | 5 | $5,014 | $18 | -$541 | $1,673 | **-$2,214** ±$2,619 | never | +0.041 | -0.01 | no measurable profit (within noise) |
-| Toilets | cost centre | 5 | $600 | $3 | -$1,022 | $1,516 | **-$2,539** ±$2,292 | never | +0.049 | -0.01 | – |
-| Coffee Stand | food | 5 | $1,200 | $4 | -$332 | $2,426 | **-$2,758** ±$1,866 | never | +0.002 | -0.01 | no measurable profit (within noise) |
-| Schirmbar (M7.8, `docs/schirmbar.md`) | - | 5 | $1,500 | $5 | $271 | -$2,256 | **$2,527** ±$3,325 | 107 | +0.025 | -0.02 | within noise (a sandbox site away from the ski line: the pessimistic case) |
-| Rafting Base | summerFun | 5 | $5,500 | $22 | $1,180 | $3,987 | **-$2,806** ±$2,070 | never | +0.054 | -0.06 | no measurable profit (within noise); dominated by Boat Rental |
-| Ranger Station | cost centre | 5 | $9,000 | $25 | $2,165 | $5,882 | **-$3,717** ±$1,803 | never | +0.019 | +0.02 | – |
-| Reservoir | cost centre | 5 | $7,000 | $15 | -$1,377 | $2,515 | **-$3,892** ±$1,758 | never | -0.023 | -0.02 | – |
-| Campground | lodging | 5 | $3,500 | $8 | -$2,343 | $1,691 | **-$4,034** ±$1,661 | never | -0.009 | -0.02 | never profitable |
-| Snowcat Outpost | cost centre | 5 | $3,000 | $12 | $2,675 | $6,810 | **-$4,135** ±$1,157 | never | -0.001 | +0.02 | – |
-| Eco Centre | cost centre | 5 | $20,000 | $18 | -$1,221 | $3,171 | **-$4,392** ±$2,145 | never | +0.048 | +0 | – |
-| Helipad | cost centre | 5 | $7,000 | $30 | $265 | $5,305 | **-$5,041** ±$937 | never | +0.029 | -0.01 | – |
-| Lodge/Restaurant | food | 5 | $6,000 | $30 | $344 | $5,933 | **-$5,589** ±$3,211 | never | +0.053 | -0.01 | never profitable |
-| Parking | cost centre | 5 | $3,052 | $8 | -$5,220 | $806 | **-$6,026** ±$1,494 | never | +0.034 | +0 | – |
-| Mountain Hut | food | 5 | $3,500 | $14 | -$2,346 | $3,881 | **-$6,227** ±$2,107 | never | -0.003 | -0.05 | never profitable; dominated by Heated Terrace |
-| Shuttle Bus Depot | cost centre | 5 | $4,000 | $20 | -$3,554 | $2,829 | **-$6,382** ±$2,871 | never | +0.033 | -0.03 | – |
-| Café | food | 5 | $2,500 | $12 | -$2,783 | $3,687 | **-$6,470** ±$1,471 | never | -0.001 | -0.02 | never profitable |
-| Ski Patrol Hub | cost centre | 5 | $4,000 | $20 | -$2,454 | $4,794 | **-$7,248** ±$2,858 | never | -0.026 | -0.05 | – |
-| Canyoning Base | summerFun | 5 | $4,800 | $18 | -$6,129 | $3,750 | **-$9,878** ±$4,855 | never | +0.036 | -0.14 | never profitable; dominated by Boat Rental; dominated by Beach; dominated by Petting Zoo |
-| Groomer Garage | cost centre | 5 | $5,000 | $20 | -$1,727 | $13,473 | **-$15,200** ±$1,431 | never | +0.05 | -0.03 | – |
+| Apartment | lodging | 5 | $9,000 | $30 | $29,347 | $5,962 | **$23,385** ±$5,459 | 69 | +0.014 | +0.02 | – |
+| Chalet | lodging | 5 | $5,000 | $20 | $23,769 | $4,126 | **$19,643** ±$2,439 | 46 | +0.027 | -0.01 | – |
+| Adventure Park | summerFun | 5 | $9,318 | $25 | $22,276 | $3,852 | **$18,424** ±$1,863 | 91 | -0.004 | -0.07 | – |
+| Small Hotel | lodging | 5 | $24,052 | $55 | $30,817 | $13,130 | **$17,687** ±$7,059 | 245 | +0.02 | -0.02 | – |
+| Luxury Hotel | lodging | 5 | $48,384 | $90 | $37,067 | $23,614 | **$13,453** ±$2,859 | 647 | +0.006 | -0.04 | slow payback (> 3 years) |
+| Stunt Park | winterFun | 5 | $9,072 | $25 | $11,817 | $906 | **$10,911** ±$1,564 | 150 | +0.014 | +0.02 | – |
+| Snowscooter Base | winterFun | 5 | $9,000 | $30 | $12,231 | $4,361 | **$7,870** ±$3,320 | 206 | +0.011 | -0.03 | – |
+| Quad Base | summerFun | 5 | $6,500 | $25 | $12,614 | $5,062 | **$7,552** ±$1,466 | 155 | +0.023 | +0.03 | – |
+| Tourist Office | - | 5 | $3,500 | $12 | $8,228 | $3,149 | **$5,079** ±$3,419 | 124 | +0 | -0.01 | – |
+| Climbing Crag | summerFun | 5 | $4,500 | $14 | $5,919 | $2,202 | **$3,717** ±$5,715 | 218 | -0.003 | -0.15 | – |
+| Solar Plant | energy | 5 | $16,000 | $4 | $298 | -$3,131 | **$3,428** ±$3,929 | 840 | +0.016 | +0.07 | slow payback (> 3 years) |
+| Rental | - | 5 | $3,000 | $15 | $8,541 | $6,033 | **$2,508** ±$1,999 | 215 | +0.025 | -0.01 | – |
+| Solar Array | energy | 5 | $6,500 | $2 | $1,078 | -$1,302 | **$2,379** ±$2,883 | 492 | -0.023 | +0.06 | – |
+| Boat Rental | summerFun | 5 | $2,500 | $10 | $3,761 | $1,485 | **$2,276** ±$4,851 | 198 | -0.012 | -0.01 | – |
+| Beach | summerFun | 5 | $3,174 | $8 | $1,993 | $613 | **$1,381** ±$2,766 | 414 | +0.048 | -0.02 | – |
+| Petting Zoo | summerFun | 5 | $3,000 | $10 | $4,099 | $2,777 | **$1,321** ±$3,109 | 409 | +0.038 | -0.01 | – |
+| Shop | - | 5 | $2,000 | $10 | $4,274 | $3,195 | **$1,079** ±$2,208 | 333 | +0.031 | +0.01 | – |
+| Heated Terrace | food | 5 | $3,500 | $14 | $1,667 | $911 | **$756** ±$2,423 | 834 | +0.042 | +0.02 | slow payback (> 3 years) |
+| Snowmaking Cannon | cost centre | 5 | $800 | $5 | $1,629 | $881 | **$749** ±$2,088 | 192 | -0.019 | -0.03 | – |
+| Biomass Heating | energy | 5 | $5,000 | $2 | -$222 | -$966 | **$743** ±$2,584 | 1211 | +0.011 | -0.02 | slow payback (> 3 years) |
+| Schirmbar | - | 5 | $1,500 | $5 | $1,586 | $976 | **$610** ±$1,469 | 442 | +0.043 | -0.01 | – |
+| First-Aid Hut | cost centre | 5 | $1,800 | $8 | $2,086 | $1,526 | **$560** ±$1,693 | 578 | +0.025 | -0.01 | – |
+| Viewpoint | summerFun | 5 | $1,500 | $2 | $1,317 | $775 | **$542** ±$2,258 | 498 | +0.019 | +0 | – |
+| Wind Turbine | energy | 5 | $10,000 | $3 | -$893 | -$1,367 | **$474** ±$2,250 | 3796 | +0.028 | -0.01 | slow payback (> 3 years) |
+| Kids Ground | winterFun | 5 | $2,500 | $8 | $944 | $732 | **$212** ±$1,907 | 2121 | +0.032 | +0.03 | slow payback (> 3 years) |
+| Landing Field | - | 5 | $1,500 | $3 | $778 | $678 | **$100** ±$3,435 | 2707 | +0.014 | +0 | slow payback (> 3 years) |
+| Grass Strip | - | 5 | $6,000 | $10 | $1,966 | $1,935 | **$31** ±$2,269 | 35088 | +0.039 | -0.02 | slow payback (> 3 years) |
+| Altiport | cost centre | 5 | $15,088 | $40 | $6,728 | $7,153 | **-$425** ±$2,345 | never | +0.013 | +0.05 | – |
+| Alpine Farm | summerFun | 5 | $7,000 | $20 | $3,741 | $4,247 | **-$506** ±$3,616 | never | -0.009 | +0 | no measurable profit (within noise) |
+| Sleigh Stable | winterFun | 5 | $5,500 | $12 | $1,308 | $1,845 | **-$537** ±$3,212 | never | +0.041 | -0.01 | no measurable profit (within noise) |
+| Chapel | - | 5 | $4,200 | $8 | $1,326 | $2,200 | **-$873** ±$2,960 | never | +0.013 | -0.02 | no measurable profit (within noise) |
+| Small Hydro | energy | 5 | $11,000 | $3 | -$4,169 | -$3,089 | **-$1,079** ±$2,955 | never | +0.013 | +0.03 | no measurable profit (within noise) |
+| Après-Ski Bar | food | 5 | $7,000 | $24 | $6,481 | $7,665 | **-$1,184** ±$1,599 | never | -0.017 | -0.07 | no measurable profit (within noise) |
+| Magic Carpet | - | 5 | $3,000 | $10 | -$387 | $1,065 | **-$1,451** ±$2,253 | never | +0.054 | -0.03 | no measurable profit (within noise) |
+| Rafting Base | summerFun | 5 | $5,500 | $22 | $2,800 | $4,574 | **-$1,774** ±$2,510 | never | +0.014 | +0.02 | no measurable profit (within noise) |
+| Recycling & Compost Centre | cost centre | 5 | $2,500 | $2 | -$1,329 | $466 | **-$1,795** ±$2,049 | never | +0.025 | +0.01 | – |
+| Thermal Spa | - | 5 | $26,000 | $70 | $17,627 | $19,427 | **-$1,800** ±$1,546 | never | -0.033 | -0.02 | no measurable profit (within noise) |
+| Tackle & Bait Hut | summerFun | 5 | $1,800 | $6 | -$919 | $1,475 | **-$2,394** ±$3,440 | never | +0.017 | -0.02 | no measurable profit (within noise) |
+| Playground | summerFun | 5 | $1,800 | $6 | -$946 | $1,479 | **-$2,425** ±$1,757 | never | +0.016 | -0.02 | no measurable profit (within noise) |
+| Warning Sign | cost centre | 5 | $100 | $0 | -$2,770 | -$335 | **-$2,435** ±$2,426 | never | +0.044 | -0.03 | – |
+| Train Station | cost centre | 2 | $10,000 | $30 | $2,739 | $5,469 | **-$2,730** ±$1,422 | never | -0.018 | +0.02 | – |
+| Tree Nursery | cost centre | 5 | $3,000 | $3 | -$2,455 | $276 | **-$2,731** ±$1,226 | never | +0.009 | -0.03 | – |
+| Start Hut | - | 5 | $6,000 | $12 | -$352 | $2,406 | **-$2,759** ±$2,495 | never | -0.031 | -0.03 | no measurable profit (within noise) |
+| Ticket Office | cost centre | 5 | $2,000 | $10 | -$782 | $2,082 | **-$2,864** ±$2,271 | never | -0.041 | -0.03 | – |
+| Sled Rental | - | 5 | $4,200 | $14 | -$1,281 | $1,870 | **-$3,151** ±$2,545 | never | +0.03 | -0.01 | no measurable profit (within noise) |
+| Launch Ramp | - | 5 | $3,500 | $8 | -$1,967 | $1,603 | **-$3,571** ±$3,572 | never | +0.028 | -0.02 | no measurable profit (within noise) |
+| Coffee Stand | food | 5 | $1,200 | $4 | -$1,517 | $2,065 | **-$3,581** ±$1,306 | never | +0.005 | -0.01 | never profitable |
+| Ski School HQ | - | 5 | $6,000 | $25 | -$773 | $2,830 | **-$3,603** ±$4,771 | never | +0.013 | +0 | no measurable profit (within noise) |
+| Halfpipe | - | 5 | $12,000 | $22 | -$942 | $2,734 | **-$3,677** ±$3,588 | never | -0.033 | -0.02 | no measurable profit (within noise) |
+| Bakery | - | 5 | $2,200 | $7 | -$1,160 | $2,664 | **-$3,823** ±$3,379 | never | +0.013 | -0.01 | no measurable profit (within noise) |
+| Campground | lodging | 5 | $3,500 | $8 | -$1,937 | $2,043 | **-$3,980** ±$2,779 | never | +0.027 | +0 | no measurable profit (within noise) |
+| Ice Rink | winterFun | 5 | $5,014 | $18 | -$1,732 | $2,263 | **-$3,995** ±$3,244 | never | -0.001 | -0.03 | no measurable profit (within noise) |
+| Snowshoe Hut | winterFun | 5 | $2,800 | $10 | -$2,870 | $1,266 | **-$4,136** ±$2,507 | never | +0.031 | -0.01 | never profitable |
+| Toilets | cost centre | 5 | $600 | $3 | -$2,944 | $1,538 | **-$4,482** ±$2,918 | never | +0.049 | -0.01 | – |
+| Pizzeria | - | 5 | $4,800 | $16 | -$125 | $4,485 | **-$4,610** ±$2,909 | never | +0.048 | -0.02 | never profitable |
+| Lift Maintenance Workshop | cost centre | 5 | $6,000 | $25 | -$1,992 | $3,224 | **-$5,216** ±$3,658 | never | +0.002 | -0.03 | – |
+| Snowcat Outpost | cost centre | 5 | $3,000 | $12 | $1,585 | $7,146 | **-$5,561** ±$1,328 | never | +0.043 | -0.01 | – |
+| Reservoir | cost centre | 5 | $7,000 | $15 | -$3,169 | $2,716 | **-$5,885** ±$1,761 | never | -0.036 | -0.01 | – |
+| Mountain Hut | food | 5 | $3,500 | $14 | -$1,650 | $4,278 | **-$5,928** ±$3,383 | never | +0.029 | -0.02 | never profitable |
+| Café | food | 5 | $2,500 | $12 | -$2,180 | $3,987 | **-$6,167** ±$2,041 | never | +0.01 | -0.02 | never profitable |
+| Treehouse | summerFun | 5 | $2,500 | $4 | -$5,750 | $589 | **-$6,339** ±$2,924 | never | +0.021 | -0.04 | never profitable |
+| Ranger Station | cost centre | 5 | $9,000 | $25 | -$364 | $6,115 | **-$6,479** ±$1,256 | never | -0.025 | -0.01 | – |
+| Eco Centre | cost centre | 5 | $20,000 | $18 | -$3,528 | $3,636 | **-$7,164** ±$1,568 | never | -0.005 | -0.03 | – |
+| Ski Patrol Hub | cost centre | 5 | $4,000 | $20 | -$2,153 | $5,147 | **-$7,300** ±$3,261 | never | -0.003 | -0.01 | – |
+| Helipad | cost centre | 5 | $7,000 | $30 | -$2,014 | $5,286 | **-$7,300** ±$1,733 | never | -0.036 | -0.02 | – |
+| Timing Hut | - | 5 | $14,000 | $30 | -$1,288 | $6,269 | **-$7,557** ±$1,902 | never | +0.03 | +0.03 | never profitable |
+| Parking | cost centre | 5 | $3,052 | $8 | -$6,979 | $1,065 | **-$8,044** ±$2,627 | never | +0.019 | -0.01 | – |
+| Shuttle Bus Depot | cost centre | 5 | $4,000 | $20 | -$5,343 | $3,102 | **-$8,445** ±$4,999 | never | +0.03 | -0.06 | – |
+| Lodge/Restaurant | food | 5 | $6,000 | $30 | $251 | $9,396 | **-$9,145** ±$2,861 | never | +0.026 | +0.01 | never profitable; dominated by Heated Terrace |
+| Canyoning Base | summerFun | 5 | $4,800 | $18 | -$6,169 | $4,243 | **-$10,411** ±$2,917 | never | +0.011 | -0.12 | never profitable; dominated by Playground; dominated by Boat Rental; dominated by Beach; dominated by Petting Zoo; dominated by Viewpoint; dominated by Climbing Crag |
+| Alpine Coaster | - | 5 | $38,000 | $60 | $277 | $11,820 | **-$11,543** ±$2,263 | never | +0.02 | +0.02 | never profitable |
+| Groomer Garage | cost centre | 5 | $5,000 | $20 | -$2,628 | $14,146 | **-$16,774** ±$1,442 | never | +0.031 | +0.02 | – |
 
-No valid site on any ROI-sandbox map (measured in the contract suite instead): baseLodge, fishingPier.
+No valid site on any ROI-sandbox map (measured in the contract suite instead): baseLodge, fishingPier, skydiveCentre.
 <!-- /gen:roi -->
 
 ### Highlights of the table

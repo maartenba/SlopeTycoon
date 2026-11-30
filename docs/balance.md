@@ -435,3 +435,14 @@ The Downhiller (type 15) needs `@mtbCourse` (a marked downhill course with both 
 
 ## 0.9.1 Park Jam day (`docs/snow-park.md`)
 **No golden moved**: no unlock row was added and a resort without a booked Park Jam day writes no `jam` data (`snowPark` module v2 stays null / absent). The feature shift (buildings) only changes worlds that mark a park, so the balance bots are unaffected. **Economy guard** (`npm run analysis:park -- --jam 1`, 64 maps, seeds 61 / 5 / 23 / 42, blue / red / black, mean of three control Saturdays): worst ratio **1.48** (black, seed 61, whose control Saturdays are weak), typical 1.0-1.3 (a Club Race is about the same); fees $8 a rider + the sponsor's flat sum = about $380-420 a day, cost -$2,500; guard `PARK.jam.earnCapVsSaturday` 1.5.
+
+## 0.9.2 Thermal Spa (`docs/spa.md`)
+**One golden moved**: `tests/sim/staff.test.ts` `GOLDEN_BOT` part `progression` `a26946dc` -> `40e36cb4` (every other part and the money did not move). Reason: the one new unlock row (`building` `spa`, level 4). The plain `Bot` builds no spa, so nothing else shifts; a world without a spa never reaches the new guest-pull, heating or Facilities code (all 0 / absent), and the save format is unchanged (no new module; the Hot Spring state is derived).
+
+**Economy guard** (`npm run analysis:roi`, 5 seeds, sandbox starter resort, one year from 1 December, defaults on):
+| Spas | Capex | Net / year | Rank (of 72 rows) |
+|---|---|---|---|
+| 1 | $26,000 | **-$1,800** ±$1,546 (income $17.6k, expenses $19.4k; about 700 visits at $22) | **37**, outside the top third (the 24th row is +$474) |
+| 2 | $52,022 | -$17,874 | last third |
+| 3 | $78,148 | -$37,435 | last third |
+Several spas therefore never stack into a money machine: they share the guests (`spaCrowd`) and each adds $70 + 3 wages + heating. The result of ONE spa is chaotic (the guest stream reshuffles with any new building): the same code at `SPA_USE.offset` -0.03 .. -0.05 measured between +$2.8k and -$1.8k with a standard error of about $1.5-2.5k, so the offset was chosen at the pessimistic end (-0.048) to keep the rank robustly out of the top third. **Deviation from the plan**: the plan's "payback 1.5 - 3 seasons" cannot hold together with "outside the top third" at $26,000 + $70/day + 3 staff, so the owner's firm rule (the ROI rank) won and the spa is a rating / comfort building with a long payback. Tuning applied: the type appeal was cut from [0.6, 1.3, 0.6, 1.4, 0.35, 0.3] to [0.1, 0.3, 0.08, 0.35, 0.05, 0.05] and a score offset of -0.048 added (`SPA_USE.offset`); the $22 visit and $26,000 build are untouched. If the owner wants a livelier spa, raise `offset` towards 0 (at -0.03 it earned about +$2.8k).

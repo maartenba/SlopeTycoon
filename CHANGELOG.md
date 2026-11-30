@@ -2,6 +2,18 @@
 
 All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Highlights
+
+- **Thermal Spa**: a timber bath house with a steaming outdoor pool, open all year (level 4, $26,000, $22 a visit). Couples, VIPs and Seniors love a soak, and it is busiest on cold winter evenings once the day guests have gone home.
+- **Hot Spring Spa**: build it within three tiles of a spring (natural, or one you place) and the heating costs half as much, the spa is a little more popular and the water turns a mineral green.
+- **Steam and glow**: the pool steams in the cold at any hour, and at night the windows and lanterns glow; zoom in and you hear the water lapping.
+- **Wellness & Views**: a spa on its own now meets the campaign's pool requirement, and Rudi suggests one on a winter day when couples and seniors fill the resort.
+- **Soak it in**: a new trophy for five hundred spa visits in one game.
+
+Added: the `spa` building (several allowed: they share the same guests and the Facilities bonus counts once), `src/config/spa.ts`, `SPA` in `config/energy.ts` (heating x1.5, x0.75 at a spring), the Rudi tip `spa.build`, the `spa` proximity audio, the `spaVisits` fact, `npm run spa:sanity`, `analysis:roi -- --copies N`. `SMOKE.steamMax` 3 -> 4. No save format change (no new module; the Hot Spring state is derived). Balance: only the staff golden `progression` part moved (one unlock row), `docs/balance.md` "0.9.2". Docs: `docs/spa.md`.
+
 ## [0.9.1] - 2026-11-30 (pre-release)
 
 ### Highlights

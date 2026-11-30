@@ -25,6 +25,9 @@ Fires with >= 12 guests when no active toilet exists, or when >= 25 % of the gue
 ## Facilities facet (`src/sim/meta/Facilities.ts`)
 Score = 45 % comfort satisfaction (1 - share of guests with urge > 0.8) + 25 % toilet cover of a quarter sample of open piste tiles + 15 % cover of the Base Lodge + 15 % toilets per guest (one block per 40 guests). A toilet within 20 tiles covers in full, a dining venue at 0.6. Hints: "Build toilets near the village and the busy pistes", "Guests are desperate for a toilet: add more", "Toilets are overrun: add more", "No toilets near the busiest pistes", "Too few toilets for this many guests" (positive: "Well equipped"). Weight 6 %; see docs/rating.md for the weights and the star distributions. The facet is only measured while the comfort need is on.
 
+## Wellness term (0.9.2)
+An active Thermal Spa adds a flat `SPA_USE.facilities` (+2 points of the 0-100 facet, `config/spa.ts`) like the Bakery's +4: capped OVERALL (one spa or five), 0 without a spa so a world without one is bit-identical (`docs/spa.md`).
+
 ## Free starter toilet
 `buildStarterResort` places one Toilets block beside the village footpath at no charge (`StarterOptions.toilet`, default = the comfort flag). A career game starts with a Base Lodge only; the facet and the advisor push the player to build one.
 

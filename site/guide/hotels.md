@@ -34,6 +34,20 @@ A mid-range house of **40 rooms** with a **lobby restaurant** (24 places, $12 a 
 
 > [!TIP] Put the hotel on a road near the lodge so guests walk to the slopes, and give it a toilet and a terrace nearby: seniors love a pool.
 
+## Thermal Spa
+
+A **timber bath house with a steaming outdoor pool**, open all year (09:00 to 22:00) and busiest on **cold winter evenings**, when the day guests have gone home and the après crowd wants a soak. It sits in the **Services** tab.
+
+- **Cost**: $26,000, $70 a day, three staff, 24 places. **Unlock**: resort level 4 (*Alpine destination*), the same as the Luxury Hotel. Needs a footpath or a road beside it and level ground; the pool deck faces the way you are looking.
+- **A visit**: $22 (the Pricing drawer has a slider), about an hour and a quarter. It takes a good part of the tiredness off and lifts the mood. **Couples, VIPs and Seniors** love it, solo guests like it, families and adventure guests hardly care. Tired guests, cold weather (winter, snow) and the evening hours (16:00 to 22:00) all make a visit more likely. In summer it still takes guests, just fewer.
+- **Heating is energy**: a bigger pool than the hotel's, so about **$27 a day** at a winter noon (never less than a quarter of that). It is booked on the energy line and counts as demand, so solar, wind and hydro offset it up to the usual 60 %. In cold air the pool **steams**, and at night the windows and lanterns glow.
+- **Hot Spring Spa**: build it within **3 tiles of a spring** (a natural spring site, or one you placed from the Landscape drawer under Water for $250) and it becomes a Hot Spring Spa: **heating half the price**, a little more popular, and the water turns a mineral green. The inspector says so.
+- **More than one?** You can build several, but they **share the same guests**: a second spa mostly splits the visitors of the first, so it rarely pays. The small **Facilities** rating bonus (up to 2 points) counts once, not per spa.
+- **Wellness & Views**: a spa on its own satisfies the campaign's pool requirement. Rudi suggests a spa on a winter day when couples and seniors make up a good share of your guests. The *Soak it in* trophy is for 500 spa visits in one game.
+- **Money**: the spa is a comfort building, not a gold mine. Expect it to roughly cover its running costs and a little more; it pays back over years, not seasons.
+
+> [!TIP] Put it near the village on a footpath, and a toilet and a terrace close by: the guests who come in the evening are the ones who stayed for après.
+
 ## Coffee Stand
 
 {{fig:coffee-stand}}

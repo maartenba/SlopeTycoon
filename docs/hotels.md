@@ -33,10 +33,12 @@ Measured (test harness, 40 couples with $900, chalet 12 + apartment 40 + Luxury 
 
 At a typical -3 C winter noon a pool costs about $17 a day (about $3,000 a year), a few percent of a 64-map bill; the hotel's upkeep ($90/day) is the bigger line.
 
+> 0.9.2: the Thermal Spa (`docs/spa.md`) reuses this pool recipe (heating, steam, static-colour water) for a day-guest venue; `SMOKE.steamMax` is now 4.
+
 ## Steam (`render/Smoke.ts`)
 The pool steam reuses the chimney smoke renderer: **one instanced draw call, the same 16-emitter cap**, plus:
 * `BuildingDef.steam` (the vent above the pool centre, building-local) instead of `chimney`; `emitterSpecOf(type)` = chimney ?? steam.
-* kind `pool`: intensity 0 from 5 C up, 0.55 .. 1 below (denser in the cold), any hour. At most `SMOKE.steamMax` (3) steaming pools at once.
+* kind `pool`: intensity 0 from 5 C up, 0.55 .. 1 below (denser in the cold), any hour. At most `SMOKE.steamMax` (4 since 0.9.2) steaming pools at once.
 * New per-puff attribute `aWide` (0 for ordinary smoke and the rapids splash): size x (1 + 1.4), whiter (mixed 60 % toward white, no warm night tint), slower rise, less wind drift, higher alpha, and the origin is scattered over the basin (deterministic, from the puff ring counter). Soft round sprite as always (`1 - d^2` falloff, `discard` outside the unit circle).
 * The Small Hotel has an ordinary kitchen chimney (kind `dining`).
 

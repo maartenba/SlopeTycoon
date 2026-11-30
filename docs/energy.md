@@ -39,6 +39,9 @@ Only two items are gated (D2 selective: `tests/sim/progression.test.ts` allows a
 * **Tree Nursery**: while active it credits 0.35 sapling/day (per nursery) as **planted trees, but only against the net deficit** (felled - planted - credit), never beyond it, and replanting with the Plant tool costs 60 % while one works. The credit lives in `Energy.nurseryCredit` (the tree counters in `PropStore` are untouched, so undo and the bot logic are unaffected).
 * **Recycling & Compost Centre**: flat **+4 points** on the facet (0..100), one centre (more do not stack). Tiny upkeep.
 
+## Thermal Spa heating (0.9.2)
+`SPA = { heatMul 1.5, springMul 0.75, springRadius 3 }` (`config/energy.ts`): every active Thermal Spa adds `poolHeatCost(noon temperature) x 1.5` to the same demand as the Luxury Hotel's pool (x0.75 within 3 tiles of a spring: the Hot Spring Spa, derived each call, never saved). The 60 % generator offset is unchanged. Zero without a spa (`docs/spa.md`).
+
 ## Payback (bot resort, 64 map, `scripts/analysis/energyPayback.ts`)
 
 Method: bot played one year (day 180), the building is placed and connected, two more years are played; `applied` = energy dollars taken off the bill per year (`energy.totalApplied`), `net = applied - upkeep x 180`, payback = cost / net. Seeds 61 / 7, typical load $13k a year (lifts $11.5k + snowmaking $1.5k).
