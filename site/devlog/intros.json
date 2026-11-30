@@ -158,5 +158,10 @@
     "tagline": "snow parks and the halfpipe",
     "lead": "You can now turn a blue, red or black run of 100 m or more into a snow park. Kickers, boxes and rails appear along it by themselves, and the snowcat keeps it in shape. Leave it ungroomed and it wears out, and riders stay away. A new winter guest, the freestyler, rides the park and throws airs, and you can place a halfpipe beside it. Rudi has a few tips about parks, and there is a new trophy. Old saves keep working. I have only seen it on a software renderer, so how it looks on a real screen is still open.",
     "shot": "schirmbar-open"
+  },
+  "0.9.1": {
+    "tagline": "a Park Jam day and a better park",
+    "lead": "You can now book a Park Jam day on a snow park. Pick a winter weekend in Events and pay $2,500. For four hours the park closes to everyone else, a field of riders shows off on it, guests walk down to watch, a sponsor pays, and the winner goes into the news. I also fixed what bothered me about 0.9.0: freestylers fly higher, the halfpipe is easier to see, riders are the size of normal guests, and kickers no longer land on snow cannons. Rudi will mention the jam once you have a park. Old saves keep working. I have only seen it on a software renderer.",
+    "shot": "snow-park"
   }
 }

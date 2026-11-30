@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.9.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.9.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.9.1 (2026-11-30, macOS, Node v24.22.3)
+
+Park Jam day (`docs/snow-park.md` "Park Jam day") and snow park fixes (higher airs, readable Halfpipe, features clear of buildings), plus the Rudi tip `park.jam`. Saves: `snowPark` module v2 (older saves load with no jam). No golden moved. The `snow-park` guide shot was retaken (shows the halfpipe colours, a box and guests riding; no freestyler clearly in the air). Owner playtest approved 2026-11-30.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3309.2 kB raw / 1172.1 kB gzip (0.9.0: 1168.4 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (74 pages, 8.6 MB screenshots of 10); devlog uses `snow-park` |
+| Gate | `npm run gate:full` (6 slots) | wall 23.3 min, 41 stages, all passed, no flaky stage |
 
 ## 0.9.0 (2026-11-25, macOS, Node v24.22.3)
 
