@@ -11,7 +11,7 @@ export const SMOKE = {
   /** Camera view-height (tiles) thresholds: below near = full cap, above far = no smoke. */
   lodNear: 45, lodMid: 80, lodFar: 130,
   /** Pool steam (Luxury Hotel): at most this many pools steam at once (the puffs are wide, a few already fill the screen). */
-  steamMax: 3,
+  steamMax: 4,
   /** Puff size factors (1 + wide): pool steam is twice as wide, the coffee-stand wisp half as big. */
   steamWide: 1.4, wispWide: -0.55,
 } as const;
@@ -37,7 +37,7 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 export type SmokeKind = 'lodging' | 'dining' | 'farm' | 'terrace' | 'camp' | 'pool' | 'coffee';
 const KIND: Record<string, SmokeKind> = {
   chalet: 'lodging', apartment: 'lodging', baseLodge: 'dining', lodge: 'dining', cafe: 'dining', mountainHut: 'dining', heatedTerrace: 'terrace', apresBar: 'dining', alpineFarm: 'farm', rangerStation: 'farm', campground: 'camp',
-  smallHotel: 'dining', luxuryHotel: 'pool', coffeeStand: 'coffee', pizzeria: 'dining', bakery: 'coffee',
+  smallHotel: 'dining', luxuryHotel: 'pool', spa: 'pool', coffeeStand: 'coffee', pizzeria: 'dining', bakery: 'coffee',
 };
 export const smokeKindOf = (type: string): SmokeKind | null => KIND[type] ?? null;
 /** Where a building's smoke / steam rises (building-local): its chimney, or the pool steam vent of the Luxury Hotel. */

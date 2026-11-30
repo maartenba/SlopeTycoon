@@ -25,6 +25,8 @@ const arg = (k: string, d: string): string => { const i = argv.indexOf(`--${k}`)
 const DAYS = Number(arg('days', String(DAYS_PER_YEAR)));
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const SEEDS: Array<[64 | 128, number]> = arg('quick', '0') === '1' ? [[64, 61]] : [[64, 61], [64, 5], [64, 7], [64, 23], [64, 42], [128, 1], [128, 4], [128, 6]];
+/** `--copies N`: place N copies of each measured building (the Thermal Spa guard: several spas must not stack into a money machine). The row then shows the TOTAL of the N copies (capex included). */
+const COPIES = Math.max(1, Number(arg('copies', '1')));
 const WANT = arg('quick', '0') === '1' ? 1 : 5;
 
 /** Intentional cost centres: safety, comfort and operations buildings are not meant to pay for themselves (they protect revenue / ratings). */
@@ -116,8 +118,11 @@ function measure(id: string, base: Map<string, Totals>): RoiRow | null {
     const cands = candidates(id, size, seed, wide);
     for (const cand of cands.slice(0, 14)) {
       const s = mkSim(size, seed);
-      const c = addBuilding(s, id, cand);
-      if (c !== null) { sim = s; capex = c; break; }
+      let c = addBuilding(s, id, cand);
+      if (c !== null) {
+        for (let k = 1, made = 1; k < cands.length && made < COPIES; k++) { const more = addBuilding(s, id, cands[k]!); if (more !== null) { c += more; made++; } }
+        sim = s; capex = c; break;
+      }
     }
     if (!sim || capex === null) continue;
     const key = `${size}/${seed}`;

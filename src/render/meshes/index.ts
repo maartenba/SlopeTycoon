@@ -22,6 +22,7 @@ import { sledRental, alpineCoaster } from './buildings/sled';
 import { crag } from './buildings/climbing';
 import * as V from './buildings/visitor';
 import { chapel } from './buildings/chapel';
+import { spa, spaWaterGeometry } from './buildings/spa';
 import { startHut, timingHut } from './buildings/raceHuts';
 import { halfpipe } from './buildings/halfpipe';
 import { raftingBase, canyoningBase } from './buildings/waterTours';
@@ -54,7 +55,7 @@ export const BUILDING_BUILDERS: Record<string, BuilderEntry> = {
   campground: e(campground, false), pettingZoo: e(pettingZoo, false), viewpoint: e(viewpoint, false), treehouse: e(treehouse, false, true),
   tackleHut: e(tackleHut, false), fishingPier: e(fishingPier, false),
   smallHotel: e(hotelSmall), luxuryHotel: e(hotelLuxury, false), coffeeStand: e(coffeeStand, false), schirmbar: e(schirmbar, false), 'schirmbar:closed': e(schirmbarClosed, false),
-  pizzeria: e(V.pizzeria, false), bakery: e(V.bakery, false), touristOffice: e(V.touristOffice, false), chapel: e(chapel, false), startHut: e(startHut, false), halfpipe: e(halfpipe, false), timingHut: e(timingHut, false), grassStrip: e(V.grassStrip, false), skydiveCentre: e(V.skydiveCentre, false), launchRamp: e(V.launchRamp, false), landingField: e(V.landingField, false),
+  pizzeria: e(V.pizzeria, false), bakery: e(V.bakery, false), touristOffice: e(V.touristOffice, false), chapel: e(chapel, false), spa: e(spa, false), 'spa:spring': e(spa, false), startHut: e(startHut, false), halfpipe: e(halfpipe, false), timingHut: e(timingHut, false), grassStrip: e(V.grassStrip, false), skydiveCentre: e(V.skydiveCentre, false), launchRamp: e(V.launchRamp, false), landingField: e(V.landingField, false),
   sledRental: e(sledRental, false), alpineCoaster: e(alpineCoaster, false),
   smallHydro: e(G.smallHydro), biomassHeating: e(G.biomassHeating), treeNursery: e(G.treeNursery, false), recyclingCentre: e(G.recyclingCentre), ecoCentre: e(G.ecoCentre),
 };
@@ -178,8 +179,12 @@ export class BuildingMeshes {
   /** Luxury Hotel pool water (Phase 6 Task 27): ONE flat unlit grid with static vertex colours, shared by every hotel (a stock MeshBasicMaterial: no custom shader to fail, nothing animated, flicker-safe); pool lights make it a little brighter at night than the dusk-dimmed day tone. */
   private poolGeo: THREE.BufferGeometry | null = null;
   private readonly poolMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, name: 'poolWater' });
+  /** Thermal Spa water (0.9.2, docs/spa.md): the same recipe as the hotel pool (static vertex colours, stock basic material), clear blue or the mineral tint of a Hot Spring Spa (a spring within reach). */
+  private spaGeo: THREE.BufferGeometry | null = null;
+  private spaSpringGeo: THREE.BufferGeometry | null = null;
+  private readonly spaMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, name: 'spaWater' });
   /** 0..1 snow cover on upward-facing roof surfaces. */
-  setNight(v: number): void { this.night.value = Math.min(1, Math.max(0, v)); this.fireGlowMat.opacity = this.night.value * 0.95; const k = 1 - 0.28 * this.night.value; this.poolMat.color.setRGB(k, k, 1 - 0.1 * this.night.value); }
+  setNight(v: number): void { this.night.value = Math.min(1, Math.max(0, v)); this.fireGlowMat.opacity = this.night.value * 0.95; const k = 1 - 0.28 * this.night.value; this.poolMat.color.setRGB(k, k, 1 - 0.1 * this.night.value); this.spaMat.color.setRGB(k, k, 1 - 0.1 * this.night.value); }
   setSnow(amount: number): void { this.snow.value = Math.min(1, Math.max(0, amount)); }
 
   private mat(layer: 'wood' | 'stone' | 'roof', variant: number | string = 0): THREE.Material {
@@ -277,6 +282,13 @@ export class BuildingMeshes {
       glow.name = 'fireGlow'; glow.renderOrder = 4;
       g.add(glow);
     }
+    if (id === 'spa') {
+      const spring = variant === 'spring';
+      const geo = spring ? (this.spaSpringGeo ??= spaWaterGeometry(true)) : (this.spaGeo ??= spaWaterGeometry(false));
+      const water = new THREE.Mesh(geo, this.spaMat);
+      water.name = spring ? 'spaWaterMineral' : 'spaWater'; water.renderOrder = 1;
+      g.add(water);
+    }
     if (id === 'luxuryHotel') {
       const water = new THREE.Mesh(this.poolGeo ??= poolWaterGeometry(), this.poolMat);
       water.name = 'poolWater'; water.renderOrder = 1;
@@ -286,7 +298,7 @@ export class BuildingMeshes {
   }
 
   dispose(): void {
-    this.fireGlowGeo?.dispose(); this.fireGlowMat.dispose(); this.poolGeo?.dispose(); this.poolMat.dispose();
+    this.fireGlowGeo?.dispose(); this.fireGlowMat.dispose(); this.poolGeo?.dispose(); this.poolMat.dispose(); this.spaGeo?.dispose(); this.spaSpringGeo?.dispose(); this.spaMat.dispose();
     for (const p of this.geoCache.values()) { p.wood?.dispose(); p.stone?.dispose(); p.roof?.dispose(); p.sign?.geometry.dispose(); }
     for (const m of this.mats.values()) m.dispose();
     for (const t of this.textures) t.dispose();

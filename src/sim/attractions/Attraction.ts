@@ -91,6 +91,8 @@ export interface AttractionInfo {
   rental?: RentalStockInfo;
   /** Petting zoo (docs/petting-zoo.md): scoops of feed sold so far and the price of one. */
   zoo?: { fed: number; feedPrice: number };
+  /** Thermal Spa (docs/spa.md): bathers now and the places, the heating cost a day, whether it steams, a Hot Spring Spa (a spring in reach) and how many spas share the guests. Filled by the page (weather). */
+  spa?: { bathers: number; slots: number; heatPerDay: number; steam: boolean; hotSpring: boolean; spas: number };
   /** Schirmbar (docs/schirmbar.md): the player's switch, guests and income of today, the daily cap. */
   schirmbar?: { playerClosed: boolean; guestsToday: number; incomeToday: number; dailyCap: number };
 }

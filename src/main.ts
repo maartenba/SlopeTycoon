@@ -105,7 +105,7 @@ import { GroundMask, treeTowerAo } from '@/render/groundMask';
 import { buildModelGallery, type ModelGallery } from '@/render/meshes/Gallery';
 import { BuildingsView } from '@/render/BuildingsView';
 import { BUILDINGS } from '@/config/buildings';
-import { POOL, poolHeatCost } from '@/config/energy';
+import { POOL, SPA, poolHeatCost } from '@/config/energy';
 import { openDirection } from '@/sim/attractions/Viewpoint';
 import * as THREE from 'three';
 import { Overlays } from '@/render/Overlays';
@@ -603,7 +603,7 @@ const refreshProps = (dirty: number[]): void => {
 };
 
 const buildingsView = new BuildingsView(renderer.scene, buildingMeshes, grid, buildings); buildingsView.spin = (id) => sim.energy.rotorSpeed(id);
-buildingsView.variantOf = (id, type) => { if (type !== 'schirmbar') return ''; buildingMeshes.setResortName(sim.resort.name); const at = sim.attractions.get(id); return `${at && !at.open ? 'closed' : 'open'}|${sim.resort.name}`; }; // M7.8: shuttered while closed, the banner carries the resort name
+buildingsView.variantOf = (id, type) => { if (type === 'spa') return sim.attractions.hotSpring(sim.attractions.get(id)) ? 'spring' : ''; /* Hot Spring Spa: mineral water (docs/spa.md) */ if (type !== 'schirmbar') return ''; buildingMeshes.setResortName(sim.resort.name); const at = sim.attractions.get(id); return `${at && !at.open ? 'closed' : 'open'}|${sim.resort.name}`; }; // M7.8: shuttered while closed, the banner carries the resort name
 buildingMeshes.setResortName(sim.resort.name); // single sync point: store -> meshes (boot, place, remove, rotate, terraform)
 
 // Service coverage + overlays (sim-side coverage/networks come from createSim).
@@ -909,7 +909,7 @@ const refreshUi = (): void => {
   const b = selectedId === null ? undefined : buildings.get(selectedId);
   if (!pisteInspectorRef?.busy) showPisteInspector();
   showRouteInspector();
-  inspectorRef?.show(b ? { id: b.id, type: b.type, name: sim.names.buildingName(b.id), rot: b.rot, active: b.active, reason: b.reason ? sentence(b.reason) : b.reason, refund: refundValue(b.type), onFoot: !DEMO && sim.networks.suppliedOnFootOnly(b.id), conditions: openStatusRef?.buildingStatus(b.id), school: schoolInfoRef?.(b.id, b.type), ops: opsInfo(b.id, b.type), attraction: (() => { const a = attractionsRef?.refreshOpen(b.id), i = a?.info(); if (i && a?.spec.beds) i.beds = { total: a.spec.beds, used: attractionsRef!.beds.occupied(b.id), sold: a.stats.nights }; if (i && a?.spec.kind === 'toilet') i.toilet = { usesToday: attractionsRef!.usesToday(a), perDay: TOILET_USES_PER_DAY }; if (i && a?.spec.campfire) i.camp = attractionsRef!.campInfo(b.id); if (i) { const h = attractionsRef!.hotelInfo(b.id); if (h) { if (h.pool) { const alt = cond.altitude(Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2)); h.pool.heatPerDay = poolHeatCost(weather.temperatureAt(alt, 12)); h.pool.steam = weather.temperatureAt(alt, currentHour()) < POOL.steamBelow; } i.hotel = h; } } return i; })() } : null);
+  inspectorRef?.show(b ? { id: b.id, type: b.type, name: sim.names.buildingName(b.id), rot: b.rot, active: b.active, reason: b.reason ? sentence(b.reason) : b.reason, refund: refundValue(b.type), onFoot: !DEMO && sim.networks.suppliedOnFootOnly(b.id), conditions: openStatusRef?.buildingStatus(b.id), school: schoolInfoRef?.(b.id, b.type), ops: opsInfo(b.id, b.type), attraction: (() => { const a = attractionsRef?.refreshOpen(b.id), i = a?.info(); if (i && a?.spec.beds) i.beds = { total: a.spec.beds, used: attractionsRef!.beds.occupied(b.id), sold: a.stats.nights }; if (i && a?.spec.kind === 'toilet') i.toilet = { usesToday: attractionsRef!.usesToday(a), perDay: TOILET_USES_PER_DAY }; if (i && a?.spec.campfire) i.camp = attractionsRef!.campInfo(b.id); if (i) { const h = attractionsRef!.hotelInfo(b.id); if (h) { if (h.pool) { const alt = cond.altitude(Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2)); h.pool.heatPerDay = poolHeatCost(weather.temperatureAt(alt, 12)); h.pool.steam = weather.temperatureAt(alt, currentHour()) < POOL.steamBelow; } i.hotel = h; } if (a?.spec.kind === 'spa') { const alt = cond.altitude(Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2)), hs = attractionsRef!.hotSpring(a); i.spa = { bathers: a.users.length, slots: a.capacity(), heatPerDay: Math.round(poolHeatCost(weather.temperatureAt(alt, 12)) * (hs ? SPA.springMul : SPA.heatMul) * 100) / 100, steam: weather.temperatureAt(alt, currentHour()) < POOL.steamBelow, hotSpring: hs, spas: attractionsRef!.all().filter((q) => q.spec.kind === 'spa' && q.b.active).length }; } } return i; })() } : null);
 };
 const showRouteInspector = (): void => {
   if (!routeInspectorRef) return;

@@ -14,7 +14,8 @@ import { seasonOf, hourOfDay, jumpTo, seasonStartDay, monthIndex, weekdayOf } fr
 import { nightWarp } from '../core/pacing';
 import { sunTimes } from '../sim/Daylight';
 import { Energy } from '../sim/Energy';
-import { poolHeatCost } from '../config/energy';
+import { poolHeatCost, SPA } from '../config/energy';
+import { SPA_USE } from '../config/spa';
 import { Eco } from '../sim/meta/Eco';
 import { BUILDINGS } from '../config/buildings';
 import { CLOSED_BUILDING_UPKEEP_SHARE, HEIGHT_UNIT, OFFSEASON_RELIEF, REMOTE_SUPPLY_MULT, oldDays } from '../config/balance';
@@ -733,6 +734,7 @@ export function createSim(opts: SimOptions) {
     angling: { stock: fishStock, planner: anglingPlanner },
     weatherNow: () => ({ kind: weather.current.kind, wind: weather.current.wind, fog: weather.current.fog }), // Schirmbar open rule (docs/schirmbar.md)
     tours,
+    springs: () => rivers.allSprings(), // Hot Spring Spa bonus (docs/spa.md): derived each time, never saved
     exitFor,
     buildings: () => buildings.all(),
     store: guestSim.store,
@@ -879,7 +881,8 @@ export function createSim(opts: SimOptions) {
         const f = measureFacilities({ toilets, venues, lodge: lodgeAt, pisteTiles: tiles, guests: { count: n, desperate: bad }, overrun });
         // Bakery breakfast (M7.4): an active bakery within reach of an active lodging adds a small capped bonus, once
         const bakery = buildings.all().some((b) => b.active && b.type === 'bakery' && buildings.all().some((l) => l.active && BAKERY.lodgings.includes(l.type) && Math.hypot(l.x + l.w / 2 - (b.x + b.w / 2), l.y + l.h / 2 - (b.y + b.h / 2)) <= BAKERY.radius));
-        return { score: bakery ? Math.min(100, f.score + BAKERY.facilities) : f.score, hint: f.hint };
+        const spaBonus = buildings.all().some((b) => b.active && b.type === 'spa') ? SPA_USE.facilities : 0; // Thermal Spa: a flat wellness term, capped OVERALL (one spa or five), 0 without one
+        return { score: bakery || spaBonus ? Math.min(100, f.score + (bakery ? BAKERY.facilities : 0) + spaBonus) : f.score, hint: f.hint };
       },
     }), scenery: (() => { const sc = nature.scenery() + (buildings.all().some((b) => b.type === 'chapel' && b.active) ? CHAPEL.charm : 0) /* village charm (0.7.1): one connected chapel */, pen = energy.sceneryPenalty(); return Math.min(1, pen > 0 ? Math.max(0, sc - pen) : sc); })(), sustainability: ((): { score: number; hint: string } => { const p = sustain.measure(); return { score: p.score, hint: sustainHint(p) }; })() }),
   });
@@ -1202,7 +1205,12 @@ export function createSim(opts: SimOptions) {
   /** Energy dollars the heated pools of the active Luxury Hotels burn today (noon air temperature at each hotel's altitude); 0 without one. */
   const poolHeatToday = (): number => {
     let n = 0;
-    for (const x of buildings.all()) if (x.active && x.type === 'luxuryHotel') n += poolHeatCost(weather.temperatureAt(cond.altitude(Math.floor(x.x + x.w / 2), Math.floor(x.y + x.h / 2)), 12));
+    for (const x of buildings.all()) {
+      if (!x.active || (x.type !== 'luxuryHotel' && x.type !== 'spa')) continue;
+      const base = poolHeatCost(weather.temperatureAt(cond.altitude(Math.floor(x.x + x.w / 2), Math.floor(x.y + x.h / 2)), 12));
+      // Thermal Spa (docs/spa.md): a bigger basin (x1.5), cheaper to heat next to a spring (x0.75 instead)
+      n += x.type === 'spa' ? Math.round(base * (attractions.hotSpring(attractions.get(x.id)) ? SPA.springMul : SPA.heatMul) * 100) / 100 : base;
+    }
     return n;
   };
   const finance = new Finance({
@@ -1471,6 +1479,7 @@ export function createSim(opts: SimOptions) {
         get concert(): number { return events.active().some((e) => e.id === 'mountainConcertSummer' || e.id === 'mountainConcertWinter') ? 1 : 0; },
         get racerLaps(): number { return race.total; },
         get parkTricks(): number { return park.tricks; },
+        get spaVisits(): number { let n = 0; for (const a of attractions.all()) if (a.b.type === 'spa') n += a.stats.served; return n; },
         get masked(): number { if (!events.carnivalOn() || rating.stars < CARNIVAL.trophyStars) return 0; const st = guestSim.store; let n = 0; for (let i = 0; i < st.limit; i++) if (st.alive[i] && costumed(st.id[i]!)) n++; return n; },
         get suites(): number { let m = 0; for (const a of attractions.all()) if (a.b.type === 'luxuryHotel') m = Math.max(m, attractions.rooms.occupied(a.id)); return m; },
         get summerShare(): number { if (!r || r.partial) return 0; let all = 0, s = 0; for (const x of r.months) { all += x.income; if (x.month >= 2 && x.month <= 5) s += x.income; } return all > 0 ? Math.round((100 * s) / all * 10) / 10 : 0; },

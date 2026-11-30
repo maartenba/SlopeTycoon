@@ -51,7 +51,7 @@ export class BuildingsView {
       const variant = this.variantOf?.(b.id, b.type) ?? '';
       if (e && (e.type !== b.type || e.depth !== seat.depth || e.variant !== variant)) { this.scene.remove(e.group); this.entries.delete(b.id); e = undefined; }
       if (!e) {
-        const group = this.meshes.create(b.type, seat.depth, b.id, variant.startsWith('closed') ? 'closed' : '');
+        const group = this.meshes.create(b.type, seat.depth, b.id, variant.startsWith('closed') ? 'closed' : variant.startsWith('spring') ? 'spring' : '');
         e = { group, type: b.type, sig: '', depth: seat.depth, variant };
         this.entries.set(b.id, e);
         this.scene.add(group);

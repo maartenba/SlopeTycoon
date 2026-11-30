@@ -427,6 +427,7 @@ export class GuestSim {
     const photoLeave = this.decider.photoDay.sunset + PHOTO.photoStay; // photographers stay for the evening light (when there is some)
     this.curPhotoLeave = photoLeave;
     this.decider.leaveHour = leaveHour; this.decider.stormy = w.weather().kind === 'storm';
+    this.decider.snowy = ['snow', 'heavySnow', 'storm'].includes(w.weather().kind) ? 1 : 0;
 
     for (let i = 0; i < s.limit; i++) {
       if (!s.alive[i]) continue;

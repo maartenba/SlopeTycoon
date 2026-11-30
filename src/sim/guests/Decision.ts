@@ -17,6 +17,8 @@ import { VIEWPOINT } from '../../config/viewpoints';
 import type { ViewpointSite } from '../attractions/Viewpoint';
 import { NEEDS } from './Needs';
 import { Touring } from './Tourer';
+import { SPA_USE } from '../../config/spa';
+import { seasonOf } from '../Clock';
 
 /** Current activity of a guest (stored in GuestStore.act). */
 export const Act = { None: 0, ToBuilding: 1, ToLift: 2, Queue: 3, Ride: 4, SkiDown: 5, ToTrail: 6, Excursion: 7 } as const;
@@ -39,7 +41,7 @@ export const EVENING_VENUES: readonly string[] = [...FOOD, ...BAR];
 export const REST = new Set(['baseLodge', 'lodge', 'chalet', 'apartment', 'smallHotel', 'luxuryHotel']);
 export const SHOP = new Set(['shop', 'rental']);
 /** Real attractions (activity goals); everything else visitable counts as generic wandering. */
-export const ACTIVITY = new Set(['iceRink', 'stuntPark', 'adventurePark', 'beach', 'boatRental', 'playground', 'kidsGround', 'magicCarpet', 'quadBase', 'crag', 'tackleHut', 'raftingBase', 'canyoningBase', 'sleighStable', 'snowshoeHut', 'sledRental', 'alpineCoaster', 'snowscooterBase', 'skydiveCentre', 'launchRamp']);
+export const ACTIVITY = new Set(['iceRink', 'stuntPark', 'adventurePark', 'beach', 'boatRental', 'playground', 'kidsGround', 'magicCarpet', 'quadBase', 'crag', 'tackleHut', 'raftingBase', 'canyoningBase', 'sleighStable', 'snowshoeHut', 'sledRental', 'alpineCoaster', 'snowscooterBase', 'skydiveCentre', 'launchRamp', 'spa']);
 export const LESSON = new Set(['skiSchoolHQ']);
 /** Comfort need (docs/comfort.md): buildings a guest walks to on purpose when the urge is high. */
 export const RELIEF = new Set(['toilets']);
@@ -230,6 +232,14 @@ export class Decider {
   leaveHour = 17; stormy = false;
   /** Day of year + hour the evening model is evaluated at (set by GuestSim each tick). */
   day = 0; eveningStart = 16;
+  /** Weather snow / storm flag for the Thermal Spa pull (set by GuestSim each tick; 0 / 1). */
+  snowy = 0;
+  /** Thermal Spa pull (docs/spa.md) on top of the type appeal: grows with tiredness, the cold (season + snowy weather) and the evening window. A pure function of the guest + the date: no rng draw. */
+  spaPull(fatigue: number, hour: number): number {
+    const cold = Math.min(1, (SPA_USE.coldBySeason[seasonOf({ day: this.day })] ?? 0.5) + this.snowy * SPA_USE.snowCold);
+    const eve = hour >= SPA_USE.eveningFrom && hour < SPA_USE.eveningTo ? 1 : 0;
+    return SPA_USE.offset + SPA_USE.fatiguePull * fatigue + SPA_USE.coldPull * cold + SPA_USE.eveningPull * eve * (1 + cold);
+  }
   /** Trek hook (GuestSim): may this guest start a multi-day trek (not trekked yet, not already planned)? */
   canTrek: (guestId: number) => boolean = () => false;
   /** Share (0-100) of solo/couple/adventure guests that are trekkers when a hut with free beds is reachable. */
@@ -404,8 +414,8 @@ export class Decider {
         consider({ kind: 'eat', building: b, score: 0.7 + 1.1 * d + taste + eveningTypeBias(type) + (s.hunger[i]! > 0.35 ? 0.5 * s.hunger[i]! : 0) - 0.02 * Math.sqrt(dist2(b, x, y)) - 0.3 * s.eve[i]! + noise() });
       }
       if (port) for (const b of this.activity) {
-        if (b.type !== 'iceRink' || !port.canUse(b.id, i) || port.unitPrice(b.id) > s.budget[i]!) continue;
-        consider({ kind: 'activity', building: b, score: 0.6 + 0.8 * port.appeal(b.id, type) + eveningTypeBias(type) - 0.02 * Math.sqrt(dist2(b, x, y)) - 0.3 * s.eve[i]! + noise() });
+        if ((b.type !== 'iceRink' && b.type !== 'spa') || !port.canUse(b.id, i) || port.unitPrice(b.id) > s.budget[i]!) continue;
+        consider({ kind: 'activity', building: b, score: 0.6 + 0.8 * port.appeal(b.id, type) + (b.type === 'spa' ? this.spaPull(s.fatigue[i]!, hour) : 0) + eveningTypeBias(type) - 0.02 * Math.sqrt(dist2(b, x, y)) - 0.3 * s.eve[i]! + noise() });
       }
     }
     if (overnight) {
@@ -564,7 +574,7 @@ export class Decider {
         if (!port.canUse(b.id, i)) continue;
         const price = port.unitPrice(b.id);
         if (price > s.budget[i]!) continue;
-        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (skiLifts.length ? 0 : 0.35) + noise() });
+        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (b.type === 'spa' ? 0.3 * fatigue + this.spaPull(fatigue, hour) : 0) + (skiLifts.length ? 0 : 0.35) + noise() });
       }
       if (this.other.length) out.push({ kind: 'activity', building: rng.pick(this.other), score: 0.25 + (skiLifts.length ? 0 : 0.35) + noise() });
     } else {

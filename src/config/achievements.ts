@@ -31,7 +31,7 @@ export type Op = '>=' | '<=' | '==' | '!=';
 export interface Cond { f: string; op: Op; v: string | number | boolean }
 export type MedalRank = 1 | 2 | 3;
 
-export type FactKey = 'stars' | 'level' | 'guests' | 'openLifts' | 'money' | 'festivals' | 'railShare' | 'viewsSeen' | 'riverToSea' | 'raftRides' | 'powderHounds' | 'concert' | 'suites' | 'summerShare' | 'masked' | 'racerLaps' | 'parkTricks';
+export type FactKey = 'stars' | 'level' | 'guests' | 'openLifts' | 'money' | 'festivals' | 'railShare' | 'viewsSeen' | 'riverToSea' | 'raftRides' | 'powderHounds' | 'concert' | 'suites' | 'summerShare' | 'masked' | 'racerLaps' | 'parkTricks' | 'spaVisits';
 export type Tracker =
   | { kind: 'event'; event: GameEventName; where?: readonly Cond[]; n?: number; per?: 'profile' | 'game'; /** payload field to add instead of 1 */ by?: string; counter?: string }
   | { kind: 'render'; counter: string; n: number }
@@ -121,6 +121,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'stomped-it', title: 'Stomped it', description: 'Count a hundred tricks thrown by freestylers in your snow park in one game.', tier: 2, icon: 'medal', scope: 'any', tracker: { kind: 'fact', fact: 'parkTricks', op: '>=', v: 100 } },
   { id: 'through-the-gates', title: 'Through the gates', description: 'Count a hundred racer laps on your race course in one game.', tier: 2, icon: 'medal', scope: 'any', tracker: { kind: 'fact', fact: 'racerLaps', op: '>=', v: 100 } },
   { id: 'wedding-bells', title: 'Wedding bells', description: 'Host three weddings at your chapel in one game.', tier: 2, icon: 'smile', scope: 'any', tracker: { kind: 'event', event: 'wedding:held', n: 3, per: 'game' } },
+  { id: 'soak-it-in', title: 'Soak it in', description: 'Count five hundred visits to your Thermal Spas in one game.', tier: 2, icon: 'smile', scope: 'any', tracker: { kind: 'fact', fact: 'spaVisits', op: '>=', v: 500 } },
   { id: 'level-6', title: 'Alpine destination', description: 'Reach resort level 6.', tier: 3, icon: 'mountain', scope: 'career', tracker: { kind: 'fact', fact: 'level', op: '>=', v: 6 } },
   { id: 'all-lifts', title: 'Every kind of lift', description: 'Build every lift type in one game.', tier: 3, icon: 'lift', scope: 'any', tracker: { kind: 'distinct', event: 'lift:built', key: 'kind', n: 12 } },
   { id: 'scenario-gold', title: 'Gold standard', description: 'Win any scenario with a gold medal.', tier: 3, icon: 'medal', scope: 'scenario', tracker: { kind: 'scenario', scenario: 'any', min: 3 }, reward: 'frame:gold' },

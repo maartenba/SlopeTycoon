@@ -28,6 +28,8 @@ import { mishapRoll } from './Climbing';
 import { fishVisit, ownsRod, visitMood, type AnglingPlan, type AnglingPlanner } from './Angling';
 import { FISH } from '../../config/balance';
 import { SKY } from '../../config/sky';
+import { SPA_USE, spaCrowd } from '../../config/spa';
+import { spaNearSpring } from './Spa';
 import type { FishStock } from '../nature/FishStock';
 
 export interface AttractionDeps {
@@ -58,6 +60,8 @@ export interface AttractionDeps {
   mishap?: (a: Attraction, guestId: number) => boolean;
   /** Sky activities (M7.4): why a jump / flight cannot run right now (weather, no strip / landing field); undefined = fine. Absent = never closed by the sky. */
   skyClosed?: (a: Attraction) => string | undefined;
+  /** Springs (natural sites + placed springs) for the Hot Spring Spa bonus; absent = no springs. */
+  springs?: () => ReadonlyArray<{ x: number; y: number }>;
   /** Schirmbar (M7.8): today's weather for its open rule (kind, wind, fog). Absent = fair weather. */
   weatherNow?: () => { kind: WeatherKind; wind: number; fog: number };
   /** Tackle & bait huts (Phase 6 Task 49, docs/anglers.md): fish stock + the per-hut plan (water in reach, places, ice, noise). Absent = a hut is closed ("no water"). */
@@ -124,7 +128,18 @@ export class AttractionSystem implements GuestAttractionPort {
   }
   queueLength(id: number): number { return this.items.get(id)?.queue.length ?? 0; }
   unitPrice(id: number): number { return this.items.get(id)?.unitPrice() ?? 0; }
-  appeal(id: number, type: number): number { const a = this.items.get(id); return (a ? appealFor(a.spec, a.b.type, type) : undefined) ?? 0.25; }
+  appeal(id: number, type: number): number {
+    const a = this.items.get(id), v = (a ? appealFor(a.spec, a.b.type, type) : undefined) ?? 0.25;
+    return a && a.spec.kind === 'spa' ? v * this.spaFactor(a) : v;
+  }
+  /** Thermal Spa pull factor (docs/spa.md): the Hot Spring bonus, divided by the crowd when several spas share the guests. Derived from the live buildings, never saved. */
+  private spaFactor(a: Attraction): number {
+    let n = 0;
+    for (const x of this.items.values()) if (x.spec.kind === 'spa' && x.b.active) n++;
+    return (this.hotSpring(a) ? SPA_USE.springAppeal : 1) * spaCrowd(n);
+  }
+  /** Is this spa a Hot Spring Spa (a natural or placed spring within SPA.springRadius tiles)? Derived each call from the world, never saved. */
+  hotSpring(a: Attraction | undefined): boolean { return !!a && a.spec.kind === 'spa' && !!this.d.springs && spaNearSpring(a.b, this.d.springs()); }
   needsGear(guestId: number, kind: 'ski' | 'bike'): boolean {
     if (kind === 'ski') { const sl = this.d.store.slotOf(guestId); if (sl >= 0 && gearOfType(this.d.store.type[sl]!) === 'board') return !ownsGear(guestId, 'board') && !this.rented.has(guestId); } // Snowboarders: their own (smaller) ownership share
     return !ownsGear(guestId, kind) && !this.rented.has(guestId);

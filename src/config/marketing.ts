@@ -166,9 +166,9 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   },
   // ---- Senior + School campaigns (Task 52): ride on the Senior / School group types (Task 29). Numbers are starting points. ----
   {
-    id: 'wellness', name: 'Wellness & Views', icon: '🧖', blurb: 'Hotel spa, pool and panoramas for seniors and couples. Needs a good resort, a hotel pool or two viewpoints, a place to eat and toilets.', segment: 'Seniors and couples',
+    id: 'wellness', name: 'Wellness & Views', icon: '🧖', blurb: 'A spa, a hotel pool and panoramas for seniors and couples. Needs a good resort, a Thermal Spa, a hotel pool or two viewpoints, a place to eat and toilets.', segment: 'Seniors and couples',
     cost: 8000, durationDays: 21, targets: { couple: 0.6 }, extraTargets: { senior: 1.6 }, volumeBoost: 0.05, seasons: ['summer', 'autumn', 'winter'], offSeason: 0.5,
-    prereqs: [{ id: 'poolOrViews', label: `A hotel with a pool, or ${VIEWS_MIN} viewpoints`, build: 'viewpoint', show: 'build' }, { id: 'dining', label: 'A restaurant, café or terrace', build: 'cafe', show: 'build' }, { id: 'toilets', label: 'Toilets', build: 'toilets', show: 'build' }],
+    prereqs: [{ id: 'poolOrViews', label: `A Thermal Spa, a hotel with a pool, or ${VIEWS_MIN} viewpoints`, build: 'viewpoint', show: 'build' }, { id: 'dining', label: 'A restaurant, café or terrace', build: 'cafe', show: 'build' }, { id: 'toilets', label: 'Toilets', build: 'toilets', show: 'build' }],
     priceAlign: 'premium', minStars: 3, cooldownDays: 21,
   },
   {

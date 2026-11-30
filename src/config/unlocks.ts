@@ -72,6 +72,8 @@ export const UNLOCKS: readonly UnlockDef[] = [
   { kind: 'building', id: 'ecoCentre', level: 4 },
   // Level 4: the Luxury Hotel with its heated pool (Phase 6 Task 27; VIP lodging, optional: no goal or Advisor rule needs it).
   { kind: 'building', id: 'luxuryHotel', level: 4 },
+  // Level 4, same as the Luxury Hotel (owner decision 2026-11-30; docs/spa.md): the Thermal Spa. Optional: no goal or Advisor build action requires it (Wellness & Views accepts it as its pool).
+  { kind: 'building', id: 'spa', level: 4 },
   { kind: 'building', id: 'helipad', level: 4 },
   { kind: 'lift', id: 'gondola10', level: 4 },
   { kind: 'lift', id: 'chair8b', level: 4 },

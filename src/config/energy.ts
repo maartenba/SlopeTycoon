@@ -85,3 +85,9 @@ export const ENERGY = {
   /** Advisor: suggest green power when the energy part of the facet is below this and nothing renewable stands (keep: looser). */
   advisor: { energyBelow: 0.5, keepBelow: 0.6, minGuests: 25 },
 } as const;
+
+/**
+ * Thermal Spa (0.9.2, docs/spa.md). The spa's pool is a bigger basin than the hotel's: `heatMul` x the pool heating (`poolHeatCost`), counted as energy demand like the
+ * hotel pool. A spring (natural site or player-placed) within `springRadius` tiles of the footprint centre makes it a Hot Spring Spa: heating x `springMul` instead.
+ */
+export const SPA = { heatMul: 1.5, springMul: 0.75, springRadius: 3 } as const;

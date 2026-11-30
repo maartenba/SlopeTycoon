@@ -29,6 +29,7 @@ export function formatAttractionStats(i: AttractionInfo): string[] {
     ...(i.zoo ? [`Feed: $${i.zoo.feedPrice} a scoop at the gate · ${i.zoo.fed} scoop${i.zoo.fed === 1 ? '' : 's'} sold (kids love it: a happier visit)`] : []),
     ...(i.camp ? [`Pitches: ${i.camp.used}/${i.camp.pitches} tonight · ${i.camp.toilets ? 'toilets in reach: a better night' : 'no toilets within 10 tiles: campers grumble'}`] : []),
     ...(i.hotel ? formatHotelLines(i.hotel) : []),
+    ...(i.spa ? formatSpaLines(i.spa) : []),
     ...(i.angling ? formatAnglingLines(i.angling) : []),
     ...(i.crag ? [`${i.crag.guided ? 'Guided climbs: an instructor is on duty' : 'No instructor: half capacity, more mishaps'}${i.crag.mishaps ? ` · ${i.crag.mishaps} minor mishap${i.crag.mishaps === 1 ? '' : 's'} so far (the patrol helps)` : ''}`] : []),
     ...(i.tour ? formatTourLines(i.tour) : []),
@@ -43,6 +44,14 @@ export function formatHotelLines(h: NonNullable<AttractionInfo['hotel']>): strin
     out.push(`Pool: ${h.pool.users}/${h.pool.slots} in the water`);
     out.push(`Pool heating: ${formatMoney(h.pool.heatPerDay)}/day of energy (solar, wind and hydro offset it)${h.pool.steam ? ' · steaming in the cold' : ''}`);
   }
+  return out;
+}
+
+/** Thermal Spa inspector lines (docs/spa.md): bathers, the heating bill, the Hot Spring bonus, the shared guests when several spas stand. */
+export function formatSpaLines(s: NonNullable<AttractionInfo['spa']>): string[] {
+  const out = [`Bathers: ${s.bathers}/${s.slots}`, `Heating: ${formatMoney(s.heatPerDay)}/day of energy (solar, wind and hydro offset it)${s.steam ? ' · steaming in the cold' : ''}`];
+  if (s.hotSpring) out.push('Hot spring: heating 50% cheaper than a plain spa, a little more popular, mineral water');
+  if (s.spas > 1) out.push(`${s.spas} spas share the same guests: each earns less`);
   return out;
 }
 

@@ -34,6 +34,8 @@ export const PRICE_TABLE: Record<string, PriceEntry> = {
   schirmbar: { price: 6, max: 14, billing: 'perUse', category: 'restaurants' },
   /** Petting zoo (docs/petting-zoo.md): small entry ticket, a family summer attraction. */
   pettingZoo: { price: 8, max: 25, billing: 'perUse', category: 'recreation' },
+  /** Thermal Spa (0.9.2, docs/spa.md): the entry for the pool and bath house; booked on the recreation line. */
+  spa: { price: 22, max: 60, billing: 'perUse', category: 'recreation' },
   iceRink: { price: 6, max: 25, billing: 'perHour', category: 'recreation' },
   stuntPark: { price: 10, max: 40, billing: 'perUse', category: 'recreation' },
   adventurePark: { price: 18, max: 60, billing: 'perUse', category: 'recreation' },
