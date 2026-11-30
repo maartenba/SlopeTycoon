@@ -375,6 +375,11 @@ const SCENARIOS: Scenario[] = [
     fixes: [{ name: 'the park is shaped', apply: (s) => { const id = s.names.pisteId(mainRun(s)), d = s.game.date.year * 180 + s.game.date.day; s.park.load({ shape: [[id, 1]], stamp: [[id, d]], laps: [], total: 5, tricks: 10, day: d, today: 1 }); } }],
   },
   {
+    id: 'park.jam', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.date.day = seasonStartDay('winter') + 5; s.park.reasonFor = () => null; s.runSettings.setPark(s.names.pisteId(mainRun(s)), true); const d = s.game.date.year * 180 + s.game.date.day; s.park.load({ shape: [[s.names.pisteId(mainRun(s)), 0.9]], stamp: [[s.names.pisteId(mainRun(s)), d]], laps: [], total: 5, tricks: 10, day: d, today: 1 }); },
+    fixes: [{ name: 'a jam is booked', apply: (s) => { s.parkJam.bookings.push({ park: 1, day: 999 }); } }],
+  },
+  {
     id: 'race.course.available', daily: true,
     setup: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; paintRun(s, mainRun(s), 2); },
     fixes: [

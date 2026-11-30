@@ -101,6 +101,7 @@ const CASES: Case[] = [
   { id: 'park.available', trigger: (s) => { parkAll(s); }, calm: (s) => { parkAll(s); s.runSettings.setPark(s.names.pisteId(mainRun(s)), true); } },
   { id: 'park.short', trigger: (s) => { s.progression.unlockAll = true; guests(s, 20); s.park.nearMiss = () => mainRun(s); }, calm: (s) => { s.progression.unlockAll = true; guests(s, 20); } },
   { id: 'park.worn', trigger: (s) => { wornPark(s, 0.1); }, calm: (s) => { wornPark(s, 0.9); } },
+  { id: 'park.jam', trigger: (s) => { wornPark(s, 0.9); setDay(s, seasonStartDay('winter') + 5); }, calm: (s) => { wornPark(s, 0.9); setDay(s, seasonStartDay('winter') + 5); s.parkJam.bookings.push({ park: 1, day: 999 }); } },
   { id: 'race.downhill.unreachable', trigger: (s) => { s.progression.unlockAll = true; const { id } = prepareDownhill(s, 2, true); s.lifts.all().forEach((l) => { l.kind = 'tbar'; }); s.setRunCourse(id, true); s.tick(1); }, calm: (s) => { s.progression.unlockAll = true; prepareDownhill(s, 2, true); s.tick(1); } },
   { id: 'tourist.office', trigger: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 1_000; } },
   { id: 'photo.viewpoint', trigger: (s) => { guests(s, 20); placeSite(s, findSite(s, 'viewpoint', anchors(s).lodge, { rmax: 14 })!); s.tick(1); }, calm: (s) => { guests(s, 20); } },

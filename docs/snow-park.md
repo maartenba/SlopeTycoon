@@ -36,7 +36,7 @@ Park flags: `runs` module v3 (optional `park` id list, absent while none). Shape
 Run inspector: a **Make a snow park** / **Not a snow park** button (44 px, `data-role="run-park"`), the one-line status (reason / lock / *Snow park · 4 riders today · shape 80 %*) and a shape bar. **Operations -> Runs** has a *Park* column. Phones: the toggle lives in the run inspector sheet; no new floating card.
 
 ## Advisor, achievement
-Rudi: `park.available` (a valid run, no park, a settled resort), `park.short` (a blue+ run 60-100 m long, 0.9.0), `park.worn` (an open park below 0.4 after riders came). Achievement **Stomped it** (`stomped-it`, fact `parkTricks`: 100 tricks in one game). No goal or chapter depends on a park.
+Rudi: `park.available` (a valid run, no park, a settled resort), `park.short` (a blue+ run 60-100 m long, 0.9.0), `park.worn` (an open park below 0.4 after riders came), `park.jam` (0.9.1: an open park in winter at level 3 and no Park Jam day ever booked: "Book a Park Jam day on <run>", points at Events). Achievement **Stomped it** (`stomped-it`, fact `parkTricks`: 100 tricks in one game). No goal or chapter depends on a park.
 
 ## Economy
 `npm run analysis:park` (`scripts/analysis/parkRoi.ts`): the starter resort for a year with / without a red park (and + Halfpipe), same seed. Result (64 maps, seeds 61 / 5 / 23 / 42): the park itself costs nothing to build, nets about **-$9,000 to +$5,800 a year** per seed (mean about -$1,600; the guests it attracts also take a share from others), the Halfpipe adds $12,000 capex and about the same again in upkeep and is roughly break-even on top. It is a cosmetic / liveliness feature, never a money machine; far from the top third of `analysis:roi`.

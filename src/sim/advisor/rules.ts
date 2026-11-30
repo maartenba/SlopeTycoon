@@ -379,6 +379,13 @@ export const RULES: readonly Rule[] = [
     const bad = c.sim.park.parks().find((k) => k.open && k.worn && c.sim.park.total > 0);
     return bad ? { id: 'park.worn', severity: 'info', ...TEXT.parkWorn(c.sim.names.pisteName(bad.run)), panel: { drawer: 'ops' } } : null;
   }),
+  // Park Jam day (0.9.1): an open park, level 3, winter, and no jam ever booked, held or running. Never required by a goal.
+  rule('park.jam', 1, (c) => {
+    const sim = c.sim, j = sim.parkJam;
+    if (c.season !== 'winter' || sim.guestSim.store.count < (c.shown ? 10 : 15) || j.requirement() !== null || j.bookings.length || j.session || j.results.length) return null;
+    const k = sim.park.parks().find((x) => x.open && x.valid);
+    return k ? { id: 'park.jam', severity: 'info', ...TEXT.parkJamDay(sim.names.pisteName(k.run)), target: { x: k.run.top.x, y: k.run.top.y } } : null;
+  }),
   // Downhill course (0.8.2): an open course no bike lift reaches draws no riders; say so and what to do. Never required by a goal.
   rule('race.downhill.unreachable', 1, (c) => {
     const bad = c.sim.race.courses().find((k) => k.mtb && k.valid && k.blocked);
