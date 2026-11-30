@@ -12,16 +12,16 @@ A year-round wellness venue: a timber bath house with a steaming heated outdoor 
 | Tuning | `src/config/spa.ts` (`SPA_USE`), `src/config/energy.ts` (`SPA`) |
 
 ## Guests
-Day guests and overnight guests both use it (no `overnightOnly`). It is an `ACTIVITY` building (daytime activity goal) and joins the evening candidates next to the Ice Rink. The type appeal is small on purpose; the **pull** (`Decider.spaPull`, pure, no rng draw) adds `SPA_USE.offset` (-0.04) + 0.3 x tiredness + 0.25 x cold + 0.3 x (1 + cold) inside the 16:00 - 22:00 window. Cold = season factor (winter 1, spring / autumn 0.55, summer 0.1) + 0.3 on a snow / storm day, capped at 1 (the guest world has no air temperature, so the season and the weather stand in for "below 0 C"). In daytime the activity score's `-0.3 x fatigue` is cancelled for a spa. A world without a spa never reaches this code (the activity list has no spa), so it is bit-identical.
+Day guests and overnight guests both use it (no `overnightOnly`). It is an `ACTIVITY` building (daytime activity goal) and joins the evening candidates next to the Ice Rink. The type appeal is small on purpose; the **pull** (`Decider.spaPull`, pure, no rng draw) adds `SPA_USE.offset` (-0.2) + a steady **daytime base** `dayBase` 0.25 (09:00 - 16:00: bathers all day) + 0.3 x tiredness + 0.25 x cold + 0.3 x (1 + cold) inside the **15:30 - 20:00 evening boost** (skiers and hikers coming back; summer too, cold is only the evening's multiplier), + `group x (1 - 1/n)` when n >= 2 spas stand (0.65: a wellness quarter draws a few more guests, diminishing). Cold = season factor (winter 1, spring / autumn 0.55, summer 0.1) + 0.3 on a snow / storm day, capped at 1 (the guest world has no air temperature, so the season and the weather stand in for "below 0 C"). In daytime the activity score's `-0.3 x fatigue` is cancelled for a spa. A world without a spa never reaches this code (the activity list has no spa), so it is bit-identical.
 
 ## Hot Spring Spa
 A natural spring site or a player-placed spring (`Rivers.allSprings()`) within `SPA.springRadius` (3) tiles of the footprint centre (`spaNearSpring`, `AttractionSystem.hotSpring`): heating x0.75 instead of x1.5 (**-50 %**), appeal x1.15, and the mineral-water mesh variant (`BuildingsView.variantOf` -> `spa:spring`). It is **derived each time and never saved** (natural sites are recomputed on load, placed springs live in the `rivers` module).
 
 ## Several spas (owner decision 4)
 * Each spa has its own 24 places; a guest picks ONE spa per outing by score, so visits are split between them.
-* Each spa's pull is divided by `1 + 0.15 x (spas - 1)` (`spaCrowd`: 2 spas 0.87, 3 spas 0.77), so the group's demand never grows with the count.
+* Each spa's appeal term is divided by `1 + 0.15 x (spas - 1)` (`spaCrowd`), but the group as a whole pulls a little harder (`SPA_USE.group`), so a second spa earns less than the first and is no big loss.
 * The Facilities bonus (`SPA_USE.facilities`, +2 points of the facet) is a flat term while **at least one** spa is active: capped overall, not per spa.
-* The heating and upkeep add up per spa. Measured (sandbox ROI, below): 2 spas lose money, 3 spas lose more.
+* The heating and upkeep add up per spa. Measured (sandbox ROI, 8 seeds): 1 spa +$6.9k, 2 spas +$13.0k together, 3 spas -$3.5k together.
 
 ## Energy
 `poolHeatToday()` (createSim) adds `poolHeatCost(noon temperature) x 1.5` (or x0.75 near a spring) for every active spa to the same energy bill and demand as the Luxury Hotel's pool; the generators' offset keeps its 60 % cap. About $27 a day at a winter noon, never below a quarter of that. Zero without a spa.
@@ -38,8 +38,9 @@ A natural spring site or a player-placed spring (`Rivers.allSprings()`) within `
 * Wellness & Views: `poolOrViews` already reads `amenity 'pool'`; label and blurb now name the spa.
 * Trophy *Soak it in*: 500 spa visits (fact `spaVisits` = served over every spa).
 
-## Economy guard (`npm run analysis:roi -- --only spa [--copies N]`)
-See `docs/balance.md` "0.9.2". The plan wanted both "payback 1.5 - 3 seasons" and "outside the top third of the ROI table"; they conflict at $26,000 + $70/day + 3 staff, and the owner's firm rule is the second, so the demand was tuned DOWN until the spa sits mid-table: a comfort / rating building with a long payback, like the Luxury Hotel.
+## Economy guard (`npm run analysis:roi -- --only spa --want 8 [--copies N]`)
+Owner feedback 2026-11-30 (overrides the earlier "keep it outside the top third"): spas must not be loss makers. Targets: one spa +$4k..+$8k a year, a second one less but no big loss, three marginal; daytime bathers all day, noticeably busier 16:00 - 20:00, in winter and summer; clearly below lifts and lodgings.
+Measured (8 seeds, year from 1 December): **1 spa +$6,924 (rank 9 of 72, below Apartment, Chalet, Adventure Park, Small Hotel, Luxury Hotel, Stunt Park, Snowscooter Base, Quad Base), 2 spas +$12,958 together, 3 spas -$3,502 together**. Real-page-free unit fixture (seed 61, 60 days): winter 6.4 visits a day, summer 8.4; per hour the 15:30-20:00 evening is about 2.4x (winter) / 2.8x (summer) the 10-16 level, every hour from 12:00 to 16:00 has bathers. The run-to-run spread is large (the guest stream reshuffles with any new building): `offset` -0.1 gave +$13.3k, -0.2 +$7.1k, -0.25 +$1.6k (8 seeds), so treat +-$2-3k as noise. Tuned with `SPA_USE.offset` -0.2, `dayBase` 0.25, the 16:00 - 20:00 boost and `eveningFrom` 15.5 (day guests head home at about 16:30), `group` 0.65; price, build cost, upkeep and staff are untouched.
 
 ## Tests and sanity
 `tests/sim/attractions/spa.test.ts` (catalog, visit effects, pull, crowd, Facilities cap, heating and the Hot Spring halving, solar cap, Wellness, save / determinism, mesh, water, steam, inspector, achievement), `tests/sim/advisor*.test.ts` (`spa.build`), contract / unlock / trophy counts. `npm run spa:sanity [-- --shots 1 --out NAME]` (64 / seed 61): locked below level 4, a spa on a footpath, a second next to a placed spring (Hot Spring Spa), a cold fortnight (bathers, evening share, steam, heating), Wellness & Views with spas only, a summer day, save + reload identical, MaterialGuard 0.

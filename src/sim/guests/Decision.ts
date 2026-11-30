@@ -238,7 +238,9 @@ export class Decider {
   spaPull(fatigue: number, hour: number): number {
     const cold = Math.min(1, (SPA_USE.coldBySeason[seasonOf({ day: this.day })] ?? 0.5) + this.snowy * SPA_USE.snowCold);
     const eve = hour >= SPA_USE.eveningFrom && hour < SPA_USE.eveningTo ? 1 : 0;
-    return SPA_USE.offset + SPA_USE.fatiguePull * fatigue + SPA_USE.coldPull * cold + SPA_USE.eveningPull * eve * (1 + cold);
+    const day = hour >= SPA_USE.hours[0] && hour < SPA_USE.eveningFrom ? SPA_USE.dayBase : 0;
+    let n = 0; for (const b of this.activity) if (b.type === 'spa') n++;
+    return SPA_USE.offset + (n > 1 ? SPA_USE.group * (1 - 1 / n) : 0) + day + SPA_USE.fatiguePull * fatigue + SPA_USE.coldPull * cold + SPA_USE.eveningPull * eve * (1 + cold);
   }
   /** Trek hook (GuestSim): may this guest start a multi-day trek (not trekked yet, not already planned)? */
   canTrek: (guestId: number) => boolean = () => false;

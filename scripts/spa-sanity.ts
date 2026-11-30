@@ -86,7 +86,9 @@ try {
   }, [built.a?.id, built.b?.id].filter((x) => x !== undefined));
   console.log(JSON.stringify(run));
   check('bathers came (spas served guests)', run.total > 0, run.total);
-  check('the evening window (16-22: day guests have gone home, only the après and overnight guests are left) still takes at least a third of the visits', run.eve >= run.total / 3, { eve: run.eve, noon: run.noon, total: run.total });
+  check('the evening window (16-22: most day guests are home by then) still takes at least a third of the visits', run.eve >= run.total / 3, { eve: run.eve, noon: run.noon, total: run.total });
+  const dayHours = run.hours.split(',').slice(12, 16).map(Number);
+  check('bathers all through the daytime (every hour 12:00 - 16:00 has visits)', dayHours.every((v: number) => v > 0), run.hours);
   check('the spa steams in the cold air', run.steamMax > 0, { steam: run.steamMax, coldest: run.coldest });
   check('the heating shows up in the energy demand', run.demandMax > 0, run.demandMax);
 

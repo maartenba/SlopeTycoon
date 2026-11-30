@@ -60,6 +60,7 @@ Year = 180 days from 1 December in the sandbox starter resort (all defaults on),
 | Stunt Park | winterFun | 5 | $9,072 | $25 | $11,817 | $906 | **$10,911** ±$1,564 | 150 | +0.014 | +0.02 | – |
 | Snowscooter Base | winterFun | 5 | $9,000 | $30 | $12,231 | $4,361 | **$7,870** ±$3,320 | 206 | +0.011 | -0.03 | – |
 | Quad Base | summerFun | 5 | $6,500 | $25 | $12,614 | $5,062 | **$7,552** ±$1,466 | 155 | +0.023 | +0.03 | – |
+| Thermal Spa | - | 8 | $26,000 | $70 | $26,422 | $19,498 | **$6,924** ±$2,251 | 676 | +0.004 | +0.01 | slow payback (> 3 years) |
 | Tourist Office | - | 5 | $3,500 | $12 | $8,228 | $3,149 | **$5,079** ±$3,419 | 124 | +0 | -0.01 | – |
 | Climbing Crag | summerFun | 5 | $4,500 | $14 | $5,919 | $2,202 | **$3,717** ±$5,715 | 218 | -0.003 | -0.15 | – |
 | Solar Plant | energy | 5 | $16,000 | $4 | $298 | -$3,131 | **$3,428** ±$3,929 | 840 | +0.016 | +0.07 | slow payback (> 3 years) |
@@ -88,7 +89,6 @@ Year = 180 days from 1 December in the sandbox starter resort (all defaults on),
 | Magic Carpet | - | 5 | $3,000 | $10 | -$387 | $1,065 | **-$1,451** ±$2,253 | never | +0.054 | -0.03 | no measurable profit (within noise) |
 | Rafting Base | summerFun | 5 | $5,500 | $22 | $2,800 | $4,574 | **-$1,774** ±$2,510 | never | +0.014 | +0.02 | no measurable profit (within noise) |
 | Recycling & Compost Centre | cost centre | 5 | $2,500 | $2 | -$1,329 | $466 | **-$1,795** ±$2,049 | never | +0.025 | +0.01 | – |
-| Thermal Spa | - | 5 | $26,000 | $70 | $17,627 | $19,427 | **-$1,800** ±$1,546 | never | -0.033 | -0.02 | no measurable profit (within noise) |
 | Tackle & Bait Hut | summerFun | 5 | $1,800 | $6 | -$919 | $1,475 | **-$2,394** ±$3,440 | never | +0.017 | -0.02 | no measurable profit (within noise) |
 | Playground | summerFun | 5 | $1,800 | $6 | -$946 | $1,479 | **-$2,425** ±$1,757 | never | +0.016 | -0.02 | no measurable profit (within noise) |
 | Warning Sign | cost centre | 5 | $100 | $0 | -$2,770 | -$335 | **-$2,435** ±$2,426 | never | +0.044 | -0.03 | – |

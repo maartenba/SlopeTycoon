@@ -27,7 +27,7 @@ const ONLY = arg('only', '').split(',').filter(Boolean);
 const SEEDS: Array<[64 | 128, number]> = arg('quick', '0') === '1' ? [[64, 61]] : [[64, 61], [64, 5], [64, 7], [64, 23], [64, 42], [128, 1], [128, 4], [128, 6]];
 /** `--copies N`: place N copies of each measured building (the Thermal Spa guard: several spas must not stack into a money machine). The row then shows the TOTAL of the N copies (capex included). */
 const COPIES = Math.max(1, Number(arg('copies', '1')));
-const WANT = arg('quick', '0') === '1' ? 1 : 5;
+const WANT = Number(arg('want', arg('quick', '0') === '1' ? '1' : '5'));
 
 /** Intentional cost centres: safety, comfort and operations buildings are not meant to pay for themselves (they protect revenue / ratings). */
 export const COST_CENTRES = new Set(['patrolHub', 'firstAid', 'helipad', 'rangerStation', 'warningSign', 'toilets', 'liftWorkshop', 'groomerGarage', 'snowcatOutpost', 'reservoir', 'snowCannon', 'shuttleDepot', 'parking', 'treeNursery', 'recyclingCentre', 'ecoCentre', 'ticketOffice', 'fishingPier', 'trainStation', 'altiport']);
