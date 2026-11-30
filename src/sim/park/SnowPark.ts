@@ -16,6 +16,8 @@ export interface ParkDeps {
   settings: RunSettings;
   /** Is at least one active Groomer Garage standing? */
   hasGarage(): boolean;
+  /** A tile a feature must not overlap (a building such as a snow cannon, a lift, garden decor). Optional: absent = nothing blocks. */
+  blocked?(tile: number): boolean;
   /** Active, connected Halfpipes (tile footprints). */
   halfpipes(): readonly HutRect[];
   /** Is the run open to skiers right now? */
@@ -43,14 +45,36 @@ const mix = (a: number, b: number): number => { let h = (Math.imul(a | 0, 0x9e37
 /** Laps a Freestyler rides before leaving (a stable function of the guest id). */
 export const parkQuota = (guestId: number): number => PARK.laps[0] + Math.floor(mix(guestId, 23) * (PARK.laps[1] - PARK.laps[0] + 1));
 
-/** The features of a run (pure): every N centre-line tiles from `clearStart` to `clearEnd` before the foot, a repeating cycle of kinds by difficulty, heading along the run. */
-export function parkFeatures(run: Run, size: number): Feature[] {
+/**
+ * The features of a run (pure): every N centre-line tiles from `clearStart` to `clearEnd` before the foot, a repeating cycle of kinds by difficulty, heading along the run.
+ * 0.9.1: with a `blocked(tile)` predicate (a building / a lift / garden decor: a snow cannon stands beside or on a piste) a feature whose 3 x 3 footprint touches a blocked tile is
+ * SHIFTED one centre-line tile down or up the run (never closer than `spacing - 1` tiles to the previous one), else skipped.
+ */
+export function parkFeatures(run: Run, size: number, blocked?: (tile: number) => boolean): Feature[] {
   const poly = run.poly, step = PARK.spacing[run.difficulty] ?? 3, cyc = PARK.cycle[run.difficulty] ?? PARK.cycle[3]!, out: Feature[] = [];
   if (poly.length < 6) return out;
-  for (let k = PARK.clearStart; k < poly.length - PARK.clearEnd; k += step) {
-    const a = poly[Math.max(0, k - 1)]!, b = poly[Math.min(poly.length - 1, k + 1)]!, c = poly[k]!;
+  // the oriented footprint of the feature (9 sample points over its rectangle, plus a small margin) must not land on a blocked tile
+  const hit = (c: number, dx: number, dy: number, kind: FeatureKind): boolean => {
+    if (!blocked) return false;
+    const [L, W] = PARK.size[kind], cx = (c % size) + 0.5, cy = ((c / size) | 0) + 0.5, hl = L / 2 + 0.08, hw = W / 2 + 0.08;
+    for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) {
+      const x = Math.floor(cx + dx * hl * u - dy * hw * v), y = Math.floor(cy + dy * hl * u + dx * hw * v);
+      if (x >= 0 && y >= 0 && x < size && y < size && blocked(y * size + x)) return true;
+    }
+    return false;
+  };
+  const heading = (k: number): [number, number] => {
+    const a = poly[Math.max(0, k - 1)]!, b = poly[Math.min(poly.length - 1, k + 1)]!;
     let dx = (b % size) - (a % size), dy = ((b / size) | 0) - ((a / size) | 0);
-    const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+    const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len; return [dx, dy];
+  };
+  let last = -99;
+  for (let k0 = PARK.clearStart; k0 < poly.length - PARK.clearEnd; k0 += step) {
+    let k = -1;
+    for (const off of blocked ? [0, 1, -1] : [0]) { const kk = k0 + off; if (kk < PARK.clearStart || kk >= poly.length - PARK.clearEnd || kk - last < Math.max(2, step - 1)) continue; const [hx, hy] = heading(kk); if (!hit(poly[kk]!, hx, hy, cyc[out.length % cyc.length]!)) { k = kk; break; } }
+    if (k < 0) continue;
+    last = k;
+    const c = poly[k]!, [dx, dy] = heading(k);
     out.push({ x: (c % size) + 0.5, y: ((c / size) | 0) + 0.5, kind: cyc[out.length % cyc.length]!, dx, dy });
   }
   return out;
@@ -120,6 +144,8 @@ export class SnowPark {
     this.tileCache = null;
     return st;
   }
+  /** The features of a run as they stand now (shifted / skipped around buildings, lifts and decor). */
+  featuresOf(run: Run): Feature[] { return parkFeatures(run, this.d.size, this.d.blocked); }
   /** Lazy daily decay: applied before any read / write, so it equals an eager decay at every midnight. */
   private touch(id: number): number {
     const day = this.d.day();
@@ -138,7 +164,7 @@ export class SnowPark {
     for (const c of this.structure()) {
       const valid = c.reason === null, open = valid && this.d.runOpen(c.run), shape = this.touch(c.id), worn = shape < PARK.shape.worn;
       const q = open ? (PARK.qualityFloor + (1 - PARK.qualityFloor) * shape) * (worn ? PARK.wornDemand : 1) * (c.pipe ? 1 + PARK.pipeDemand : 1) : 0;
-      list.push({ id: c.id, run: c.run, valid, reason: c.reason, open, shape, worn, quality: q, pipe: c.pipe, features: valid ? parkFeatures(c.run, this.d.size).length : 0 });
+      list.push({ id: c.id, run: c.run, valid, reason: c.reason, open, shape, worn, quality: q, pipe: c.pipe, features: valid ? this.featuresOf(c.run).length : 0 });
     }
     return list;
   }

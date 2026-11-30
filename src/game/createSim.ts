@@ -582,6 +582,7 @@ export function createSim(opts: SimOptions) {
   const park = new SnowPark({
     size, runs: () => runIndex.runs(), runId: (r) => names.pisteId(r), settings: runSettings,
     hasGarage: () => buildings.all().some((b) => b.type === 'groomerGarage' && b.active),
+    blocked: (t) => (grid.occupancy.flags[t]! & (OccFlag.Building | OccFlag.Lift | OccFlag.Decor)) !== 0,
     halfpipes: () => buildings.all().filter((b) => b.type === 'halfpipe' && b.active).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot })),
     runOpen: (r) => { const st = openStatus.pisteAt(r.tiles[0]! % size, (r.tiles[0]! / size) | 0); return st ? st.open : true; },
     day: absDayNow, earn: (a) => economy.earn('recreation', a),

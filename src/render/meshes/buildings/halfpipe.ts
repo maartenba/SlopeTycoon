@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { C, PartBuilder, flagPole } from '../common';
 
 /**
- * Halfpipe (0.9.0, docs/snow-park.md): a 3 x 8 snow channel (one extruded U profile: ~70 triangles), blue coping along both lips, two flags at the top and a small start platform.
+ * Halfpipe (0.9.0, docs/snow-park.md): a 3 x 8 snow channel (one extruded U profile: ~70 triangles), orange coping on blue-grey walls and a steel-blue floor (0.9.1 contrast), two flags at the top and a small start platform.
  * Three groups only (snow = stone layer, coping + flags = wood, the platform = wood). The channel runs along z.
  */
 export function halfpipe(b: PartBuilder, w: number, h: number): void {
@@ -24,10 +24,14 @@ export function halfpipe(b: PartBuilder, w: number, h: number): void {
   s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false });
   g.translate(0, 0, -len / 2);
-  b.add(g, 'stone', C.white, 0, 0, 0);
-  b.box(0, 0.05, 0, flat * 2 + 0.1, 0.02, len - 0.04, 0xa9cfee, 'wood'); // a blue-grey ice floor: reads as a channel from above
+  // 0.9.1 contrast: the walls are a cool blue-grey (not the white of the snow around), the floor a darker steel blue, the coping a wide orange bar, a dark kerb under each outer wall: it reads as a channel on white snow.
+  b.add(g, 'stone', 0xb4c8de, 0, 0, 0);
+  b.box(0, 0.065, 0, flat * 2 + 0.16, 0.03, len - 0.04, 0x4f76a6, 'wood'); // the floor top sits 0.015 above the extruded floor (0.06): no coplanar faces
   // coping: a blue bar along each lip
-  for (const sx of [-1, 1]) b.box(sx * (half + 0.02), wallH - 0.02, 0, 0.07, 0.05, len + 0.04, C.blue, 'wood');
+  for (const sx of [-1, 1]) {
+    b.box(sx * (half + 0.0), wallH - 0.015, 0, 0.16, 0.07, len + 0.06, 0xf08a24, 'wood');
+    b.box(sx * (half + 0.13), 0.04, 0, 0.06, 0.1, len + 0.1, 0x3a4a63, 'wood'); // dark kerb along the foot of the outer wall
+  }
   // start platform + flags at the top (-z end), a dark tube rail
   b.box(0, 0, -len / 2 - 0.05, w - 0.5, 0.1, 0.18, C.wood, 'wood');
   flagPole(b, -half - 0.1, -len / 2, 0.8, C.red, C.orange);

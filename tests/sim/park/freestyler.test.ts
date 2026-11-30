@@ -21,7 +21,7 @@ describe('Freestyler type', () => {
     let seen = 0;
     for (let d = 0; d < 4; d++) { groomAll(s); s.tick(120); seen = Math.max(seen, freestylers(s)); s.tick(120); }
     expect(s.park.total).toBeGreaterThan(5);
-    expect(s.park.tricks).toBeGreaterThanOrEqual(s.park.total * 3);
+    expect(s.park.tricks).toBeGreaterThanOrEqual(s.park.total); // (0.9.1: features skip the buildings beside a short starter run, so a lap counts at least one)
     expect(s.park.ridersToday() + s.park.total).toBeGreaterThan(0);
   });
   it('without a park no Freestyler ever spawns, and the stateHash gains no park part', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PARK } from '../../../src/config/park';
 import { parkFeatures, parkQuota } from '../../../src/sim/park/SnowPark';
+import { placeBuilding } from '../../../src/sim/PlaceBuilding';
 import { absDay, mainRun, paintRun, parkFixture, putPipeNear } from './helpers';
 
 describe('SnowPark validity', () => {
@@ -56,6 +57,32 @@ describe('features', () => {
     paintRun(s, mainRun(s), 3); s.tick(1);
     const black = parkFeatures(mainRun(s), s.size);
     expect(black.length).toBeGreaterThanOrEqual(a.length); // tighter spacing on a harder run
+  });
+});
+
+describe('features beside snow cannons (0.9.1)', () => {
+  it('no feature overlaps a cannon or other building on / beside the run: it shifts one tile or is skipped, on several seeds', () => {
+    for (const seed of [61, 5, 23, 42]) {
+      const { s, id } = parkFixture(2, seed);
+      const run = mainRun(s), n = s.size, plain = parkFeatures(run, n);
+      expect(plain.length).toBeGreaterThan(2);
+      // put a cannon on (or beside) the centre line at each plain feature's tile
+      let placed = 0;
+      for (const f of plain) {
+        const tx = Math.floor(f.x), ty = Math.floor(f.y);
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]] as const) {
+          const o = s.progression.withBypass(() => placeBuilding(s.env, s.props, 'snowCannon', tx + dx, ty + dy, 0, true, false));
+          if (o.ok) { placed++; break; }
+        }
+      }
+      if (!placed) continue;
+      expect(s.setRunPark(id, true).ok).toBe(true);
+      const f2 = s.park.featuresOf(mainRun(s));
+      const occ = s.grid.occupancy.flags;
+      for (const f of f2) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) expect(occ[(Math.floor(f.y) + dy) * n + Math.floor(f.x) + dx]! & 1, `seed ${seed} feature ${f.x},${f.y}`).toBe(0);
+      expect(f2.length).toBeLessThanOrEqual(plain.length);
+      expect(s.park.parks()[0]!.features).toBe(f2.length);
+    }
   });
 });
 

@@ -772,7 +772,7 @@ const weddingView = new WeddingView(grid, sim.wedding, () => game.date.year * DA
 renderer.scene.add(weddingView.group);
 const raceCourseView = new RaceCourseView(grid, sim.race, () => (game.date.year * DAYS_PER_YEAR + game.date.day) * 24 + Math.floor(game.date.minute / 60), (c) => sim.courseName(c), sim.raceDay); // race course gates + timing boards (docs/race-course.md): 3 draw calls for every course
 renderer.scene.add(raceCourseView.group);
-const parkView = new ParkView(grid, sim.park, () => { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i] && st.type[i] === FREESTYLER_TYPE) return 1; return 0; }); // snow park features + pipe riders (docs/snow-park.md): 2 draw calls
+const parkView = new ParkView(grid, sim.park, () => { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i] && st.type[i] === FREESTYLER_TYPE) return 1; return 0; }, sim.parkJam); // snow park features + pipe riders (docs/snow-park.md): 2 draw calls
 renderer.scene.add(parkView.group);
 // The visitor's call (audio/visitorCall.ts): a global quiet call at the sighting (pending until the audio is unlocked), a spatial one when the camera is near, again on 'Show me'. Pan = where it is on screen.
 const visitorCalls = new VisitorCalls((o) => audioRef?.sfx.play('distantCall', o) ?? false, () => performance.now() / 1000);

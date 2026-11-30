@@ -40,7 +40,7 @@ export class BuildingsView {
       seen.add(b.id);
       // gentle-slope types (magic carpet) lie on the footprint's best-fit plane (pitch + roll, the mesh follows the ground); everything else sits on a pad at the highest corner
       // with a stone plinth reaching down to the lowest one, so no part is buried.
-      const gentle = BUILDINGS[b.type]?.site.slopeKind === 'gentleSlope';
+      const gentle = BUILDINGS[b.type]?.site.slopeKind === 'gentleSlope' || BUILDINGS[b.type]?.site.follow === true;
       const rooted = BUILDING_BUILDERS[BUILDINGS[b.type]?.meshBuilder ?? b.type]?.rooted === true;
       const tilt = gentle ? gentleSeat(this.grid, b.x, b.y, b.w, b.h, b.rot) : null;
       const seat = tilt ? { y: tilt.y, depth: DEFAULT_FOUNDATION } : rooted ? rootedSeatOf(this.grid, b.x, b.y, b.w, b.h) : seatOf(this.grid, b.x, b.y, b.w, b.h, DEFAULT_FOUNDATION);

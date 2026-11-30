@@ -23,9 +23,20 @@ export const PARK = {
     3: ['kickerM', 'rail', 'kickerM', 'box', 'kickerL'],
     4: ['kickerL', 'rail', 'kickerM', 'kickerL', 'box'],
   } as Record<number, readonly FeatureKind[]>,
-  /** Air of a kicker (world units, peak height) and the half-spin turns a rider throws on it; a box / rail is a short slide with a small hop. Render only. */
-  air: { kickerS: 0.5, kickerM: 0.9, kickerL: 1.3, box: 0.16, rail: 0.18 } as Record<FeatureKind, number>,
+  /**
+   * Airs (0.9.1: higher, longer, a visible arc; render only). A rider climbs the kicker ramp, leaves at the LIP and flies `span` tiles along the run: height = rise x (1 - t) + peak x 4t(1 - t),
+   * `t` 0..1 over the flight, so it starts at the lip height and lands on the snow with no pop; `peak` = extra height above the lip (world units; a rider is ~0.5 tall, 1 tile = 1 unit),
+   * `spin` = half turns over the flight. A box / rail is ridden ON TOP (height = its rise, eased on and off over `slideEase` tiles, the rider turned sideways).
+   */
+  air: { kickerS: 0.9, kickerM: 1.4, kickerL: 2.0, box: 0, rail: 0 } as Record<FeatureKind, number>,
+  span: { kickerS: 3, kickerM: 4, kickerL: 5, box: 0, rail: 0 } as Record<FeatureKind, number>,
+  rise: { kickerS: 0.35, kickerM: 0.6, kickerL: 0.9, box: 0.4, rail: 0.4 } as Record<FeatureKind, number>,
   spin: { kickerS: 0, kickerM: 1, kickerL: 2, box: 0, rail: 0 } as Record<FeatureKind, number>,
+  slideEase: 0.5,
+  /** A rider off the centre line by more than `airSide[0]` tiles loses the air gradually, none beyond `airSide[1]`. */
+  airSide: [0.9, 1.8] as readonly [number, number],
+  /** Footprint (world units, along the run x across) of each feature: the overlap test against buildings / decor (matches the meshes in ParkView). */
+  size: { kickerS: [1.3, 1.1], kickerM: [1.7, 1.4], kickerL: [2.1, 1.7], box: [1.4, 0.7], rail: [2.0, 0.3] } as Record<FeatureKind, readonly [number, number]>,
   /** A feature affects a rider within this many tiles (render airs). */
   reach: 1.6,
   /** Shape 0..1: the start value of a fresh park, the daily decay, the wear of a lap, the gain of one groomed tile is `1 / (shapeShare x tiles)`. */

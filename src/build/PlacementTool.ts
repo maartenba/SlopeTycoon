@@ -15,7 +15,7 @@ export type { PlacementEnv, PlacementCheck, PlaceOutcome };
 
 /** Position a mesh group (origin = footprint centre) on terrain, foundation reaching the lowest corner. */
 export function positionMesh(g: THREE.Group, grid: Grid, b: { x: number; y: number; w: number; h: number; rot: number; type?: string }): void {
-  const tilt = b.type && BUILDINGS[b.type]?.site.slopeKind === 'gentleSlope' ? gentleSeat(grid, b.x, b.y, b.w, b.h, b.rot) : null; // the Magic Carpet lies on the slope, as built (BuildingsView)
+  const tilt = b.type && (BUILDINGS[b.type]?.site.slopeKind === 'gentleSlope' || BUILDINGS[b.type]?.site.follow) ? gentleSeat(grid, b.x, b.y, b.w, b.h, b.rot) : null; // the Magic Carpet lies on the slope, as built (BuildingsView)
   g.position.set(b.x + b.w / 2, tilt ? tilt.y : baseHeight(grid, b.x, b.y, b.w, b.h), b.y + b.h / 2);
   g.rotation.order = 'YXZ';
   g.rotation.set(tilt ? tilt.pitch : 0, -(b.rot % 4) * (Math.PI / 2), tilt ? tilt.roll : 0);
