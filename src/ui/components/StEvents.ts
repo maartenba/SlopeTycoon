@@ -10,6 +10,7 @@ export interface EventsApi {
   cancel(id: string, start: number): string | null;
   /** Book a Club Race (0.8.1) on a race course for an absolute day; error text or null. */
   bookRace?(course: number, start: number): string | null;
+  bookJam?(park: number, start: number): string | null;
   /** 'Show me': the running concert's stage, or the Lifts drawer when a gondola / cable car is missing. */
   showMe?(what: 'stage' | 'lifts', id: string): void;
 }
@@ -49,6 +50,7 @@ export class StEvents extends StElement {
   /** Chosen start day per festival id (survives refreshes). */
   private pick = new Map<string, number>();
   private raceCourse = 0;
+  private jamPark = 0;
 
   protected css(): string { return css; }
   constructor() { super(); this.root.appendChild(this.wrap); }
@@ -121,6 +123,34 @@ export class StEvents extends StElement {
         card.append(r1, r2);
         const info = [cur.sponsor ? `Sponsor: ${cur.sponsor}` : 'A sponsor joins when you book', cur.last ? `Last winner: ${cur.last}` : ''].filter(Boolean).join(' · ');
         card.append(el('div', 'muted', info));
+        if (!cur.valid && cur.reason) card.append(el('div', 'warn', cur.reason));
+      }
+      out.push(card);
+    }
+    const jc = v.parkJamCard;
+    if (jc && a.bookJam) {
+      out.push(el('h4', '', 'Park Jam day'));
+      const card = el('div', jc.general ? 'card locked' : 'card');
+      card.dataset.role = 'park-jam-card';
+      card.style.width = 'auto';
+      card.append(el('h5', '', `${jc.general ? '🔒 ' : ''}🏂 Park Jam day`), el('div', 'muted', `A weekend freestyle contest on your snow park: the park closes 10:00-14:00, guests come to watch, riders are judged, a sponsor pays. ${formatMoney(jc.cost)}, shares the one event day a week with race days. (Not the Snowboard Park Jam promotion in Marketing.)`));
+      if (jc.general) card.append(el('div', 'warn', jc.general));
+      else if (jc.parks.length) {
+        if (!jc.parks.some((c) => c.id === this.jamPark)) this.jamPark = (jc.parks.find((c) => c.valid) ?? jc.parks[0]!).id;
+        const ps = makeSelect(jc.parks.map((c) => ({ value: String(c.id), label: `${c.name}${c.valid ? '' : ' (inactive)'}`, disabled: !c.valid })), String(this.jamPark), 'Snow park', (val) => { this.jamPark = Number(val); this.refresh(); });
+        const cur = jc.parks.find((c) => c.id === this.jamPark)!;
+        const opts = jc.options[this.jamPark] ?? [];
+        const good = opts.filter((o) => !o.blocker);
+        const chosen = this.pick.get('parkJam');
+        const initial = opts.some((o) => o.start === chosen) ? chosen! : good[0]?.start ?? opts[0]?.start;
+        const sel = makeSelect(opts.map((o) => ({ value: String(o.start), label: o.blocker ? `${o.label} (${o.blocker})` : o.label, disabled: !!o.blocker })), initial === undefined ? '' : String(initial), 'Park Jam date', (val) => { this.pick.set('parkJam', Number(val)); });
+        const btn = el('button', '', good.length && cur.valid ? 'Book' : 'Unavailable');
+        btn.dataset.role = 'park-jam-book'; btn.disabled = !good.length || !cur.valid;
+        btn.addEventListener('click', () => { const s2 = Number(sel.value); this.pick.set('parkJam', s2); this.msg = a.bookJam!(this.jamPark, s2) ?? ''; this.refresh(); });
+        const r1 = el('div', 'row'); r1.append(ps);
+        const r2 = el('div', 'row'); r2.append(sel, btn);
+        card.append(r1, r2);
+        card.append(el('div', 'muted', [cur.sponsor ? `Sponsor: ${cur.sponsor}` : 'A sponsor joins when you book', cur.last ? `Last winner: ${cur.last}` : ''].filter(Boolean).join(' · ')));
         if (!cur.valid && cur.reason) card.append(el('div', 'warn', cur.reason));
       }
       out.push(card);

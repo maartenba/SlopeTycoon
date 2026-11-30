@@ -5,6 +5,9 @@ import type { RaceDay } from '../sim/race/RaceDay';
 import type { CourseInfo } from '../sim/race/RaceCourse';
 import { fmtTime } from '../sim/race/RaceCourse';
 import { RACE_DAY, reasonText } from '../config/race';
+import { PARK } from '../config/park';
+import type { ParkJam } from '../sim/park/ParkJam';
+import type { ParkInfo } from '../sim/park/SnowPark';
 import { weekdayOf } from '../sim/Clock';
 
 import { SIM_MONTHS_SHORT, REAL_MONTHS_SHORT, SEASON_OF_REAL_MONTH, dayOfYearLabel, formatGameDate, realMonthOfDay } from '../sim/calendar';
@@ -45,11 +48,19 @@ export interface RaceDayCard {
   courses: Array<{ id: number; name: string; difficulty: number; valid: boolean; reason: string | null; sponsor: string | null; last: string | null }>;
   options: Record<number, Array<{ start: number; label: string; blocker: string | null }>>;
 }
-export interface RaceDayInfo { raceDay: RaceDay; courses: readonly CourseInfo[]; courseName(c: CourseInfo): string }
+export interface RaceDayInfo { raceDay: RaceDay; courses: readonly CourseInfo[]; courseName(c: CourseInfo): string; jam?: { parkJam: ParkJam; parks: readonly ParkInfo[]; parkName(p: ParkInfo): string } }
+/** Park Jam day card (0.9.1): one date list per snow park, with the reason a date cannot be booked. */
+export interface ParkJamCard {
+  cost: number;
+  general: string | null;
+  parks: Array<{ id: number; name: string; valid: boolean; reason: string | null; sponsor: string | null; last: string | null }>;
+  options: Record<number, Array<{ start: number; label: string; blocker: string | null }>>;
+}
 const WEEKDAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export interface EventsView {
   raceDayCard?: RaceDayCard;
+  parkJamCard?: ParkJamCard;
   todayLabel: string;
   /** Persistent-style date, 'Sat 14 Feb · Winter · Year 1'. */
   todayChip: string;
@@ -93,6 +104,24 @@ export function buildEventsView(cal: EventCalendar, today: number, funds: number
       options,
     };
   }
+  let parkJamCard: ParkJamCard | undefined;
+  if (race?.jam) {
+    const { parkJam, parks, parkName } = race.jam, js = parkJam.session;
+    if (js) running.push({ id: `parkJam:${js.park}`, name: `Park Jam day · ${js.name}`, icon: '🏂', when: dayLabel(js.day, year), note: `${js.field} riders · ${js.spectators.length} watching · until ${RACE_DAY.to}:00`, booked: true, start: js.day, cancellable: false });
+    for (const b of parkJam.bookings) { const p = parks.find((x) => x.id === b.park); upcoming.push({ id: `parkJam:${b.park}`, name: `Park Jam day${p ? ` · ${parkName(p)}` : ''}`, icon: '🏂', when: dayLabel(b.day, year), note: countdown(b.day - today), booked: true, start: b.day, cancellable: b.day > today }); }
+    upcoming.sort((a, b) => a.start - b.start);
+    const options: ParkJamCard['options'] = {};
+    for (const p of parks) {
+      const o: Array<{ start: number; label: string; blocker: string | null }> = [];
+      for (let k = RACE_DAY.leadDays; k < 60 && o.length < 12; k++) { const d = today + k, wd = weekdayOf({ year: 0, day: d }); if (!RACE_DAY.weekdays.includes(wd)) continue; const bl = parkJam.blocker(p.id, d); if (bl === 'Only in winter') continue; o.push({ start: d, label: `${WEEKDAY[wd]} ${dayLabel(d, year)}`, blocker: bl }); }
+      options[p.id] = o;
+    }
+    parkJamCard = {
+      cost: PARK.jam.cost, general: parks.length ? parkJam.requirement() : 'Mark a run as a snow park first (Operations > Runs)',
+      parks: parks.map((p) => { const r = parkJam.lastResult(p.id), sp = parkJam.sponsorOf(p.id); return { id: p.id, name: parkName(p), valid: p.valid, reason: p.reason ? PARK.reasons[p.reason] : null, sponsor: sp?.name ?? null, last: r ? `${r.winner} ${r.score.toFixed(1)}` : null }; }),
+      options,
+    };
+  }
   const cards = BOOKABLE_FESTIVALS.map((def): FestivalCard => {
     const opts = cal.startOptions(def.id, Math.max(1, Math.floor(def.days / 2)));
     const options = opts.slice(0, 40).map((start) => ({ start, label: dayLabel(start, year), blocker: cal.blocker(def.id, start) }));
@@ -111,6 +140,7 @@ export function buildEventsView(cal: EventCalendar, today: number, funds: number
   for (const u of cal.upcoming(DAYS_PER_YEAR)) if (u.id !== 'critic') mark(u.id, u.def, u.start);
   return {
     ...(raceDayCard ? { raceDayCard } : {}),
+    ...(parkJamCard ? { parkJamCard } : {}),
     todayLabel: f.chip, todayChip: f.chip, strip, running, upcoming, cards,
     review: cal.lastReview ? { score: cal.lastReview.score, when: dayLabel(cal.lastReview.day, year) } : null,
     nextCritic: null,

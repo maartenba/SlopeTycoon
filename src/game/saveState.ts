@@ -137,8 +137,11 @@ export const SAVE_MODULES: SaveModule[] = [
     load: (sim, d) => { sim.race.load(d as Parameters<Sim['race']['load']>[0]); sim.raceDay.load(d as Parameters<Sim['raceDay']['load']>[0]); },
     reset: (sim) => { sim.race.reset(); sim.raceDay.reset(); } },
   // Snow parks (0.9.0): shape per park, the Freestyler lap records (null while nothing has happened: hashes of resorts without a park are unchanged). The park flags live in `runs` (v3, optional `park`).
-  { key: 'snowPark', version: 1, omitWhenNull: true,
-    serialize: (sim) => sim.park.serialize(), load: (sim, d) => sim.park.load(d as Parameters<Sim['park']['load']>[0]), reset: (sim) => sim.park.reset() },
+  // v2 (0.9.1): the Park Jam day (`jam`: bookings, the running jam, results, sponsors) next to the park data; v1 saves have no `jam` and load with none.
+  { key: 'snowPark', version: 2, omitWhenNull: true,
+    serialize: (sim) => { const a = sim.park.serialize(), j = sim.parkJam.serialize(); return a || j ? { ...(a ?? {}), ...(j ? { jam: j } : {}) } : null; },
+    load: (sim, d) => { sim.park.load(d as Parameters<Sim['park']['load']>[0]); sim.parkJam.load((d as { jam?: Parameters<Sim['parkJam']['load']>[0] } | null | undefined)?.jam); },
+    reset: (sim) => { sim.park.reset(); sim.parkJam.reset(); } },
   { key: 'runStats', version: 1, observer: true, serialize: (sim) => sim.runSettings.serializeStats(), load: (sim, d) => sim.runSettings.loadStats(d as Parameters<Sim['runSettings']['loadStats']>[0]), reset: (sim) => sim.runSettings.loadStats(undefined) },
   { key: 'nature', version: 1, serialize: (sim) => sim.nature.serialize(), load: (sim, d) => sim.nature.load(d) },
   { key: 'leavers', version: 1, serialize: (sim) => sim.leavers.serialize(), load: (sim, d) => sim.leavers.load(d as { v: number }) },

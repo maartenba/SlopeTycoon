@@ -788,7 +788,7 @@ export class GuestSim {
     switch (s.act[i]) {
       case Act.ToBuilding: {
         const b = this.byId.get(s.target[i]!);
-        const until = b && b.type === 'timingHut' ? this.spectateUntil?.(s.id[i]!) ?? null : null;
+        const until = b ? this.spectateUntil?.(s.id[i]!) ?? null : null; // (a race-day spectator at the Timing Hut, a Park Jam spectator at the park foot)
         if (until !== null) { s.state[i] = GState.Idle; s.act[i] = Act.None; s.target[i] = 0; s.timer[i] = Math.max(1, Math.min(60, Math.round((until - this.hour) * 10))); this.spreadSpectator(i); return; } // a race-day spectator stands at the finish until the race ends (docs/race-course.md)
         const res = b && this.attractions ? this.attractions.arrive(i, b, this.tick) : 'unhandled';
         if (res === 'using') return;

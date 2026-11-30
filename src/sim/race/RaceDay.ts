@@ -44,6 +44,8 @@ export interface RaceDayDeps {
   /** The race is over: the spectators are hungry now. */
   fed(ids: readonly number[]): void;
   news(msg: string): void;
+  /** A Park Jam day (0.9.1) is booked, running or held in the Monday-Sunday week starting at `weekStart`: race days and jams share ONE event day a week. */
+  jamInWeek?(weekStart: number): boolean;
 }
 
 const mix = (a: number, b: number, c: number, d: number): number => {
@@ -77,6 +79,13 @@ export class RaceDay {
   // ---- queries ------------------------------------------------------------------------------------------------------------------------------
   /** The sponsor of a course (assigned when its first race day is booked or held), or null. */
   sponsorOf(courseId: number): Sponsor | null { const id = this.sponsors.get(courseId); return id ? SPONSOR_BY_ID[id] ?? null : null; }
+  /** Race / World Cup sponsors in use (the Park Jam day draws from the same pool). */
+  usedSponsors(): ReadonlySet<string> { return new Set(this.sponsors.values()); }
+  /** Is a race day booked, running or held in the Monday-Sunday week starting at `weekStart` (the shared weekly limit with the Park Jam day)? */
+  eventInWeek(weekStart: number): boolean {
+    const wk = (day: number): number => weekStartOf(day, this.d.weekday(day));
+    return this.bookings.some((b) => wk(b.day) === weekStart) || (!!this.session && wk(this.session.day) === weekStart) || this.results.some((r) => wk(r.day) === weekStart);
+  }
   /** Is this course closed for a race right now? */
   raceOn(courseId?: number): boolean { return !!this.session && (courseId === undefined || this.session.course === courseId); }
   /** Latest result of a course (newest first), or null. */
@@ -111,6 +120,7 @@ export class RaceDay {
     if (this.d.worldCupOn(day)) return 'The World Cup is on that day';
     const ws = weekStartOf(day, wd);
     for (const b of this.bookings) if (weekStartOf(b.day, this.d.weekday(b.day)) === ws) return 'One race day a week is enough';
+    if (this.d.jamInWeek?.(ws)) return 'One event day a week is enough';
     if (this.d.funds() < RACE_DAY.cost) return 'Not enough cash';
     return null;
   }

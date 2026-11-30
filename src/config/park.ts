@@ -59,4 +59,30 @@ export const PARK = {
     noGroomer: 'Needs a Groomer Garage to shape it',
     gone: 'The run is gone',
   } as Record<ParkReason, string>,
+  /** Park Jam day (0.9.1, docs/snow-park.md "Park Jam day"): a freestyle contest the player books on a park, built on the race-day rules (config/race.ts RACE_DAY: weekend, winter, hours 10-14, 2 days notice, level 3, one EVENT DAY a week SHARED with race days). */
+  jam: {
+    cost: 2_500,
+    /** Refund share on a cancel before the day. */
+    refund: 0.8,
+    /** Riders in the field (inclusive range), +campaignField while the Snowboard Park Jam promotion is running. */
+    field: [14, 22] as readonly [number, number], campaignField: 4,
+    /** Entry fee per rider (income `recreation`). A Saturday is worth more than the day's prize pool: the guard is `earnCapVsSaturday`. */
+    entryFee: 10,
+    /** Spectators (existing guests walking to the park foot): cap, +campaignSpectators with the promotion; hard ceiling 40. */
+    spectators: 16, campaignSpectators: 4, maxSpectators: 40,
+    /** Spectators are drawn from this many tiles around the foot of the park. */
+    radius: 40,
+    /** A Park Jam day draws a few more arrivals, like a Club Race. */
+    arrivalMult: 1.1,
+    /** Judged score 0..100 of the winner: base + shape x shapeWeight + features x perFeature (max maxFeatures) + pipe + the best of the field's seeded variation (spread). */
+    score: { base: 48, shapeWeight: 22, perFeature: 2, maxFeatures: 8, pipe: 6, spread: 16 },
+    keepResults: 6,
+    /** Economy guard: a Park Jam day (fees + sponsor) may not earn more than this multiple of a normal Saturday (checked by `analysis:park -- --jam 1`). */
+    earnCapVsSaturday: 1.5,
+    /** Closed-reason text shown on the run while the jam is on. */
+    reason: 'Park Jam',
+    cancelled: 'Park Jam cancelled',
+    /** Cosmetic riders of the field drawn on the park while the jam runs (shared instanced mesh with the pipe riders: no extra draw call). */
+    drawRiders: 10,
+  },
 } as const;

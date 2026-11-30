@@ -32,6 +32,8 @@ import { RACE, RACE_DAY, reasonText } from '../config/race';
 import { DOWNHILLER_TYPE, FREESTYLER_TYPE, RACER_TYPE } from '../config/guestTypes';
 import { PARK } from '../config/park';
 import { SnowPark, parkQuota } from '../sim/park/SnowPark';
+import { ParkJam } from '../sim/park/ParkJam';
+import { formatGameDate } from '../sim/calendar';
 import type { Run, RunNetwork } from '../world/Runs';
 import { Economy } from '../sim/Economy';
 import { Pricing } from '../sim/Pricing';
@@ -594,7 +596,11 @@ export function createSim(opts: SimOptions) {
   guestSim.spawner.parkDemand = () => park.demand(freestylersAlive());
   const parkOf = (e: Run): { on: boolean; can: boolean; text: string; shape: number } => {
     const id = names.pisteId(e), on = runSettings.isPark(id), why = park.reasonFor(e), lock = gate.locked('landscape', 'snowPark');
-    if (on) { const sh = Math.round(park.shapeOf(id) * 100); return { on, can: true, shape: park.shapeOf(id), text: why ? `Snow park, inactive: ${PARK.reasons[why]}` : `Snow park · ${park.ridersToday()} ${park.ridersToday() === 1 ? 'rider' : 'riders'} today · shape ${sh} %${park.shapeOf(id) < PARK.shape.worn ? ' (worn)' : ''}` }; }
+    if (on) {
+      const sh = Math.round(park.shapeOf(id) * 100), jm = parkJamRef, jr = jm?.lastResult(id), jb = jm?.nextBooking(id);
+      const jam = jm?.jamOn(id) ? ` · Park Jam on now (${jm.session!.field} riders)` : jb ? ` · Park Jam booked ${formatGameDate({ year: Math.floor(jb.day / DAYS_PER_YEAR), day: ((jb.day % DAYS_PER_YEAR) + DAYS_PER_YEAR) % DAYS_PER_YEAR }).chip.split(' · ')[0]}` : jr ? ` · Last Park Jam: ${jr.winner}, ${jr.score.toFixed(1)} points` : '';
+      return { on, can: true, shape: park.shapeOf(id), text: why ? `Snow park, inactive: ${PARK.reasons[why]}` : `Snow park · ${park.ridersToday()} ${park.ridersToday() === 1 ? 'rider' : 'riders'} today · shape ${sh} %${park.shapeOf(id) < PARK.shape.worn ? ' (worn)' : ''}${jam}` };
+    }
     return { on, can: !lock && why === null, shape: 0, text: lock ?? (why ? PARK.reasons[why] : 'Can be a snow park') };
   };
   const setRunPark = (id: number, on: boolean): { ok: boolean; reason?: string } => {
@@ -891,9 +897,10 @@ export function createSim(opts: SimOptions) {
   guestSim.onPhotoSession = (info) => photoBuzz.session(info);
   bus.on('day:changed', () => photoBuzz.newDay(game.date.year * DAYS_PER_YEAR + game.date.day));
   let visitorRef: Visitor | null = null; // rare visitor (built further down): its sighting buzz is one more arrival factor
+  let parkJamRef: ParkJam | null = null; // Park Jam day (0.9.1): a few more arrivals on the day; built next to the race days
   let raceDayRef: RaceDay | null = null; // Race days (0.8.1): a club race day draws a few more guests; built further down
   let eventsRef: EventCalendar | null = null; // Events calendar (festival / critic / powder arrival effects), built further down
-  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult());
+  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (parkJamRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult());
   pricing.bind({
     date: () => game.date,
     powder: () => (weather.current.kind === 'snow' || weather.current.kind === 'heavySnow') && weather.current.intensity >= POWDER.minIntensity,
@@ -1100,11 +1107,45 @@ export function createSim(opts: SimOptions) {
     },
     fed: (ids) => { const st = guestSim.store; for (const id of ids) { const i = st.slotOf(id); if (i >= 0 && st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + RACE_DAY.hungerAfter); } },
     news: (m) => toast(m, 'info', 'building'),
+    jamInWeek: (ws) => parkJamRef?.inWeek(ws) ?? false,
   }, RACE.boardBaseS, RACE.boardMps, RACE.mtb.boardBaseS, RACE.mtb.boardMps);
   raceDayRef = raceDay;
-  guestSim.spectateUntil = (id) => (raceDay.session && raceDay.session.spectators.includes(id) ? RACE_DAY.to : null);
-  bus.on('time:hour', (e) => raceDay.onHour(e?.hour ?? Math.floor(hourOfDay(game.date)))); // (some tests emit the event without a payload)
-  bus.on('day:changed', () => raceDay.onDay());
+  // Park Jam day (0.9.1, docs/snow-park.md "Park Jam day"): the freestyle contest on a snow park, built on the race-day rules and sharing their weekly limit and sponsor pool.
+  const parkNameOf = (p: { run: Run }): string => `${names.pisteName(p.run)} park`;
+  const parkJam = new ParkJam({
+    seed, day: absDay,
+    weekday: (a) => weekdayOf({ year: 0, day: a }),
+    inSeason: (a) => seasonOf({ day: ((a % DAYS_PER_YEAR) + DAYS_PER_YEAR) % DAYS_PER_YEAR }) === 'winter',
+    gate: (lvl) => (progression.open || progression.level >= lvl ? null : lockedReason(lvl)),
+    funds: () => game.money, pay: (a) => { economy.spend('marketing', a); return true; }, refund: (a) => { economy.refund(a, 'marketing'); },
+    earn: (cat, a) => economy.earn(cat, a),
+    parks: () => park.parks(), parkName: parkNameOf,
+    raceInWeek: (ws) => raceDay.eventInWeek(ws),
+    worldCupOn: (a) => events.active(a).some((e) => e.id === 'worldCup') || events.booked.some((b) => b.id === 'worldCup' && a >= b.start && a < b.end),
+    usedSponsors: () => raceDay.usedSponsors(),
+    campaign: () => (marketingRef?.running() ?? []).some((r) => r.id === 'parkJam' && !r.lapsed),
+    close: (p, ticks) => openStatus.closeTiles([...p.run.tiles], PARK.jam.reason, safety.incidents.nowTick ?? 0, ticks),
+    send: (p, n, taken) => {
+      // spectators gather at the foot of the park: at its Halfpipe when it has one, otherwise at the active building nearest the foot (a village building, usually the base lodge)
+      const foot = p.run.poly[p.run.poly.length - 1]!, fx = (foot % size) + 0.5, fy = ((foot / size) | 0) + 0.5;
+      let best: { id: number; d: number } | null = null;
+      for (const b of buildings.all()) {
+        if (!b.active || (p.pipe ? !(b.type === 'halfpipe' && b.x === p.pipe.x && b.y === p.pipe.y) : !(b.w > 0))) continue;
+        const d = Math.hypot(b.x + b.w / 2 - fx, b.y + b.h / 2 - fy);
+        if (!best || d < best.d || (d === best.d && b.id < best.id)) best = { id: b.id, d };
+      }
+      if (!best) return [];
+      const b = buildings.all().find((x) => x.id === best!.id)!;
+      return guestSim.sendSpectators(b.x + b.w / 2, b.y + b.h / 2, PARK.jam.radius, n, taken, b.id);
+    },
+    fed: (ids) => { const st = guestSim.store; for (const id of ids) { const i = st.slotOf(id); if (i >= 0 && st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + RACE_DAY.hungerAfter); } },
+    news: (m) => toast(m, 'info', 'building'),
+  });
+  parkJamRef = parkJam;
+  guestSim.spectateUntil = (id) => ((raceDay.session && raceDay.session.spectators.includes(id)) || (parkJam.session && parkJam.session.spectators.includes(id)) ? RACE_DAY.to : null);
+  bus.on('time:hour', (e) => { const h = e?.hour ?? Math.floor(hourOfDay(game.date)); raceDay.onHour(h); parkJam.onHour(h); }); // (some tests emit the event without a payload)
+  bus.on('day:changed', () => { raceDay.onDay(); parkJam.onDay(); });
+  const bookParkJam = (id: number, day: number): string | null => { const why = parkJam.blocker(id, day); if (why) return why; return parkJam.book(id, day) ? null : 'Not enough cash'; };
   const bookRaceDay = (course: number, day: number): string | null => { const why = raceDay.blocker(course, day); if (why) return why; return raceDay.book(course, day) ? null : 'Not enough cash'; };
   // Story guests (M5.4 Task 22): observer module polled at the end of every guest tick; own RNG; on unless `stories: false`.
   const storyCache = { day: -1, black: false, trail: false };
@@ -1471,7 +1512,7 @@ export function createSim(opts: SimOptions) {
     backcountry, tours, waterEnv, fishStock, anglingPlanner, waterBodies, achievements, rivals, sustain, energy, eco, landscape, landscapeEnv, rivers, riverEnv, flow,
     crossings,
     scenario: scenarioRef as ScenarioRunner | null,
-    jumpToDay, trailRows, get mtbRuns() { return mtbRunIndex.runs(); }, courseName, pisteReportAt, renamePisteAt, runIndex, mtbRunIndex, runLabels, runSettings, race, raceDay, bookRaceDay, setRunCourse, park, setRunPark, runList, setRunClosed, setRunGroomMode, renameRun,
+    jumpToDay, trailRows, get mtbRuns() { return mtbRunIndex.runs(); }, courseName, pisteReportAt, renamePisteAt, runIndex, mtbRunIndex, runLabels, runSettings, race, raceDay, parkJam, parkName: parkNameOf, bookParkJam, bookRaceDay, setRunCourse, park, setRunPark, runList, setRunClosed, setRunGroomMode, renameRun,
     size, seed, grid, terrainInfo, props, genMs, game, bus, eventLog, registry, loop,
     pricing, priceApi, marketing, economy, buildings, env, coverage, refreshCoverage, networks, networkProvider, lifts,
     weather, cond, reservoirs, snow, openStatus, navWorld, guestWorld, guestSim, ops, safety, attractions,
