@@ -8,6 +8,7 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 - **Thermal Spa**: a timber bath house with a steaming outdoor pool, open all year (level 4, $26,000, $22 a visit). Bathers come all day, and it is noticeably busier from 15:30 to 20:00 when skiers and hikers come back, in winter and in summer. One spa earns a modest profit; a second shares the guests.
 - **Hot Spring Spa**: build it within three tiles of a spring (natural, or one you place) and the heating costs half as much, the spa is a little more popular and the water turns a mineral green.
+- **Bathers in the pool**: a few swimmers with caps and hair of every colour bob in the spa (and the Luxury Hotel pool), as many as are really inside; in summer a couple sit on the edge.
 - **Steam and glow**: the pool steams in the cold at any hour, and at night the windows and lanterns glow; zoom in and you hear the water lapping.
 - **Wellness & Views**: a spa on its own now meets the campaign's pool requirement, and Rudi suggests one on a winter day when couples and seniors fill the resort.
 - **Soak it in**: a new trophy for five hundred spa visits in one game.

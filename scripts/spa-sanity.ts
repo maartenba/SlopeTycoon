@@ -95,9 +95,15 @@ try {
   if (shots) {
     const focus = (which: 'a' | 'b', zoom: number, yaw = 0.785398): Promise<any> => page.evaluate((id, zoom, yaw) => { const s = (window as any).__slope, c2 = s.renderer.controls, b = s.sim.buildings.get(id); c2.target.set(b.x + b.w / 2, s.grid.getCorner(Math.round(b.x), Math.round(b.y)) * 0.5, b.y + b.h / 2); c2.zoom = 1; c2.zoomBy(zoom); c2.yaw = yaw; const u = document.getElementById('ui'); if (u) u.style.display = 'none'; }, which === 'a' ? built.a.id : built.b.id, zoom, yaw);
     const shot = async (name: string): Promise<void> => { await sleep(2200); await page.screenshot({ path: `.weave/shots/${out}-${name}.png` }); };
-    await page.evaluate(() => { const s = (window as any).__slope; s.loop.setSpeed(0); s.setHour(13); });
-    await focus('a', 9); await shot('day');
-    await page.evaluate(() => (window as any).__slope.setHour(21.5)); await focus('a', 9); await shot('night');
+    // daytime with a few bathers: fill the spa's real slots with guests inside (the view follows the real occupancy)
+    const fill = await page.evaluate((id: number) => { const s = (window as any).__slope, sim = s.sim; s.loop.setSpeed(0); s.setHour(13);
+      const a = sim.attractions.get(id); const st = s.guestSim.store; let n = 0;
+      for (let i = 0; i < st.limit && n < 5; i++) if (st.alive[i]) { n++; a.users.push({ id: st.id[i], end: 1e9 }); }
+      s.poolBathers?.update(sim.game.date.tick); return { users: a.users.length, drawn: s.poolBathers?.count ?? -1 }; }, built.a.id);
+    console.log('bathers', JSON.stringify(fill));
+    check('bathers are drawn for the spa occupancy', fill.drawn > 0 && fill.drawn <= 8, fill);
+    await focus('a', 12); await shot('day');
+    await page.evaluate((id: number) => { const s = (window as any).__slope, a = s.sim.attractions.get(id), st = s.guestSim.store; let n = 0; for (let i = 0; i < st.limit && a.users.length < 8; i++) if (st.alive[i] && !a.users.some((u: any) => u.id === st.id[i])) { a.users.push({ id: st.id[i], end: 1e9 }); n++; } s.setHour(19); s.poolBathers.update(s.sim.game.date.tick); }, built.a.id); await focus('a', 12); await shot('evening'); await page.evaluate(() => (window as any).__slope.setHour(21.5)); await focus('a', 12); await shot('night');
     await page.evaluate(() => (window as any).__slope.setHour(13)); await focus('b', 9); await shot('hotspring-day');
     await page.evaluate(() => { const s = (window as any).__slope; s.setHour(null); const u = document.getElementById('ui'); if (u) u.style.display = ''; });
   }
