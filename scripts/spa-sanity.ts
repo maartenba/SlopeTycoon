@@ -103,7 +103,7 @@ try {
     console.log('bathers', JSON.stringify(fill));
     check('bathers are drawn for the spa occupancy', fill.drawn > 0 && fill.drawn <= 8, fill);
     await focus('a', 12); await shot('day');
-    await page.evaluate((id: number) => { const s = (window as any).__slope, a = s.sim.attractions.get(id), st = s.guestSim.store; let n = 0; for (let i = 0; i < st.limit && a.users.length < 8; i++) if (st.alive[i] && !a.users.some((u: any) => u.id === st.id[i])) { a.users.push({ id: st.id[i], end: 1e9 }); n++; } s.setHour(19); s.poolBathers.update(s.sim.game.date.tick); }, built.a.id); await focus('a', 12); await shot('evening'); await page.evaluate(() => (window as any).__slope.setHour(21.5)); await focus('a', 12); await shot('night');
+    await page.evaluate((id: number) => { const s = (window as any).__slope, a = s.sim.attractions.get(id), st = s.guestSim.store; for (let i = 0; i < st.limit && a.users.length < 8; i++) if (st.alive[i] && !a.users.some((u: any) => u.id === st.id[i])) { a.users.push({ id: st.id[i], end: 1e9 }); } s.setHour(19); s.poolBathers.update(s.sim.game.date.tick); }, built.a.id); await focus('a', 12); await shot('evening'); await page.evaluate(() => (window as any).__slope.setHour(21.5)); await focus('a', 12); await shot('night');
     await page.evaluate(() => (window as any).__slope.setHour(13)); await focus('b', 9); await shot('hotspring-day');
     await page.evaluate(() => { const s = (window as any).__slope; s.setHour(null); const u = document.getElementById('ui'); if (u) u.style.display = ''; });
   }
