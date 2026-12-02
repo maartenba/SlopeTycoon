@@ -10,7 +10,7 @@ Render-only fix: the 0.9.2 pool bathers were drawn on about 1 frame in 4 in norm
 |---|---|---|
 | Size | `npm run size` | 3321.0 kB raw / 1176.6 kB gzip (0.9.2: 1176.6 kB; budget 2048 kB) |
 | Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (76 pages, 8.7 MB screenshots of 10) |
-| Gate | `npm run gate:full` | see below |
+| Gate | `npm run gate:full` | 6 slots, wall 22.3 min, 42 stages, all passed first try, no flaky stage (`spa:sanity` incl. the unstaged bather checks) |
 
 ## 0.9.2 (2026-12-02, macOS, Node v24.22.3)
 
