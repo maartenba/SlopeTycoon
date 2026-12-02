@@ -4,6 +4,8 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-02 (pre-release)
+
 ### Highlights
 
 - **Thermal Spa**: a timber bath house with a steaming outdoor pool, open all year (level 4, $26,000, $22 a visit). Bathers come all day, and it is noticeably busier from 15:30 to 20:00 when skiers and hikers come back, in winter and in summer. One spa earns a modest profit; a second shares the guests.

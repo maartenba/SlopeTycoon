@@ -163,5 +163,10 @@
     "tagline": "a Park Jam day and a better park",
     "lead": "You can now book a Park Jam day on a snow park. Pick a winter weekend in Events and pay $2,500. For four hours the park closes to everyone else, a field of riders shows off on it, guests walk down to watch, a sponsor pays, and the winner goes into the news. I also fixed what bothered me about 0.9.0: freestylers fly higher, the halfpipe is easier to see, riders are the size of normal guests, and kickers no longer land on snow cannons. Rudi will mention the jam once you have a park. Old saves keep working. I have only seen it on a software renderer.",
     "shot": "snow-park"
+  },
+  "0.9.2": {
+    "tagline": "the Thermal Spa",
+    "lead": "There is a new building: the Thermal Spa, a timber bath house with an outdoor pool that steams in the cold. It opens at resort level 4, costs $26,000 and is open all year. Bathers come through the day and a lot more of them between half past three and eight in the evening, and you can see a few swimmers in the pool. Build it within three tiles of a spring and the heating costs half as much and the water turns green. One spa earns a modest profit, and a second one mostly shares the same guests. Wellness & Views accepts a spa now, and Rudi will suggest one. Old saves keep working. I have only looked at it on a software renderer, and in my test picture the swimmers are too small to see, so the shot shows the steam and the lights.",
+    "shot": "thermal-spa"
   }
 }

@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.9.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.9.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.9.2 (2026-12-02, macOS, Node v24.22.3)
+
+The Thermal Spa (`docs/spa.md`): level 4, $26,000, a daytime base with a 15:30 - 20:00 evening boost, Hot Spring Spa near a spring, several spas sharing demand, visible bathers in the spa and Luxury Hotel pools (render only). Saves: no format change (the Hot Spring state is derived). Only the staff golden `progression` part moved (`docs/balance.md` "0.9.2"). New guide shot `thermal-spa` (20 + 48 kB) on the Hotels page: steam, lit windows and lanterns in the evening; the bathers are too small to see in it (they show in `npm run spa:sanity -- --shots 1`), so the devlog says so. Owner playtest approved 2026-12-02.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3321.0 kB raw / 1176.6 kB gzip (0.9.1: 1172.1 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (75 pages, 8.7 MB screenshots of 10; devlog uses `thermal-spa`) |
+| Gate | `npm run gate:full` | `gate:full` (6 slots), wall 24.3 min, 42 stages; all passed except `test`: the site content test capped a guide page at 4 figures (hotels now has 5 with the spa shot); the cap was raised for hotels and `gate --only test` passed (3.9 min). No flaky stage |
 
 ## 0.9.1 (2026-11-30, macOS, Node v24.22.3)
 

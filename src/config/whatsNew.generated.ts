@@ -3,6 +3,18 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.9.2",
+    "date": "2026-12-02",
+    "highlights": [
+      "Thermal Spa: a timber bath house with a steaming outdoor pool, open all year (level 4, $26,000, $22 a visit). Bathers come all day, and it is…",
+      "Hot Spring Spa: build it within three tiles of a spring (natural, or one you place) and the heating costs half as much, the spa is a little more…",
+      "Bathers in the pool: a few swimmers with caps and hair of every colour bob in the spa (and the Luxury Hotel pool), as many as are really inside; in…",
+      "Steam and glow: the pool steams in the cold at any hour, and at night the windows and lanterns glow; zoom in and you hear the water lapping.",
+      "Wellness & Views: a spa on its own now meets the campaign's pool requirement, and Rudi suggests one on a winter day when couples and seniors fill…",
+      "Soak it in: a new trophy for five hundred spa visits in one game."
+    ]
+  },
+  {
     "version": "0.9.1",
     "date": "2026-11-30",
     "highlights": [
@@ -21,15 +33,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Freestylers: a new winter guest in magenta jackets rides the park, throws airs and spins off the kickers, slides the boxes and rails, and pays a…",
       "Halfpipe: a placeable snow pipe (level 3) beside a park run. Pipe riders carve it while freestylers are about, and the park draws a few more riders.",
       "Rudi and a trophy: tips for a run that could be a park, one that is almost long enough and one that has worn out, and the Stomped it trophy for a…"
-    ]
-  },
-  {
-    "version": "0.8.3",
-    "date": "2026-11-24",
-    "highlights": [
-      "Rudi on a run that is almost long enough: if a red or black run (or a bike trail) with a Start or Timing Hut beside it is only 1 to 10 m short of…",
-      "A flash that follows the light: when a photographer takes a picture the camera flash is a small glint in daylight and a bigger, slightly longer…",
-      "Old saves keep working: no save format, balance or economy change in this release."
     ]
   }
 ];
