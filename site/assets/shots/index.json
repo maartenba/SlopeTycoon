@@ -1678,5 +1678,21 @@
     "bytes": 61692
    }
   ]
+ },
+ "thermal-spa": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   {
+    "w": 640,
+    "file": "thermal-spa-640.webp",
+    "bytes": 20272
+   },
+   {
+    "w": 1280,
+    "file": "thermal-spa-1280.webp",
+    "bytes": 48806
+   }
+  ]
  }
 }

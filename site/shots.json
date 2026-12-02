@@ -2170,6 +2170,27 @@
         "target": "lodge",
         "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {Layer}=await imp('/src/world/Networks.ts');s.loop.setSpeed(0);const n=sim.size,main=()=>Array.from(sim.runIndex.runs()).sort((a,b)=>b.dropM-a.dropM)[0];const idOf=()=>sim.names.pisteId(main());sim.progression.setLevel(3);sim.economy.earn('other',400000);const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;const focus=(zoom,yaw,pt)=>{const c2=s.renderer.controls;const x=pt.x,z=pt.z;c2.target.set(x,s.grid.getCorner(Math.round(x),Math.round(z))*0.5,z);c2.zoom=1;c2.zoomBy(zoom);c2.yaw=yaw;const u=document.getElementById('ui');if(u)u.style.display='none'};const fell=(poly)=>{const t=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of poly){x0=Math.min(x0,q%n);x1=Math.max(x1,q%n);y0=Math.min(y0,(q/n)|0);y1=Math.max(y1,(q/n)|0)}sim.props.removeInRect(x0-5,y0-5,x1+6,y1+6,t);s.refreshProps(t)};\nconst run0=main();sim.networks.paint(Layer.Ski,run0.tiles.map(t=>({x:t%n,y:(t/n)|0})),2);const r=main();\nconst put=(type,tiles)=>{for(const t of tiles)for(let k=1;k<=3;k++)for(let dy=-k;dy<=k;dy++)for(let dx=-k;dx<=k;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==k)continue;const b=s.debugPlace(type,(t%n)+dx,((t/n)|0)+dy,0,true);if(b.ok)return sim.buildings.get(b.building.id)}return null};\nconst p=r.poly;put('startHut',[p[1],p[0],p[2]]);put('timingHut',[p[p.length-2],p[p.length-1],p[p.length-3]]);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.setRunCourse(idOf(),true);\nsim.guestSim.spawner.rateMult=8;const st=sim.guestSim.store;fell(p);s.setHour(11);s.loop.setSpeed(1);let g=0,hit=0;while(g++<1500&&hit<3){s.loop.advance(1);hit=0;for(let i=0;i<st.limit;i++)if(st.alive[i]&&st.type[i]===14&&sim.race.courseTiles().has(Math.floor(st.y[i])*n+Math.floor(st.x[i])))hit++}\ns.loop.setSpeed(0);const c=sim.race.courses()[0];s.raceCourseView.update(1);const th=c.timing,tq=p[Math.floor(p.length*0.85)];focus(6,0.4,{x:(th.x+tq%n)/2+0.5,z:(th.y+((tq/n)|0))/2+0.5});return 'hit'+hit})()"
       }
+    },
+    {
+      "id": "thermal-spa",
+      "alt": "The Thermal Spa on a winter evening: a timber bath house with glowing windows and lanterns, and steam rising from the lit outdoor pool.",
+      "pages": [
+        "hotels"
+      ],
+      "kind": "harness",
+      "caption": "The Thermal Spa in the evening: steam over the pool, lit windows and lanterns.",
+      "shot": {
+        "size": 64,
+        "seed": 61,
+        "start": "winter",
+        "hour": 19,
+        "extra": "starter=1&mode=career&hints=0",
+        "w": 1600,
+        "h": 1000,
+        "zoom": 9,
+        "target": "lodge",
+        "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {findSite,planPathTo,buildNetwork,anchors}=await imp('/src/tutorial/suggest.ts');s.loop.setSpeed(0);sim.progression.bypass++;sim.economy.earn('other',900000);const lodge=anchors(sim).lodge;const site=findSite(sim,'spa',lodge,{rmax:24,route:'path'});const r=site?s.debugPlace('spa',site.x,site.y,site.rot,true):{ok:false};if(!r.ok){sim.progression.bypass--;return 'noplace'}const p=planPathTo(sim,site.rect);if(p&&p.length)buildNetwork(sim,1,p);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.progression.bypass--;const b=sim.buildings.get(r.building.id);s.buildingsView.sync&&s.buildingsView.sync();sim.attractions.refreshOpen(b.id);const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;s.spawnGuests(40,'mixed');s.setHour(19);const a=sim.attractions.get(b.id),st=s.guestSim.store;for(let i=0;i<st.limit&&a.users.length<8;i++)if(st.alive[i])a.users.push({id:st.id[i],end:1e9});s.poolBathers&&s.poolBathers.update(sim.game.date.tick);const c2=s.renderer.controls;c2.target.set(b.x+b.w/2,s.grid.getCorner(Math.round(b.x),Math.round(b.y))*0.5,b.y+b.h/2);c2.zoom=1;c2.zoomBy(11);c2.yaw=0.785398;const u=document.getElementById('ui');if(u)u.style.display='none';return 'ok'+a.users.length+' bathers:'+(s.poolBathers?s.poolBathers.count:-1)})()"
+      }
     }
   ]
 }

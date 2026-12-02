@@ -3,7 +3,7 @@ title: "Hotels & the coffee stand"
 order: 5.7
 summary: "The Small Hotel and the Luxury Hotel with its steaming pool, who sleeps where, what the pool costs in energy, and the Coffee Stand for a quick cup."
 description: "Slope Tycoon hotels guide: the Small Hotel, the Luxury Hotel with a steaming heated pool, who books the rooms, pool heating energy, and the Coffee Stand."
-screenshots: [hotel-luxury-steam, hotel-luxury-night, hotel-small, coffee-stand]
+screenshots: [hotel-luxury-steam, hotel-luxury-night, hotel-small, coffee-stand, thermal-spa]
 ---
 {{fig:hotel-luxury-steam}}
 
@@ -45,6 +45,8 @@ A **timber bath house with a steaming outdoor pool**, open all year (09:00 to 22
 - **More than one?** You can build several, but they **share the same guests**: a second spa mostly splits the visitors of the first, so it rarely pays. The small **Facilities** rating bonus (up to 2 points) counts once, not per spa.
 - **Wellness & Views**: a spa on its own satisfies the campaign's pool requirement. Rudi suggests a spa on a winter day when couples and seniors make up a good share of your guests. The *Soak it in* trophy is for 500 spa visits in one game.
 - **Money**: one spa earns a modest profit (a few thousand a year on top of its running costs, a payback of years). A second one shares the guests and earns less; a third is marginal. It never beats your lifts and lodgings.
+
+{{fig:thermal-spa}}
 
 > [!TIP] Put it near the village on a footpath, and a toilet and a terrace close by: the guests who come in the evening are the ones who stayed for après.
 
