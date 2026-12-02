@@ -1,7 +1,11 @@
 /** Cosmetic bathers in the Thermal Spa / Luxury Hotel pools (docs/spa.md): count follows occupancy, capped, zero when closed or empty; deterministic; inside the basin; one draw call. */
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { BATHERS, PoolBathers, batherCount, batherSpot, bob, type PoolView } from '../../src/render/PoolBathers';
+import { BATHERS, PoolBathers, poolViews, batherCount, batherSpot, bob, type PoolView } from '../../src/render/PoolBathers';
+import { createSim } from '../../src/game/createSim';
+import { findSite, planPathTo } from '../../src/tutorial/suggest';
+import { placeBuilding } from '../../src/sim/PlaceBuilding';
+import { NetKind } from '../../src/world/Networks';
 import { SPA_BASIN } from '../../src/render/meshes/buildings/spa';
 import { POOL_BASIN } from '../../src/render/meshes/hotelLuxury';
 
@@ -29,7 +33,8 @@ describe('PoolBathers view', () => {
     const { pb, set } = mk([{ id: 1, type: 'spa', users: 5, open: true }]);
     pb.update(0); expect(pb.count).toBe(5);
     set([{ id: 1, type: 'spa', users: 24, open: true }]); pb.update(1); expect(pb.count).toBe(BATHERS.perSpa);
-    set([{ id: 1, type: 'spa', users: 0, open: true }]); pb.update(2); expect(pb.count).toBe(0);
+    set([{ id: 1, type: 'spa', users: 0, open: true }]); pb.update(2); expect(pb.count).toBe(BATHERS.perSpa); // recent visitors linger
+    pb.update(1 + BATHERS.holdTicks); expect(pb.count).toBe(0);
     set([{ id: 1, type: 'spa', users: 9, open: false }]); pb.update(3); expect(pb.count).toBe(0);
     set(Array.from({ length: 12 }, (_, i) => ({ id: i + 1, type: 'spa' as const, users: 24, open: true }))); pb.update(4);
     expect(pb.count).toBe(BATHERS.total);
@@ -64,5 +69,36 @@ describe('PoolBathers view', () => {
     expect(Math.hypot(pa.x - 10, pa.z - 20)).toBeCloseTo(Math.hypot(pbv.x - 10, pbv.z - 20), 5); // same distance from the centre, rotated
     expect(Math.abs(pa.x - pbv.x) + Math.abs(pa.z - pbv.z)).toBeGreaterThan(0.1);
     for (let t = 0; t < 200; t++) expect(Math.abs(bob(t, 3))).toBeLessThanOrEqual(0.0121);
+  });
+});
+
+describe('real sim occupancy (regression: no bathers in normal play)', () => {
+  it('a winter spa with natural visitors shows bathers on most frames in its open hours, through the same poolViews path main.ts uses', () => {
+    const sim = createSim({ size: 64, seed: 61, starterResort: true, mode: 'sandbox', startSeason: 'winter', now: () => 0, money: 5e6 } as never);
+    const lodge = sim.buildings.all().find((b) => b.type === 'baseLodge')!;
+    let id: number | undefined;
+    for (const [dx, dy] of [[-10, 4], [0, -10], [-14, -4], [8, -8], [14, 0], [8, 10]] as const) {
+      const site = findSite(sim, 'spa', { x: lodge.x + dx, y: lodge.y + dy }, { rmax: 16, route: 'path' }); if (!site) continue;
+      const route = planPathTo(sim, site.rect); if (!route || route.length > 40) continue;
+      const o = sim.progression.withBypass(() => placeBuilding(sim.env, sim.props, 'spa', site.x, site.y, site.rot, true, false)); if (!o.ok) continue;
+      if (route.length) sim.networks.buildSegment(NetKind.Path, route);
+      sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true);
+      if (o.building!.active) { id = o.building!.id; break; }
+    }
+    expect(id).toBeDefined();
+    const g = new THREE.Group();
+    const pb = new PoolBathers(() => poolViews(sim.attractions), () => g);
+    let withUsers = 0, shownWhenUsers = 0, frames = 0, shown = 0;
+    for (let t = 0; t < 240 * 4; t++) {
+      sim.tick(1);
+      if (t % 4) continue;
+      const a = sim.attractions.get(id!)!; pb.update(sim.game.date.tick); frames++;
+      if (pb.count > 0) shown++;
+      if (a.usersNow > 0) { withUsers++; if (pb.count > 0) shownWhenUsers++; }
+    }
+    expect(withUsers).toBeGreaterThan(0);
+    expect(shownWhenUsers).toBe(withUsers); // never hidden while someone is in the pool
+    expect(shown).toBeGreaterThan(withUsers); // and recent visitors linger
+    expect(shown / frames).toBeGreaterThan(0.3);
   });
 });

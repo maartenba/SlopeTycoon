@@ -2173,12 +2173,12 @@
     },
     {
       "id": "thermal-spa",
-      "alt": "The Thermal Spa on a winter evening: a timber bath house with glowing windows and lanterns, and steam rising from the lit outdoor pool.",
+      "alt": "The Thermal Spa on a winter evening: a timber bath house with glowing windows, and bathers in the steaming, lit outdoor pool.",
       "pages": [
         "hotels"
       ],
       "kind": "harness",
-      "caption": "The Thermal Spa in the evening: steam over the pool, lit windows and lanterns.",
+      "caption": "The Thermal Spa in the evening: bathers in the steaming pool, lit windows.",
       "shot": {
         "size": 64,
         "seed": 61,
@@ -2189,7 +2189,7 @@
         "h": 1000,
         "zoom": 9,
         "target": "lodge",
-        "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {findSite,planPathTo,buildNetwork,anchors}=await imp('/src/tutorial/suggest.ts');s.loop.setSpeed(0);sim.progression.bypass++;sim.economy.earn('other',900000);const lodge=anchors(sim).lodge;const site=findSite(sim,'spa',lodge,{rmax:24,route:'path'});const r=site?s.debugPlace('spa',site.x,site.y,site.rot,true):{ok:false};if(!r.ok){sim.progression.bypass--;return 'noplace'}const p=planPathTo(sim,site.rect);if(p&&p.length)buildNetwork(sim,1,p);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.progression.bypass--;const b=sim.buildings.get(r.building.id);s.buildingsView.sync&&s.buildingsView.sync();sim.attractions.refreshOpen(b.id);const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;s.spawnGuests(40,'mixed');s.setHour(19);const a=sim.attractions.get(b.id),st=s.guestSim.store;for(let i=0;i<st.limit&&a.users.length<8;i++)if(st.alive[i])a.users.push({id:st.id[i],end:1e9});s.poolBathers&&s.poolBathers.update(sim.game.date.tick);const c2=s.renderer.controls;c2.target.set(b.x+b.w/2,s.grid.getCorner(Math.round(b.x),Math.round(b.y))*0.5,b.y+b.h/2);c2.zoom=1;c2.zoomBy(11);c2.yaw=0.785398;const u=document.getElementById('ui');if(u)u.style.display='none';return 'ok'+a.users.length+' bathers:'+(s.poolBathers?s.poolBathers.count:-1)})()"
+        "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {findSite,planPathTo,buildNetwork,anchors}=await imp('/src/tutorial/suggest.ts');s.loop.setSpeed(0);sim.progression.bypass++;sim.economy.earn('other',900000);const lodge=anchors(sim).lodge;const site=findSite(sim,'spa',lodge,{rmax:24,route:'path'});const r=site?s.debugPlace('spa',site.x,site.y,site.rot,true):{ok:false};if(!r.ok){sim.progression.bypass--;return 'noplace'}const p=planPathTo(sim,site.rect);if(p&&p.length)buildNetwork(sim,1,p);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.progression.bypass--;const b=sim.buildings.get(r.building.id);s.buildingsView.sync&&s.buildingsView.sync();sim.attractions.refreshOpen(b.id);const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;const a=sim.attractions.get(b.id);let found=false;for(let i=0;i<1500&&!found;i++){s.loop.setSpeed(1);s.loop.advance(1);s.loop.setSpeed(0);cw.kind='clear';cw.intensity=0;const hr=sim.game.date.minute/60%24;if(hr>=17&&hr<20.5&&a.usersNow>1){s.poolBathers.update(sim.game.date.tick);found=s.poolBathers.count>0}}s.setHour(19);const c2=s.renderer.controls;c2.target.set(b.x+b.w/2,s.grid.getCorner(Math.round(b.x),Math.round(b.y))*0.5,b.y+b.h/2);c2.zoom=1;c2.zoomBy(11);c2.yaw=0.785398;const u=document.getElementById('ui');if(u)u.style.display='none';return 'ok'+a.usersNow+' bathers:'+s.poolBathers.count+' found:'+found})()"
       }
     }
   ]

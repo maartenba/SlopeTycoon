@@ -73,18 +73,19 @@ try {
     const { smokeIntensity } = await imp('/src/render/Smoke.ts');
     const adv = (k: number): void => { loop.setSpeed(1); const t = loop.tickCount + k; let g = 0; while (loop.tickCount < t && g++ < 1e6) loop.advance(1); loop.setSpeed(0); };
     const served = (): number => ids.reduce((n, id) => n + (sim.attractions.get(id)?.stats.served ?? 0), 0);
-    const hours = new Array(24).fill(0); let last = served(), steamMax = 0, coldest = 99, demandMax = 0;
+    const hours = new Array(24).fill(0); let last = served(), batherFrames = 0, eveFrames = 0, eveBather = 0, steamMax = 0, coldest = 99, demandMax = 0;
     const cw = sim.weather.current; cw.kind = 'clear'; cw.intensity = 0;
     for (let day = 0; day < 14; day++) { // natural arrivals only (a mass spawn is all day guests, who go home at 16:00 - 17:00, which hides the evening crowd)
       for (let q = 0; q < 24; q++) {
         adv(10); const t = sim.weather.current.valleyT; coldest = Math.min(coldest, t); steamMax = Math.max(steamMax, smokeIntensity('spa', true, t, 12, 0));
-        const sv = served(), hr = Math.floor(sim.game.date.minute / 60) % 24; hours[hr] += sv - last; last = sv; demandMax = Math.max(demandMax, sim.energy.last.demand);
+        const sv = served(), hr = Math.floor(sim.game.date.minute / 60) % 24; s.poolBathers.update(sim.game.date.tick); if (s.poolBathers.count > 0) batherFrames++; if (hr >= 16 && hr < 22) { eveFrames++; if (s.poolBathers.count > 0) eveBather++; } hours[hr] += sv - last; last = sv; demandMax = Math.max(demandMax, sim.energy.last.demand);
       }
     }
     const eve = hours.slice(16, 22).reduce((a: number, b: number) => a + b, 0), noon = hours.slice(10, 16).reduce((a: number, b: number) => a + b, 0);
-    return { hours: hours.join(','), eve, noon, total: served(), steamMax, coldest, demandMax, day: sim.game.date.day, money: Math.round(sim.game.money), guests: s.guestSim.store.count };
+    return { batherFrames, eveFrames, eveBather, frames: 14 * 24, hours: hours.join(','), eve, noon, total: served(), steamMax, coldest, demandMax, day: sim.game.date.day, money: Math.round(sim.game.money), guests: s.guestSim.store.count };
   }, [built.a?.id, built.b?.id].filter((x) => x !== undefined));
   console.log(JSON.stringify(run));
+  check('bathers are drawn in the pools in normal play, no staging (a fifth of the sampled frames at least, some in the 16-22 evening)', run.batherFrames >= run.frames / 5 && run.eveBather > 0, { frames: run.frames, drawn: run.batherFrames, eve: `${run.eveBather}/${run.eveFrames}` });
   check('bathers came (spas served guests)', run.total > 0, run.total);
   check('the evening window (16-22: most day guests are home by then) still takes at least a third of the visits', run.eve >= run.total / 3, { eve: run.eve, noon: run.noon, total: run.total });
   const dayHours = run.hours.split(',').slice(12, 16).map(Number);
@@ -95,16 +96,17 @@ try {
   if (shots) {
     const focus = (which: 'a' | 'b', zoom: number, yaw = 0.785398): Promise<any> => page.evaluate((id, zoom, yaw) => { const s = (window as any).__slope, c2 = s.renderer.controls, b = s.sim.buildings.get(id); c2.target.set(b.x + b.w / 2, s.grid.getCorner(Math.round(b.x), Math.round(b.y)) * 0.5, b.y + b.h / 2); c2.zoom = 1; c2.zoomBy(zoom); c2.yaw = yaw; const u = document.getElementById('ui'); if (u) u.style.display = 'none'; }, which === 'a' ? built.a.id : built.b.id, zoom, yaw);
     const shot = async (name: string): Promise<void> => { await sleep(2200); await page.screenshot({ path: `.weave/shots/${out}-${name}.png` }); };
-    // daytime with a few bathers: fill the spa's real slots with guests inside (the view follows the real occupancy)
-    const fill = await page.evaluate((id: number) => { const s = (window as any).__slope, sim = s.sim; s.loop.setSpeed(0); s.setHour(13);
-      const a = sim.attractions.get(id); const st = s.guestSim.store; let n = 0;
-      for (let i = 0; i < st.limit && n < 5; i++) if (st.alive[i]) { n++; a.users.push({ id: st.id[i], end: 1e9 }); }
-      s.poolBathers?.update(sim.game.date.tick); return { users: a.users.length, drawn: s.poolBathers?.count ?? -1 }; }, built.a.id);
-    console.log('bathers', JSON.stringify(fill));
-    check('bathers are drawn for the spa occupancy', fill.drawn > 0 && fill.drawn <= 8, fill);
+    // NO staging: advance the real sim (natural visitors only) to a moment with bathers drawn, then shoot (0.9.3: bathers must show in normal play)
+    const until = (h0: number, h1: number): Promise<any> => page.evaluate((id: number, h0: number, h1: number) => { const s = (window as any).__slope, sim = s.sim, loop = s.loop; s.setHour(null);
+      for (let i = 0; i < 6000; i++) { loop.setSpeed(1); loop.advance(1); loop.setSpeed(0); const hr = sim.game.date.minute / 60 % 24; s.poolBathers.update(sim.game.date.tick); if (hr >= h0 && hr < h1 && s.poolBathers.count > 0 && sim.attractions.get(id).usersNow > 0) return { hr, drawn: s.poolBathers.count, users: sim.attractions.get(id).usersNow }; }
+      return { hr: -1, drawn: 0, users: 0 }; }, built.a.id, h0, h1);
+    const dayS = await until(12, 16); console.log('bathers day (unstaged)', JSON.stringify(dayS));
+    check('unstaged daytime: bathers are drawn for the real occupancy', dayS.drawn > 0 && dayS.drawn <= 8, dayS);
     await focus('a', 12); await shot('day');
-    await page.evaluate((id: number) => { const s = (window as any).__slope, a = s.sim.attractions.get(id), st = s.guestSim.store; for (let i = 0; i < st.limit && a.users.length < 8; i++) if (st.alive[i] && !a.users.some((u: any) => u.id === st.id[i])) { a.users.push({ id: st.id[i], end: 1e9 }); } s.setHour(19); s.poolBathers.update(s.sim.game.date.tick); }, built.a.id); await focus('a', 12); await shot('evening'); await page.evaluate(() => (window as any).__slope.setHour(21.5)); await focus('a', 12); await shot('night');
-    await page.evaluate(() => (window as any).__slope.setHour(13)); await focus('b', 9); await shot('hotspring-day');
+    const eveS = await until(17, 21); console.log('bathers evening (unstaged)', JSON.stringify(eveS));
+    check('unstaged evening: bathers are drawn for the real occupancy', eveS.drawn > 0, eveS);
+    await focus('a', 12); await shot('evening');
+    await focus('b', 9); await shot('hotspring-evening');
     await page.evaluate(() => { const s = (window as any).__slope; s.setHour(null); const u = document.getElementById('ui'); if (u) u.style.display = ''; });
   }
 

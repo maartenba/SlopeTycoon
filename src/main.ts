@@ -36,7 +36,7 @@ import { FestivalDressing } from '@/render/festival/FestivalDressing';
 import { TourVehicles } from '@/render/TourVehicles';
 import type { Carrier } from '@/sim/attractions/Tour';
 import { CragClimbers } from '@/render/CragClimbers';
-import { PoolBathers } from '@/render/PoolBathers';
+import { PoolBathers, poolViews } from '@/render/PoolBathers';
 import { SkyActivity, type SkyObstacle } from '@/render/SkyActivity';
 import { landingFor } from '@/sim/attractions/SkySites';
 import type { DressingWorld } from '@/render/festival/placeDressing';
@@ -501,7 +501,7 @@ renderer.scene.add(tourVehicles.group);
 const cragClimbers = new CragClimbers(grid, () => attractions.all().filter((a) => a.b.type === 'crag').map((a) => ({ id: a.id, x: a.b.x, y: a.b.y, w: a.b.w, h: a.b.h, users: a.usersNow, open: a.open })), (x, z) => surfaceHeight(grid, x, z), BUILDINGS.crag!.site.nearRock!);
 renderer.scene.add(cragClimbers.group);
 // Cosmetic bathers in the Thermal Spa / Luxury Hotel pools (view only, one instanced draw call; docs/spa.md): the count follows each attraction's real occupancy.
-const poolBathers = new PoolBathers(() => attractions.all().filter((a) => a.b.type === 'spa' || a.b.type === 'luxuryHotel').map((a) => ({ id: a.id, type: a.b.type as 'spa' | 'luxuryHotel', users: a.b.type === 'spa' ? a.usersNow : Math.min(a.usersNow, Math.max(0, a.capacity() - (a.spec.slots ?? 0))), open: a.open && a.b.active })), (id) => buildingsView.get(id));
+const poolBathers = new PoolBathers(() => poolViews(attractions), (id) => buildingsView.get(id));
 renderer.scene.add(poolBathers.group);
 
 // Sky activities (M7.4, docs/m74-buildings.md): the jump plane + canopies of open Skydive Centres and the gliders of open Launch Ramps (3 instanced draws, view only).

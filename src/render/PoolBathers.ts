@@ -6,9 +6,15 @@ import { POOL_BASIN } from './meshes/hotelLuxury';
 /** What the view needs of one heated pool (a Thermal Spa or a Luxury Hotel): the real current occupancy of the attraction. */
 export interface PoolView { id: number; type: 'spa' | 'luxuryHotel'; users: number; open: boolean }
 
-/** Bathers drawn per pool at most (spa / hotel) and over the whole map; `low` quality halves the cap. */
-export const BATHERS = { perSpa: 8, perHotel: 6, total: 48, sitters: 2 } as const;
+/** Bathers drawn per pool at most (`holdTicks` = how long, in sim ticks of 6 game minutes, the recent peak keeps its bathers in the water: a visit is only 13 ticks and a real resort rarely has a spa full, so the instantaneous occupancy is 0 most frames) (spa / hotel) and over the whole map; `low` quality halves the cap. */
+export const BATHERS = { perSpa: 8, perHotel: 6, total: 48, sitters: 2, holdTicks: 20 } as const;
 const PALETTE = [0xe8b99a, 0xc98f6b, 0x8d5a3a, 0xf1d2b8, 0xd9453a, 0x4a90d9, 0xf2c14e, 0xffffff, 0xf06292, 0x5cb85c, 0x2a2a2e, 0xb5773f] as const;
+
+/** The pool views of the real sim (what main.ts hands the renderer): a spa's own users, a hotel's pool users beyond its room slots. */
+export function poolViews(attractions: { all(): ReadonlyArray<{ id: number; b: { type: string; active: boolean }; usersNow: number; open: boolean; capacity(): number; spec: { slots?: number } }> }): PoolView[] {
+  return attractions.all().filter((a) => a.b.type === 'spa' || a.b.type === 'luxuryHotel')
+    .map((a) => ({ id: a.id, type: a.b.type as 'spa' | 'luxuryHotel', users: a.b.type === 'spa' ? a.usersNow : Math.min(a.usersNow, Math.max(0, a.capacity() - (a.spec.slots ?? 0))), open: a.open && a.b.active }));
+}
 
 type Basin = { x0: number; x1: number; z0: number; z1: number; deck: number; water: number };
 const BASINS: Record<PoolView['type'], Basin> = { spa: SPA_BASIN, luxuryHotel: POOL_BASIN };
@@ -46,6 +52,7 @@ export class PoolBathers {
   far = false;
   summer = false;
   quality: 'low' | 'med' | 'high' = 'high';
+  private recent = new Map<number, { v: number; t: number }>();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private s = new THREE.Vector3(1, 1, 1);
   private col = new THREE.Color(); private up = new THREE.Vector3(0, 1, 0); private e = new THREE.Vector3();
 
@@ -62,11 +69,19 @@ export class PoolBathers {
 
   get count(): number { return this.mesh.count; }
 
+  /** The occupancy the pool shows: the peak of the last `holdTicks` (never less than the real occupancy). View only, nothing saved. */
+  private held(id: number, users: number, tick: number): number {
+    const e = this.recent.get(id);
+    if (!e || users >= e.v || tick < e.t || tick - e.t >= BATHERS.holdTicks) { this.recent.set(id, { v: users, t: tick }); return users; }
+    return e.v;
+  }
+
   update(tick: number): void {
     this.group.visible = !this.far;
     if (this.far) { this.mesh.count = 0; return; }
     let n = 0;
-    for (const v of this.views()) {
+    for (const v0 of this.views()) {
+      const v = { ...v0, users: this.held(v0.id, v0.users, tick) };
       const g = this.groupOf(v.id), k = batherCount(v, this.quality);
       if (!g || k === 0) continue;
       const ry = g.rotation.y, c = Math.cos(ry), sn = Math.sin(ry);
@@ -77,7 +92,7 @@ export class PoolBathers {
         this.p.set(wx, g.position.y + sp.y + (sp.sit ? 0.0 : -0.045 + bob(tick, v.id + i)), wz);
         this.e.set(0, ry + (hash(v.id * 5 + i) - 0.5) * 1.2 + (sp.sit ? Math.PI : 0), 0);
         this.q.setFromAxisAngle(this.up, this.e.y);
-        this.s.set(1, sp.sit ? 1.5 : 1, 1);
+        this.s.set(1.6, sp.sit ? 2.4 : 1.6, 1.6); // a little larger than life so heads read at the default zoom
         this.m.compose(this.p, this.q, this.s);
         this.mesh.setMatrixAt(n, this.m);
         this.mesh.setColorAt(n, this.col.set(PALETTE[Math.floor(hash(v.id * 131 + i * 7) * PALETTE.length)]!));
