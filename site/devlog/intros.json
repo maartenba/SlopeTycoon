@@ -166,7 +166,12 @@
   },
   "0.9.2": {
     "tagline": "the Thermal Spa",
-    "lead": "There is a new building: the Thermal Spa, a timber bath house with an outdoor pool that steams in the cold. It opens at resort level 4, costs $26,000 and is open all year. Bathers come through the day and a lot more of them between half past three and eight in the evening, and you can see a few swimmers in the pool. Build it within three tiles of a spring and the heating costs half as much and the water turns green. One spa earns a modest profit, and a second one mostly shares the same guests. Wellness & Views accepts a spa now, and Rudi will suggest one. Old saves keep working. I have only looked at it on a software renderer, and in my test picture the swimmers are too small to see, so the shot shows the steam and the lights.",
+    "lead": "There is a new building: the Thermal Spa, a timber bath house with an outdoor pool that steams in the cold. It opens at resort level 4, costs $26,000 and is open all year. Bathers come through the day and a lot more of them between half past three and eight in the evening. Build it within three tiles of a spring and the heating costs half as much and the water turns green. One spa earns a modest profit, and a second one mostly shares the same guests. Wellness & Views accepts a spa now, and Rudi will suggest one. Old saves keep working. I have only looked at it on a software renderer. The swimmers in the pool did not actually show up in normal play, which I fixed in 0.9.3.",
+    "shot": "thermal-spa"
+  },
+  "0.9.3": {
+    "tagline": "bathers in the pool",
+    "lead": "A small fix. The swimmers I added to the Thermal Spa in 0.9.2 were hardly ever there, because a spa is rarely full and a visit is short, so most of the time the pool was empty. The pools now show the people who were in them in the last two hours, and the swimmers are a bit bigger. The Luxury Hotel pool gets the same. Nothing about the simulation or your income changed, and old saves keep working. I checked it on a software renderer in an ordinary game with nothing staged, and the Thermal Spa picture is retaken that way.",
     "shot": "thermal-spa"
   }
 }

@@ -4,6 +4,16 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-02 (pre-release)
+
+### Highlights
+
+- **Bathers really show in the pools**: the swimmers added in 0.9.2 were nearly always missing in normal play, because a spa is rarely full and a visit is short. The Thermal Spa and Luxury Hotel pools now show the people who were in them within the last two game hours, as many as there were at most.
+- **Easier to see**: the bathers are a bit bigger, so heads, caps and hair read at the default zoom.
+- **A real picture**: the Thermal Spa picture in the guide is retaken in an ordinary game, with nothing staged, and shows bathers in the steaming pool.
+
+Fixed: pool bathers hidden when the real occupancy was zero at that frame (view only: the simulation, income, saves and goldens are unchanged). Added: `poolViews()` (the one mapping from the simulation to the pool view), a regression test on a real simulation, and `spa:sanity` now checks bathers without staging.
+
 ## [0.9.2] - 2026-12-02 (pre-release)
 
 ### Highlights

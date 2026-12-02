@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.9.3",
+    "date": "2026-12-02",
+    "highlights": [
+      "Bathers really show in the pools: the swimmers added in 0.9.2 were nearly always missing in normal play, because a spa is rarely full and a visit is…",
+      "Easier to see: the bathers are a bit bigger, so heads, caps and hair read at the default zoom.",
+      "A real picture: the Thermal Spa picture in the guide is retaken in an ordinary game, with nothing staged, and shows bathers in the steaming pool."
+    ]
+  },
+  {
     "version": "0.9.2",
     "date": "2026-12-02",
     "highlights": [
@@ -23,16 +32,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "A Halfpipe that reads: orange coping, a dark steel-blue channel, riders at the size of normal guests, and a pipe that lies on the slope, so most…",
       "Features keep clear of buildings: kickers, boxes and rails no longer land on snow cannons or other buildings beside the run; they shift one tile or…",
       "Rudi on the jam: with an open park at level 3 in winter and no jam booked yet, Rudi suggests booking a Park Jam day in Events."
-    ]
-  },
-  {
-    "version": "0.9.0",
-    "date": "2026-11-25",
-    "highlights": [
-      "Snow parks: mark a blue, red or black run of 100 m or more as a snow park (level 3) and kickers, boxes and rails appear along it by themselves. The…",
-      "Freestylers: a new winter guest in magenta jackets rides the park, throws airs and spins off the kickers, slides the boxes and rails, and pays a…",
-      "Halfpipe: a placeable snow pipe (level 3) beside a park run. Pipe riders carve it while freestylers are about, and the park draws a few more riders.",
-      "Rudi and a trophy: tips for a run that could be a park, one that is almost long enough and one that has worn out, and the Stomped it trophy for a…"
     ]
   }
 ];

@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.9.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.9.3 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.9.3 (2026-12-02, macOS, Node v24.22.3)
+
+Render-only fix: the 0.9.2 pool bathers were drawn on about 1 frame in 4 in normal play (a real spa averaged 0.55 users; a visit is 13 ticks), so they were nearly never seen. `PoolBathers` shows the peak of the last 20 ticks; `spa:sanity` asserts bathers unstaged (41 % of sampled frames over 14 days, 48 of 80 in the 16-22 window). No sim, save or golden change (`analysis:roi` not needed: nothing in the sim moved). Site shot `thermal-spa` retaken unstaged. Owner playtest pending.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3321.0 kB raw / 1176.6 kB gzip (0.9.2: 1176.6 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (76 pages, 8.7 MB screenshots of 10) |
+| Gate | `npm run gate:full` | see below |
 
 ## 0.9.2 (2026-12-02, macOS, Node v24.22.3)
 
