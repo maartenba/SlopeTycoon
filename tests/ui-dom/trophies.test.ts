@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { el, registerComponents } from '../../src/ui';
+import { SCENARIOS } from '../../src/config/scenarios';
 import { modalStack } from '../../src/ui/modal';
 import { AudioSettings } from '../../src/audio/AudioSettings';
 import { ProfileStore } from '../../src/persist/ProfileStore';
@@ -43,7 +44,7 @@ describe('st-trophies (trophy shelf)', () => {
     expect(e.isOpen).toBe(true); expect(modalStack.dialogs).toBe(1); expect(e.hasAttribute('open')).toBe(true);
     expect(q(e, '.sum .big')[0]!.textContent).toBe('3 / 56');
     expect(q(e, '.card').length).toBe(56);
-    expect(q(e, '[data-row="medals"] .med').length).toBe(6);
+    expect(q(e, '[data-row="medals"] .med').length).toBe(SCENARIOS.length);
     const got = q(e, '.card[data-state="unlocked"]'); expect(got.length).toBe(3);
     const guests = q(e, '[data-ach="guests-1000"]')[0]!;
     expect(guests.querySelector('[role="progressbar"]')).toBeTruthy(); expect(guests.textContent).toContain('400 / 1,000');
