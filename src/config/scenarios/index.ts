@@ -17,10 +17,10 @@ import wellnessRetreat from './wellness-retreat.json';
 const RAW: ReadonlyArray<[string, unknown]> = [
   ['first-tracks', firstTracks], ['family-valley', familyValley], ['powder-dreams', powderDreams],
   ['summer-escape', summerEscape], ['freestyle-valley', freestyleValley], ['wellness-retreat', wellnessRetreat],
-  ['alpine-giant', alpineGiant], ['safe-slopes', safeSlopes], ['race-town', raceTown],
+  ['safe-slopes', safeSlopes], ['race-town', raceTown], ['alpine-giant', alpineGiant],
 ];
 
-/** In picker order (easy to hard). */
+/** In picker order, easy to hard by the `stars` of each definition (1, 2, 3 x4, 4 x2, 5); `tests/sim/scenario.test.ts` asserts the order. */
 export const SCENARIOS: readonly ScenarioDef[] = RAW.map(([id, raw]) => {
   const d = assertScenario(raw, `scenario '${id}'`);
   if (d.id !== id) throw new Error(`scenario file '${id}.json' has id '${d.id}'`);

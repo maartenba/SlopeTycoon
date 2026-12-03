@@ -63,6 +63,8 @@ export interface ScenarioView {
 }
 export interface ScenarioSave {
   v: number; id: string; startAbs: number; family: number; summer: number; openDays: number; belowDays: number; happy: number; famHappy: number; sandbox: boolean;
+  /** v2: cumulative spa visits and the standing spas' visit sum at the last sample (absent in a v1 save). */
+  spa?: number; spaLast?: number;
   states: Record<string, ObjState>; finished: Omit<ScenarioResult, 'objectives'> | null;
 }
 
@@ -71,7 +73,7 @@ export const compare = (v: number, op: Comparator, t: number): boolean => (op ==
 const fmt = (n: number): string => Math.round(n).toLocaleString('en-US');
 
 /** Value of a fact right now. */
-export interface Counters { family: number; summer: number; openDays: number; happy: number; famHappy: number }
+export interface Counters { family: number; summer: number; openDays: number; happy: number; famHappy: number; /** Cumulative spa visits (survives a demolished spa); absent in fixtures. */ spa?: number }
 export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | undefined, c: Counters): number {
   const f = w.facts();
   switch (id) {
@@ -104,7 +106,7 @@ export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | un
     case 'raceCourses': return w.raceCourses?.(typeof arg === 'number' ? arg : undefined) ?? 0;
     case 'snowParks': return w.snowParks?.() ?? 0;
     case 'parkJams': return w.parkJamsHeld?.() ?? 0;
-    case 'spaVisits': return w.spaVisits?.() ?? 0;
+    case 'spaVisits': return Math.max(c.spa ?? 0, w.spaVisits?.() ?? 0);
     case 'hotSpringSpas': return w.hotSpringSpas?.() ?? 0;
     case 'weddings': return w.weddingsHeld?.() ?? 0;
     case 'level': return w.level();
@@ -142,6 +144,7 @@ export const timeLabel = (elapsed: number, total: number): string => {
 
 export class ScenarioRunner {
   private startAbs = 0;
+  private spa = 0; private spaLast = -1;
   private family = 0; private summer = 0; private openDays = 0; private belowDays = 0; private happy = 0; private famHappy = 0;
   sandbox = false;
   private states = new Map<string, ObjState>();
@@ -157,7 +160,9 @@ export class ScenarioRunner {
       if (w.season() === 'summer') this.summer++;
     });
     bus.on('time:hour', (e) => {
-      if (e.hour !== 12 || this.done || this.sandbox) return;
+      if (this.done || this.sandbox) return;
+      this.sampleSpa();
+      if (e.hour !== 12) return;
       const w = this.world();
       if (w.openNow()) this.openDays++;
       const h = w.happiness(), f = w.familyHappiness(); // noon sample: guests are in the resort
@@ -166,6 +171,17 @@ export class ScenarioRunner {
     });
     bus.on('day:changed', () => this.evaluate());
     bus.on('finance:declaredBankrupt', () => { if (this.def.failure.bankrupt) this.finish('lost', 'The resort went bankrupt.'); });
+  }
+
+  /**
+   * Cumulative spa visits: the standing spas' served-sum only grows, so each sample adds its increase; when it drops (a spa was demolished or moved) the visits already counted stay
+   * and counting goes on from the new sum. Hourly, so at most the visits of one game hour next to a demolition are lost.
+   */
+  private sampleSpa(): void {
+    const s = this.world().spaVisits?.() ?? 0;
+    if (this.spaLast < 0) this.spa = Math.max(this.spa, s); // first sample (a new game, or a v1 save): start from what the standing spas have served
+    else if (s > this.spaLast) this.spa += s - this.spaLast;
+    this.spaLast = s;
   }
 
   onChange(fn: () => void): void { this.listeners.push(fn); }
@@ -181,12 +197,13 @@ export class ScenarioRunner {
   metSet(): Set<string> { return new Set([...this.states].filter(([, s]) => s.met).map(([id]) => id)); }
 
   private marginValue(): number { const m = this.def.score.margin; return m ? evalFact(this.world(), m.fact, m.arg, this.counters()) : 0; }
-  private counters(): Counters { return { family: this.family, summer: this.summer, openDays: this.openDays, happy: this.happy, famHappy: this.famHappy }; }
+  private counters(): Counters { return { family: this.family, summer: this.summer, openDays: this.openDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa }; }
   score(): number { return computeScore(this.def, this.metSet(), this.done ? this.done.days : this.elapsed, this.marginValue()); }
 
   /** Daily evaluation. */
   evaluate(): void {
     if (this.done || this.sandbox) return;
+    this.sampleSpa();
     const w = this.world(), elapsed = this.elapsed, total = deadlineDays(this.def.deadline), c = this.counters();
     for (const o of this.def.objectives) this.evalObjective(o, w, elapsed, c);
     // rating-below failure (consecutive days)
@@ -261,14 +278,14 @@ export class ScenarioRunner {
   serialize(): ScenarioSave {
     const states: Record<string, ObjState> = {};
     for (const [id, s] of this.states) states[id] = { ...s };
-    return { v: SCENARIO_VERSION, id: this.def.id, startAbs: this.startAbs, family: this.family, summer: this.summer, openDays: this.openDays, belowDays: this.belowDays, happy: this.happy, famHappy: this.famHappy, sandbox: this.sandbox, states, finished: this.done ? { ...this.done } : null };
+    return { v: SCENARIO_VERSION, id: this.def.id, startAbs: this.startAbs, family: this.family, summer: this.summer, openDays: this.openDays, belowDays: this.belowDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa, spaLast: this.spaLast, sandbox: this.sandbox, states, finished: this.done ? { ...this.done } : null };
   }
 
   /** Restore; returns false (and leaves the runner fresh) when the data belongs to another scenario or version. */
   load(d: unknown): boolean {
     const o = d as Partial<ScenarioSave> | null;
-    if (!o || o.id !== this.def.id || o.v !== SCENARIO_VERSION || typeof o.startAbs !== 'number') return false;
-    this.startAbs = o.startAbs; this.family = o.family ?? 0; this.summer = o.summer ?? 0; this.openDays = o.openDays ?? 0; this.belowDays = o.belowDays ?? 0; this.happy = o.happy ?? 0; this.famHappy = o.famHappy ?? 0; this.sandbox = !!o.sandbox;
+    if (!o || o.id !== this.def.id || (o.v !== SCENARIO_VERSION && o.v !== 1) || typeof o.startAbs !== 'number') return false;
+    this.startAbs = o.startAbs; this.family = o.family ?? 0; this.summer = o.summer ?? 0; this.openDays = o.openDays ?? 0; this.belowDays = o.belowDays ?? 0; this.happy = o.happy ?? 0; this.famHappy = o.famHappy ?? 0; this.spa = o.spa ?? 0; this.spaLast = typeof o.spaLast === 'number' ? o.spaLast : -1; this.sandbox = !!o.sandbox;
     for (const ob of this.def.objectives) { const s = o.states?.[ob.id]; if (s) this.states.set(ob.id, { met: !!s.met, failed: !!s.failed, hold: s.hold ?? 0, metDay: s.metDay ?? null, value: s.value ?? 0, progress: s.progress ?? 0 }); }
     this.done = o.finished ? { ...o.finished } : null;
     return true;

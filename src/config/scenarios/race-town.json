@@ -23,15 +23,15 @@
       "weight": 20,
       "mandatory": true,
       "by": {
-        "months": 3
+        "months": 4
       }
     },
     {
       "id": "races",
-      "title": "Hold 8 club race days",
+      "title": "Hold 6 club race days",
       "fact": "raceDays",
       "op": ">=",
-      "target": 8,
+      "target": 6,
       "weight": 30,
       "mandatory": true
     },
@@ -93,14 +93,14 @@
   "medals": {
     "bronze": {},
     "silver": {
-      "minScore": 150
+      "minScore": 175
     },
     "gold": {
       "objectives": [
         "worldcup",
         "black"
       ],
-      "minScore": 185
+      "minScore": 195
     }
   },
   "failure": {

@@ -17,7 +17,7 @@ describe('0.10.0 scenarios: reachability', () => {
       expect(def.objectives.some((o) => o.fact === 'level')).toBe(false);
       for (const o of def.objectives) {
         if (o.fact === 'buildings') { const b = BUILDINGS[String(o.arg)]; expect(b, `${o.id}: ${String(o.arg)}`).toBeTruthy(); expect(b!.maxCount === undefined || b!.maxCount >= o.target, `${o.id}: maxCount`).toBe(true); expect(def.modifiers.disabledBuildings ?? []).not.toContain(o.arg); }
-        if (o.by) expect(o.by).toBeTruthy();
+        if (o.by) { const by = deadlineDays(o.by); expect(by, `${o.id}: by`).toBeLessThan(deadlineDays(def.deadline)); expect(by, `${o.id}: by must leave a human time to build`).toBeGreaterThanOrEqual(30); expect(o.mandatory, `${o.id}: a deadline only on a required objective`).toBe(true); }
         expect(FACTS.some((f) => f.id === o.fact)).toBe(true);
       }
       expect(def.objectives.length).toBeLessThanOrEqual(10);
@@ -27,9 +27,15 @@ describe('0.10.0 scenarios: reachability', () => {
       expect(sim.progression.open).toBe(true);
       for (const [kind, key] of [['building', 'startHut'], ['building', 'timingHut'], ['building', 'halfpipe'], ['building', 'spa'], ['building', 'luxuryHotel'], ['building', 'chapel'], ['landscape', 'snowPark']] as const) expect(sim.progression.locked(kind, key), `${kind}:${key}`).toBeNull();
       // the World Cup does not ask for a resort level in a level-free scenario (stars, a lodge and a course are its only conditions)
-      expect(String(sim.events.requirement('worldCup'))).not.toMatch(/level/i);
+      expect(sim.events.requirement('worldCup')).toBe('Needs 3.5 stars'); // day 0: the stars are the first missing condition, not a resort level
     });
   }
+  it('the `by` deadlines are exactly: Race Town course 4 months (60 d), Freestyle Valley park 3 months (45 d); a month is 15 days, nothing else', () => {
+    const byOf = (id: string): Record<string, number> => Object.fromEntries(getScenario(id)!.objectives.filter((o) => o.by).map((o) => [o.id, deadlineDays(o.by!)]));
+    expect(byOf('race-town')).toEqual({ course: 60 });
+    expect(byOf('freestyle-valley')).toEqual({ park: 45 });
+    expect(byOf('wellness-retreat')).toEqual({});
+  });
   it('Race Town: the World Cup is a bonus (gold) goal, never required; weddings are never required anywhere', () => {
     const rt = getScenario('race-town')!;
     expect(rt.objectives.find((o) => o.fact === 'worldCupsHeld')!.mandatory).toBeFalsy();

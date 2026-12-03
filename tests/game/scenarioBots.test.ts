@@ -58,22 +58,26 @@ describe('scenario bots: acceptance', () => {
   }
 });
 
-describe('scenario bots: 0.10.0 content scenarios (scripted race / park / spa play)', () => {
-  // The scripts in `botScripts.ts` do what a player does by hand; the bot is a floor: it completes the REQUIRED set well inside the deadline and never earns gold.
+describe('scenario bots: 0.10.0 content scenarios (budget-respecting scripted play)', () => {
+  // `respectBudget`: no $5M top-up, the opening is paid from the scenario's real start money (docs/scenarios.md "Human-like bot"). The scripts in `botScripts.ts` do what a player does by hand.
   for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat']) {
-    it(`${id}: the required objectives are completable (no deadlock) with at least 20 % of the time to spare, a win, not gold`, () => {
+    it(`${id}: the required set is done with >= 25 % of the deadline left and the cash never goes below 0; a win, but neither silver nor gold`, () => {
       const def = getScenario(id)!, total = deadlineDays(def.deadline);
       const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });
-      const bot = new Bot(sim);
-      let readyDay: number | null = null;
-      for (let d = 0; d < total + 15 && sim.scenario!.active; d += 5) { runBot(sim, bot, 5); if (readyDay === null && sim.scenario!.ready) readyDay = sim.scenario!.elapsed; }
+      const bot = new Bot(sim, { respectBudget: true });
+      expect(sim.game.money, 'the opening did not top the purse up').toBeLessThanOrEqual(def.startMoney!);
+      let readyDay: number | null = null, minCash = sim.game.money;
+      for (let d = 0; d < total + 15 && sim.scenario!.active; d++) {
+        bot.daily(); sim.tick(240); minCash = Math.min(minCash, sim.game.money);
+        if (readyDay === null && sim.scenario!.ready) readyDay = sim.scenario!.elapsed;
+      }
       expect(readyDay, 'every required objective met').not.toBeNull();
-      expect(readyDay!, 'margin to the deadline').toBeLessThanOrEqual(total * 0.8);
+      expect(readyDay!, 'margin to the deadline').toBeLessThanOrEqual(total * 0.75);
+      expect(minCash, 'minimum cash').toBeGreaterThanOrEqual(0);
       const f = sim.scenario!.finished;
       expect(f, 'finished').not.toBeNull();
       expect(f!.result).toBe('won');
-      expect(MEDAL_RANK[f!.medal], 'gold needs clever play, not the bot').toBeLessThan(MEDAL_RANK.gold);
-      expect(MEDAL_RANK[f!.medal], 'the bot does not reach silver either (silver needs more than the floor)').toBeLessThan(MEDAL_RANK.silver);
+      expect(MEDAL_RANK[f!.medal], 'silver needs more than the floor').toBeLessThan(MEDAL_RANK.silver);
     }, 300_000);
   }
 });
@@ -85,7 +89,7 @@ describe.skipIf(!FULL)('scenario bots: full sweep (BALANCE=1)', () => {
       const f = sim.scenario!.finished;
       console.log(`[scenario] ${s.id}: ${f ? `${f.result} ${f.medal} score ${f.score} day ${f.days} (${f.reason})` : 'running'}`);
       expect(f).not.toBeNull();
-      expect(MEDAL_RANK[f!.medal] < MEDAL_RANK.gold || s.stars >= 1).toBe(true);
+      expect(MEDAL_RANK[f!.medal], `${s.id}: the bot never earns gold`).toBeLessThan(MEDAL_RANK.gold);
     }, 900_000);
   }
 });

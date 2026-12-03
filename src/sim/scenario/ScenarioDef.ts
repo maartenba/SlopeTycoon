@@ -130,7 +130,8 @@ export interface ScenarioDef {
   score: { speedBonus: number; marginBonus: number; margin?: { fact: FactId; arg?: string | number; par: number } };
 }
 
-export const SCENARIO_VERSION = 1;
+/** v2 (0.10.0): `spa` / `spaLast` (cumulative spa visits). A v1 save loads (the counter starts from the visits the standing spas have served). */
+export const SCENARIO_VERSION = 2;
 
 // ---------------------------------------------------------------------------------------------------------------------------- validator
 

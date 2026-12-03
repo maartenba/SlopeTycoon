@@ -95,7 +95,7 @@ export const freestyleScript = {
   },
 };
 
-/** Wellness Retreat: a spa on a natural spring, the chapel, then the Luxury Hotel, each as soon as the cash is there. */
+/** Wellness Retreat: a spa on a spring the script places (natural springs are 40+ tiles away), the chapel, then the Luxury Hotel, each as soon as the cash is there. */
 export const wellnessScript = {
   daily(bot: Bot): void {
     const sim = bot.sim, s = st(bot);

@@ -59,6 +59,11 @@ export interface BotOptions {
    * search for the terrain-bound ones (lake shore, river, rock face, forest). Over three years it builds (almost) every building id: the balance suite asserts the set.
    */
   content?: 'all' | false;
+  /**
+   * Human-like opening (scenario calibration, default false so the goldens and the balance bot stay put): no $5M top-up. One lift, its piste and then the services a player buys first
+   * (`BUDGET_OPENING`), each only while the cash covers it plus a small reserve, paid from the scenario's real start money. Everything later already respects the reserve.
+   */
+  respectBudget?: boolean;
   /** Apply a price strategy once (exploit tests). */
   prices?: (sim: Sim) => void;
 }
@@ -82,6 +87,9 @@ export const WISHES: readonly Wish[] = [
   ['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['lodge', [1, 2, 3]], ['playground', [1, 1, 1]], ['adventurePark', [1, 1, 2]], ['shop', [1, 2, 3]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]],
   ['apartment', [0, 1, 2]], ['liftWorkshop', [1, 1, 1]], ['beach', [0, 1, 1]],
 ];
+
+/** The first services a budget-respecting player buys after the lift and its piste, in order (each skipped when the cash would drop under the reserve). */
+export const BUDGET_OPENING: readonly string[] = ['ticketOffice', 'parking', 'lodge', 'groomerGarage', 'patrolHub', 'firstAid', 'chalet', 'toilets'];
 
 /** Wishes of the `summer` option (campground, petting zoo, viewpoint). */
 export const SUMMER_WISHES: readonly Wish[] = [['campground', [1, 1, 2]], ['pettingZoo', [1, 1, 2]], ['viewpoint', [1, 1, 2]]];
@@ -118,6 +126,7 @@ export class Bot {
   private setup(): void {
     const sim = this.sim;
     if (this.opt.starterLoan) this.takeLoan('starter');
+    if (this.opt.respectBudget) { this.setupBudget(); return; }
     const cash0 = sim.game.money;
     const top = 5_000_000;
     sim.game.money = top;
@@ -133,6 +142,23 @@ export class Bot {
     const spent = top - sim.game.money;
     sim.game.money = cash0 - spent; // may go negative: the player then lives off the overdraft (like a real player who over-builds)
     // every receipt of the build-out was booked as construction spending already; keep the ledger honest (no refunds)
+  }
+
+  /** `respectBudget`: the same lift + piste through the real APIs on the real cash, then the services in `BUDGET_OPENING` order while the cash lasts. */
+  private setupBudget(): void {
+    const sim = this.sim, reserve = this.opt.reserve ?? 8_000;
+    const trails = this.policy?.trails || this.opt.summer;
+    this.report = buildStarterResort(sim, {
+      ...this.policy?.starter, ...this.opt.starterOpts, funds: sim.game.money, lifts: 1, skipCore: true,
+      extra: (kit) => {
+        if (trails) for (const full of kit.pisteStroke) { const s = sweepBrush(interpolateStroke(full), 1, sim.size); sim.networks.paint(Layer.Hike, s); sim.networks.paint(Layer.Mtb, s); }
+        for (const type of BUDGET_OPENING) {
+          if (sim.game.money < BUILDINGS[type]!.cost * 1.1 + reserve) continue;
+          if (!kit.placeConnected(type, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.x : kit.lc.x, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.y : kit.lc.y, 16)) continue;
+        }
+        kit.settle();
+      },
+    });
   }
 
   takeLoan(id: 'starter' | 'small' | 'medium' | 'large'): boolean {

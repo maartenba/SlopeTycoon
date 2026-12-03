@@ -52,7 +52,7 @@
     },
     {
       "id": "visits",
-      "title": "Welcome 2,000 spa visits",
+      "title": "Complete 2,000 spa visits",
       "fact": "spaVisits",
       "op": ">=",
       "target": 2000,

@@ -48,4 +48,24 @@ describe('race day save / load (raceCourse module v3)', () => {
     expect(s.raceDay.held).toBe(9); expect(s.raceDay.serialize()!.held).toBe(9);
     s.raceDay.reset(); expect(s.raceDay.held).toBe(0); expect('held' in (s.raceDay.serialize() ?? {})).toBe(false);
   });
+  it('more than the 6 kept results: the lifetime counter keeps counting and survives save + reload (the board stays capped)', async () => {
+    const { s, id } = raceFixture(3);
+    let sat = nextSaturday(s);
+    for (let k = 0; k < 8; k++) {
+      expect(s.bookRaceDay(id, sat), `booking ${k}`).toBeNull();
+      advanceTo(s, sat, 15);
+      sat += 7;
+    }
+    expect(s.raceDay.held).toBe(8);
+    expect(s.raceDay.results.length, 'the board keeps 6').toBe(6);
+    const { bytes } = await encodeSave(s, makeMeta(s, 'x'), { compress: true, yieldBetween: false });
+    const env = (await decodeSave(bytes, { yieldBetween: false })).envelope;
+    expect((env.modules['raceCourse']!.data as { held: number }).held).toBe(8);
+    const a = createSim({ size: env.mapSize, seed: env.seed, now: () => 0, fromSave: structuredClone(env.modules) });
+    expect(a.raceDay.held).toBe(8); expect(a.raceDay.results.length).toBe(6);
+    // an old save without `held` can only know the capped board: it counts the club races it still lists
+    const old = structuredClone(env.modules) as Record<string, { v: number; data: Record<string, unknown> }>; delete old['raceCourse']!.data.held;
+    const b = createSim({ size: env.mapSize, seed: env.seed, now: () => 0, fromSave: old as never });
+    expect(b.raceDay.held).toBe(6);
+  }, 300_000);
 });

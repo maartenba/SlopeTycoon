@@ -5,6 +5,7 @@ import { getScenario, scenarioSimOptions } from '../../src/config/scenarios';
 import { FACTS, validateScenario, type FactInfo, type ScenarioDef } from '../../src/sim/scenario/ScenarioDef';
 import { evalFact, type ScenarioWorld } from '../../src/sim/scenario/ScenarioRunner';
 import { applySave, collectSave, stateHash } from '../../src/game/saveState';
+import { placeBuilding } from '../../src/sim/PlaceBuilding';
 
 /** 0.10.0 content facts (Race Town, Freestyle Valley, Wellness Retreat): the fact catalogue, the reader, the live values and the save round trip. */
 const NEW = ['raceDays', 'worldCupsHeld', 'raceCourses', 'snowParks', 'parkJams', 'spaVisits', 'hotSpringSpas', 'weddings'];
@@ -43,8 +44,23 @@ describe('scenario content facts: live values of the scripted bot (60 days)', ()
     expect(val(sim, 'course')).toBe(sim.race.courses().filter((c) => c.valid && !c.mtb).length);
     expect(val(sim, 'course')).toBeGreaterThanOrEqual(1);
     expect(val(sim, 'black')).toBe(0); // the bot marks a red course
-    expect(val(sim, 'worldcup')).toBe(sim.events.history.worldCup ?? 0);
   }, 120_000);
+  it('Race Town: a World Cup is booked by the script, held for its three days and counted ONCE; club races and the cup are counted separately', () => {
+    const def = getScenario('race-town')!, sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), bot = new Bot(sim);
+    const club = new Set<number>(), cup = new Set<number>();
+    for (let d = 0; d < 75; d++) {
+      bot.daily(); sim.tick(240);
+      for (const r of sim.raceDay.results) (r.kind === 'club' ? club : cup).add(r.day);
+    }
+    expect(sim.events.history.worldCup, 'one World Cup finished').toBe(1);
+    expect(cup.size, 'three race days of one cup').toBe(3);
+    expect(club.size, 'club races seen on the board').toBeGreaterThanOrEqual(5);
+    expect(sim.raceDay.held, 'the cup days are not club race days').toBe(club.size);
+    expect(sim.scenario!.state('worldcup')!.value).toBe(1);
+    expect(sim.scenario!.state('races')!.value).toBe(club.size);
+    const mixed = [...club, ...cup];
+    expect(new Set(mixed).size, 'a club race and a cup day never share a day').toBe(mixed.length);
+  }, 180_000);
   it('Freestyle Valley: snow parks and held Park Jam days', () => {
     const sim = play('freestyle-valley', 60);
     expect(val(sim, 'park')).toBe(sim.park.parks().filter((p) => p.valid).length);
@@ -76,6 +92,51 @@ describe('scenario content facts: live values of the scripted bot (60 days)', ()
     expect(before.find((r) => r[0] === 'races')![1]).toBe(held);
     const x = stateHash(sim).parts, y = stateHash(b).parts;
     expect(Object.keys({ ...x, ...y }).filter((k) => x[k] !== y[k])).toEqual([]);
+  }, 120_000);
+});
+
+describe('scenario content: cumulative spa visits', () => {
+  it('two spas add up, demolishing one keeps the visits already counted, and the counter survives a save + reload', () => {
+    const def = getScenario('wellness-retreat')!, sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), bot = new Bot(sim);
+    for (let d = 0; d < 40; d++) { bot.daily(); sim.tick(240); }
+    expect(sim.attractions.all().find((a) => a.b.type === 'spa')!.stats.served).toBeGreaterThan(0);
+    const l = sim.buildings.all().find((b) => b.type === 'baseLodge')!; let second = 0;
+    sim.progression.withBypass(() => { for (let r = 5; r < 30 && !second; r++) for (let dy = -r; dy <= r && !second; dy++) for (let dx = -r; dx <= r && !second; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const o = placeBuilding(sim.env, sim.props, 'spa', Math.round(l.x) + dx, Math.round(l.y) + dy, 0, true, false);
+      if (o.ok && o.building) { second = o.building.id; sim.refreshCoverage(o.building, o.changed.length > 0); sim.buildings.reevaluate(); }
+    } });
+    expect(second, 'a second spa was placed').toBeGreaterThan(0);
+    for (let d = 0; d < 40; d++) { bot.daily(); sim.tick(240); }
+    const sum = (): number => sim.attractions.all().filter((a) => a.b.type === 'spa').reduce((n, a) => n + a.stats.served, 0);
+    const visits = (): number => sim.scenario!.state('visits')!.value;
+    expect(sim.attractions.all().filter((a) => a.b.type === 'spa').length).toBe(2);
+    sim.scenario!.evaluate();
+    expect(visits()).toBe(sum());
+    const before = visits();
+    sim.buildings.remove(second); sim.buildings.reevaluate();
+    sim.tick(240 * 3); sim.scenario!.evaluate();
+    expect(sum(), 'the standing spa served fewer visits than the total').toBeLessThan(before);
+    expect(visits(), 'the visits of the demolished spa still count').toBeGreaterThanOrEqual(before);
+    const kept = visits(), env = collectSave(sim);
+    expect((env['scenario'] as { v: number }).v).toBe(2);
+    const b = createSim({ ...scenarioSimOptions(def), now: () => 0, fromSave: structuredClone(env) } as never);
+    expect(b.scenario!.state('visits')!.value).toBe(kept);
+    b.tick(240 * 2); b.scenario!.evaluate();
+    expect(b.scenario!.state('visits')!.value).toBeGreaterThanOrEqual(kept);
+  }, 240_000);
+  it('a v1 scenario save (no counter) loads: the scenario keeps running and the counter starts from what the standing spas have served', () => {
+    const def = getScenario('wellness-retreat')!, sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), bot = new Bot(sim);
+    for (let d = 0; d < 30; d++) { bot.daily(); sim.tick(240); }
+    const env = collectSave(sim);
+    const data = (env['scenario'] as unknown as { v: number; data: Record<string, unknown> }).data;
+    data.v = 1; delete data.spa; delete data.spaLast;
+    const served = sim.attractions.all().filter((a) => a.b.type === 'spa').reduce((n, a) => n + a.stats.served, 0);
+    expect(served).toBeGreaterThan(0);
+    const b = createSim({ ...scenarioSimOptions(def), now: () => 0, fromSave: structuredClone(env) } as never);
+    b.tick(240); b.scenario!.evaluate();
+    expect(b.scenario!.view().elapsed, 'not restarted').toBeGreaterThanOrEqual(30);
+    expect(b.scenario!.state('visits')!.value).toBeGreaterThanOrEqual(served);
   }, 120_000);
 });
 
