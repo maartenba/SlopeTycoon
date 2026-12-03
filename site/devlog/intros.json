@@ -173,5 +173,10 @@
     "tagline": "bathers in the pool",
     "lead": "A small fix. The swimmers I added to the Thermal Spa in 0.9.2 were hardly ever there, because a spa is rarely full and a visit is short, so most of the time the pool was empty. The pools now show the people who were in them in the last two hours, and the swimmers are a bit bigger. The Luxury Hotel pool gets the same. Nothing about the simulation or your income changed, and old saves keep working. I checked it on a software renderer in an ordinary game with nothing staged, and the Thermal Spa picture is retaken that way.",
     "shot": "thermal-spa"
+  },
+  "0.10.0": {
+    "tagline": "three new scenarios",
+    "lead": "Three new scenarios, which makes nine. Race Town asks you to mark a race course, hold club race days and host the World Cup. Freestyle Valley is about a snow park, a Halfpipe and Park Jam days. Wellness Retreat starts in winter and wants a Hot Spring Spa, a Luxury Hotel and a few weddings in the chapel. Everything is unlocked from the start in these three, so you do not have to level up first. The picker now lists the scenarios from easy to hard. Race Town is the hardest of the three, at four stars. I played them mostly with a scripted bot and tuned the goals after my own playthrough, so tell me if one feels too tight. Old saves keep working. I have only looked at it on a software renderer.",
+    "shot": "ui-scenarios"
   }
 }

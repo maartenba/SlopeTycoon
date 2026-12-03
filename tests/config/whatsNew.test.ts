@@ -6,7 +6,7 @@ const L = [E('0.2.4'), E('0.2.3'), E('0.2.2'), E('0.2.1')];
 
 describe('version logic', () => {
   it('compares numerically (0.2.10 > 0.2.9) and sorts unparsable lowest', () => {
-    expect(compareVersions('0.2.10', '0.2.9')).toBeGreaterThan(0); expect(compareVersions('1.0.0', '0.9.9')).toBeGreaterThan(0);
+    expect(compareVersions('0.2.10', '0.2.9')).toBeGreaterThan(0); expect(compareVersions('0.10.0', '0.9.3')).toBeGreaterThan(0); expect(compareVersions('0.9.3', '0.10.0')).toBeLessThan(0); expect(compareVersions('1.0.0', '0.9.9')).toBeGreaterThan(0);
     expect(compareVersions('0.2.3', '0.2.3')).toBe(0); expect(compareVersions('dev', '0.0.1')).toBeLessThan(0);
   });
   it('entriesBetween: newer than running, up to the target, newest first', () => {
@@ -59,5 +59,5 @@ describe('after-reload card', () => {
     const r = whatsNewOnLaunch('0.2.2', '0.2.4', L); expect(r.show.map((e) => e.version)).toEqual(['0.2.4', '0.2.3']); expect(r.store).toBe('0.2.4');
   });
   it('dev builds never show it', () => { expect(whatsNewOnLaunch('0.2.1', 'dev', L)).toEqual({ show: [], store: null }); });
-  it('bundled list is newest first', () => { expect(WHATS_NEW[0]!.version).toBe('0.9.3'); });
+  it('bundled list is newest first', () => { expect(WHATS_NEW[0]!.version).toBe('0.10.0'); });
 });

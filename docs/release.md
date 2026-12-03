@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.9.3 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.10.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.10.0 (2026-12-03, macOS, Node v24.22.3)
+
+Scenarios 2 (`docs/scenarios.md`): Race Town (4 stars), Freestyle Valley and Wellness Retreat (winter start), nine scenarios in all, listed easy to hard; new scenario facts for race days, Park Jams, spa visits and weddings. Saves: `raceCourse` v3 and `snowPark` v3 (lifetime counters, written only when > 0; older saves load). No golden moved. Version parsing (`parseVersion` / `compareVersions`, `bumpVersion`) is numeric per part, so 0.10.0 sorts above 0.9.3; a test pins it. Owner playtest approved 2026-12-03 (Race Town 4 club race days, Wellness Retreat 1,200 spa visits).
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3328.7 kB raw / 1178.7 kB gzip (0.9.3: 1176.6 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | see Gate row |
+| Gate | `npm run gate:full` | 6 slots, wall 23.1 min, 43 stages, all passed first attempt, no flaky stage |
 
 ## 0.9.3 (2026-12-02, macOS, Node v24.22.3)
 

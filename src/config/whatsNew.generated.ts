@@ -3,6 +3,17 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.10.0",
+    "date": "2026-12-03",
+    "highlights": [
+      "Three new scenarios: Race Town (4 stars: mark a race course, hold club race days, host the World Cup for the gold), Freestyle Valley (a snow park, a…",
+      "New goals: the new scenarios ask for club race days, Park Jams, spa visits and weddings, and count them as you play.",
+      "Everything unlocked from the start in the three, so race days, Park Jam and the World Cup need no resort level; Wellness Retreat starts in winter…",
+      "Scenarios listed from easy to hard: the picker runs from First Tracks to Alpine Giant by difficulty.",
+      "Rudi suggests a Club Race once a valid course stands in winter, and suggests the spa in Wellness Retreat whatever the guest mix."
+    ]
+  },
+  {
     "version": "0.9.3",
     "date": "2026-12-02",
     "highlights": [
@@ -21,17 +32,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Steam and glow: the pool steams in the cold at any hour, and at night the windows and lanterns glow; zoom in and you hear the water lapping.",
       "Wellness & Views: a spa on its own now meets the campaign's pool requirement, and Rudi suggests one on a winter day when couples and seniors fill…",
       "Soak it in: a new trophy for five hundred spa visits in one game."
-    ]
-  },
-  {
-    "version": "0.9.1",
-    "date": "2026-11-30",
-    "highlights": [
-      "Park Jam day: book a freestyle contest on your snow park for a winter weekend (Events, $2,500, level 3). The park closes to everyone else from 10:00…",
-      "Higher airs: freestylers now climb the kicker, leave the lip and fly a long, high arc before landing, with spins on the bigger jumps; boxes and…",
-      "A Halfpipe that reads: orange coping, a dark steel-blue channel, riders at the size of normal guests, and a pipe that lies on the slope, so most…",
-      "Features keep clear of buildings: kickers, boxes and rails no longer land on snow cannons or other buildings beside the run; they shift one tile or…",
-      "Rudi on the jam: with an open park at level 3 in winter and no jam booked yet, Rudi suggests booking a Park Jam day in Events."
     ]
   }
 ];
