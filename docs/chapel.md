@@ -27,6 +27,9 @@ A connected chapel adds `CHAPEL.charm` = 0.06 to the 0..1 scenery value that fee
 - **Achievement**: *Wedding bells* (tier 2, `wedding:held` x 3 in one game, visible on the shelf).
 - **Plain bot**: builds no chapel, so nothing here runs in the balance suites; the goldens did not move (`docs/balance.md` "0.7.1").
 
+## Scenario use (0.10.0)
+Weddings are off in every scenario except one whose objectives count them (`weddings` fact = `Wedding.count`; Wellness Retreat, a bonus because the schedule is random). The seed has at least 2 planned in the first year and 4 in two (`tests/sim/scenarioReachability.test.ts`).
+
 ## Sound
 
 The hour chime used to follow ANY building. With a connected chapel the probe reports `chapel` (a 0..1 proximity within 35 tiles) and `ambienceMix` uses it instead of the building proximity for the chime (`bells = chapel ?? buildings`, daytime only, same `AMB.church` caps: one chime per 60 s of audio time, at most 2 strikes, `minBells` 0.3). The wedding bell is `Ambience.weddingBell()`: the same **synthesised** `churchBell` (the recorded church-bell sample stays retired), the same caps, only with the camera really at the chapel. No new audio file.

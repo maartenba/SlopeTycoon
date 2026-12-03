@@ -412,13 +412,13 @@
     },
     {
       "id": "ui-scenarios",
-      "alt": "The scenario picker with six scenario cards and star difficulty.",
+      "alt": "The scenario picker with scenario cards and star difficulty.",
       "pages": [
         "career",
         "landing"
       ],
       "kind": "harness",
-      "caption": "Six scenarios, from a gentle valley to the Alpine Giant.",
+      "caption": "Nine scenarios, from a gentle valley to a race town, a freestyle valley and a wellness retreat.",
       "shot": {
         "bare": true,
         "viewport": "1280x800",

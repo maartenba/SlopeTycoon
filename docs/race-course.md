@@ -74,6 +74,9 @@ The summer twin: a **mountain-bike trail** (Layer.Mtb) can be a **downhill cours
 - **Saves**: `raceCourse` v2 adds optional `todayMtb`; a session stores `mtb` only when true; a world without a downhill course serialises exactly as in 0.8.1.
 - Tests: `tests/sim/race/mtbCourse.test.ts`, `tests/persist/raceDaySave.test.ts` (downhill), `npm run race:sanity -- --summer 1`.
 
+## Scenario use (0.10.0)
+`RaceDay.held` is a lifetime count of Club Race days held (ski and downhill; `results` is capped at 6 and cannot back a count). Saved in the `raceCourse` module v3 as `held`, written only when > 0 (an older save loads with the club races among its `results`; hashes of worlds without a race are unchanged). The scenario facts `raceDays`, `raceCourses` (valid ski courses, optional run difficulty) and `worldCupsHeld` (`EventCalendar.history.worldCup`) read it; Race Town (`docs/scenarios.md`) is built on them. In a level-free scenario (`unlocks: 'all'`) the race-day and World Cup level gates are open (`progression.open`); the World Cup still needs 3.5 stars, a Base Lodge and a course. Rudi `race.day.book`: a valid open ski course in winter and no race day ever booked, held or running.
+
 ## Out of scope
 A sponsor banner as its own mesh (the board carries the sponsor line: 0 extra draw calls), player-controlled racing, leaderboards (never: no sharing features).
 

@@ -1,8 +1,8 @@
 ---
 title: "Career & scenarios"
 order: 9
-summary: "Career levels and what they unlock, the goal chapters, the six scenarios and the Resort of the Year report."
-description: "Slope Tycoon career mode: resort levels and what they unlock, the goal chapters, the six scenarios and the yearly Resort of the Year report."
+summary: "Career levels and what they unlock, the goal chapters, the nine scenarios and the Resort of the Year report."
+description: "Slope Tycoon career mode: resort levels and what they unlock, the goal chapters, the nine scenarios and the yearly Resort of the Year report."
 screenshots: [ui-level-panel, ui-levelup, ui-scenarios, ui-year-report]
 ---
 ## Career or Sandbox?
@@ -46,6 +46,8 @@ Rudi is the friendly ranger in the bottom-left corner. Every in-game hour he che
 Scenarios are hand-made challenges with a fixed map, season, starting situation and objectives. Reach the required objectives to win; bonus objectives raise your score and earn a **medal** (bronze, silver or gold). Pick them under **Scenarios** on the main menu or in the New Game dialog.
 
 {{gen:scenarios}}
+
+Three of the scenarios are built around the later content. **Race Town** asks for a race course on a red or black run, club race days on the winter weekends and, for the gold medal, a World Cup (it needs 3.5 stars, a lodge and a course; the black-run course is the second gold goal). **Freestyle Valley** wants a snow park, a Halfpipe and a run of Park Jam days. **Wellness Retreat** wants a Hot Spring Spa (springs sit far up the mountain, so place one beside the spa with the Landscape tool), a Luxury Hotel, a chapel and a few thousand spa visits; weddings count as a bonus and only happen on Saturdays, so they are never required. Everything is unlocked from the start in these scenarios, so no resort level is needed.
 
 ## Resort of the Year
 

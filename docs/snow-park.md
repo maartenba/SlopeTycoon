@@ -29,6 +29,9 @@ A freestyle contest the player books on a park (`src/sim/park/ParkJam.ts`, numbe
 - **Halfpipe sites**: `site.follow` (the mesh lies on the best-fit plane like the Magic Carpet) and `maxSlope` 6 -> 8. Valid sites within 3 tiles of a red park (auto-flatten on, 64 maps, starter resort): seed 61 172 -> 195, seed 5 36 -> 52, seed 23 126 -> 175, seed 42 67 -> 106 (without auto-flatten: 152 / 31 / 109 / 17 before, 195 / 51 / 171 / 94 after).
 - **Airs**: `PARK.air` / `span` / `rise`: ramp, lip, flight of 3-5 tiles up to 0.9 / 1.4 / 2.0 above the lip (was 0.5 / 0.9 / 1.3 centred on the feature), landing with no pop (`tests/render/parkView.test.ts`).
 
+## Scenario use (0.10.0)
+`ParkJam.held` is a lifetime count of Park Jam days held (`results` is capped). Saved as `jam.held` in the `snowPark` module v3, only when > 0 (an older save loads with the length of its results). The scenario facts `snowParks` (valid parks) and `parkJams` read it; Freestyle Valley (`docs/scenarios.md`) is built on them. Level 3 is open in a level-free scenario.
+
 ## Saves
 Park flags: `runs` module v3 (optional `park` id list, absent while none). Shape, per-guest laps, totals and the day's riders: module `snowPark` v1, `omitWhenNull` (null while nothing happened; part of `stateHash` because laps decide when a rider leaves). Old saves load with no park. `SAVE_FORMAT_VERSION` is unchanged.
 
