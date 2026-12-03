@@ -363,6 +363,13 @@ export const RULES: readonly Rule[] = [
     const bad = c.sim.race.courses().find((k) => !k.mtb && k.open && k.quality < 0.5);
     return bad ? { id: 'race.course.ungroomed', severity: 'info', ...TEXT.raceCourseUngroomed(c.sim.names.pisteName(bad.run)), panel: { drawer: 'ops' } } : null;
   }),
+  // Club Race (0.10.0): a valid, open ski course in winter and no race day ever booked, held or running. Never required by a goal (Race Town asks for race days, the tip is generic).
+  rule('race.day.book', 1, (c) => {
+    const sim = c.sim, d = sim.raceDay;
+    if (c.season !== 'winter' || sim.guestSim.store.count < (c.shown ? 10 : 15) || d.requirement() !== null || d.held > 0 || d.bookings.length || d.session || d.results.length) return null;
+    const k = sim.race.courses().find((x) => !x.mtb && x.valid && x.open);
+    return k ? { id: 'race.day.book', severity: 'info', ...TEXT.raceDayBook(sim.names.pisteName(k.run)), target: { x: k.run.top.x, y: k.run.top.y } } : null;
+  }),
   // Snow park (0.9.0, docs/snow-park.md): a blue or harder run long enough and no park yet; a park that is nearly long enough; a worn park. Never required by a goal.
   rule('park.available', 1, (c) => {
     const sim = c.sim;
@@ -412,7 +419,8 @@ export const RULES: readonly Rule[] = [
     if (sim.buildings.all().some((b) => b.type === 'spa') || sim.progression.locked('building', 'spa') || sim.game.money < BUILDINGS.spa!.cost + (c.shown ? 2_000 : 5_000)) return null;
     let n = 0, fit = 0;
     for (let i = 0; i < st.limit; i++) if (st.alive[i]) { n++; if (st.type[i] === GuestType.Couple || st.type[i] === 8) fit++; } // 8 = Senior
-    if (n < 10 || fit < 0.3 * n) return null;
+    const asked = !!sim.scenario?.active && sim.scenario.def.objectives.some((o) => o.fact === 'hotSpringSpas' || o.fact === 'spaVisits'); // Wellness Retreat asks for a spa: the guest mix does not matter
+    if (n < 10 || (fit < 0.3 * n && !asked)) return null;
     return { id: 'spa.build', severity: 'info', ...TEXT.spaBuild(sim.rivers.natural.length > 0), panel: { drawer: 'buildings', item: 'spa' } };
   }),
   rule('chapel.wedding', 1, (c) => {

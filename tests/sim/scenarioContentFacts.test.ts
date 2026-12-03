@@ -78,3 +78,14 @@ describe('scenario content facts: live values of the scripted bot (60 days)', ()
     expect(Object.keys({ ...x, ...y }).filter((k) => x[k] !== y[k])).toEqual([]);
   }, 120_000);
 });
+
+describe('scenario content: Rudi', () => {
+  it('Wellness Retreat: Rudi suggests the spa in the cold season whatever the guest mix (the scenario asks for one)', () => {
+    const run = (id: string): string[] => {
+      const sim = createSim({ ...scenarioSimOptions(getScenario(id)!), now: () => 0 }), bot = new Bot(sim, { policy: null }), seen = new Set<string>();
+      for (let d = 0; d < 55; d += 5) { runBot(sim, bot, 5); for (const a of sim.advisor.ranked()) seen.add(a.id); }
+      return [...seen];
+    };
+    expect(run('wellness-retreat')).toContain('spa.build');
+  }, 120_000);
+});

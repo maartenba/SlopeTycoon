@@ -14,6 +14,8 @@ import { Q } from '../../src/sim/ops/PisteQuality';
 import { GuestType } from '../../src/sim/guests/Guest';
 import { DAYS_PER_YEAR } from '../../src/config/balance';
 import { mainRun, paintRun, prepareCourse, prepareDownhill } from './race/helpers';
+/** A valid open ski course (the stressed-resort tests already made one with another rule's trigger: never place the huts twice). */
+const courseOnce = (s: Sim): void => { s.progression.unlockAll = true; if (!s.race.courses().some((k) => !k.mtb && k.valid && k.open)) { try { const id = prepareCourse(s, 2); s.setRunCourse(id, true); s.tick(1); } catch { /* some seeds have no hut site: the rule then simply has no course to talk about */ } } };
 
 const fresh = (seed = 61): Sim => { const s = createSim({ size: 64, seed, starterResort: true, startSeason: 'winter', now: () => 0 } as never); s.tick(240 * 3 + 20); s.advisor.reset(); return s; }; // +20 ticks (2 h): lifts open at sunrise + 45 min = 08:29 on 4 Dec
 const ids = (sim: Sim): string[] => sim.advisor.ranked().map((a) => a.id);
@@ -104,6 +106,7 @@ const CASES: Case[] = [
   { id: 'park.worn', trigger: (s) => { wornPark(s, 0.1); }, calm: (s) => { wornPark(s, 0.9); } },
   { id: 'park.jam', trigger: (s) => { wornPark(s, 0.9); setDay(s, seasonStartDay('winter') + 5); }, calm: (s) => { wornPark(s, 0.9); setDay(s, seasonStartDay('winter') + 5); s.parkJam.bookings.push({ park: 1, day: 999 }); } },
   { id: 'race.downhill.unreachable', trigger: (s) => { s.progression.unlockAll = true; const { id } = prepareDownhill(s, 2, true); s.lifts.all().forEach((l) => { l.kind = 'tbar'; }); s.setRunCourse(id, true); s.tick(1); }, calm: (s) => { s.progression.unlockAll = true; prepareDownhill(s, 2, true); s.tick(1); } },
+  { id: 'race.day.book', trigger: (s) => { courseOnce(s); guests(s, 20); setDay(s, seasonStartDay('winter') + 5); }, calm: (s) => { courseOnce(s); guests(s, 20); setDay(s, seasonStartDay('winter') + 5); s.raceDay.bookings.push({ course: 1, day: 999 }); } },
   { id: 'tourist.office', trigger: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 1_000; } },
   { id: 'photo.viewpoint', trigger: (s) => { guests(s, 20); placeSite(s, findSite(s, 'viewpoint', anchors(s).lodge, { rmax: 14 })!); s.tick(1); }, calm: (s) => { guests(s, 20); } },
   { id: 'schirmbar.suggest', trigger: (s) => { s.progression.unlockAll = true; guests(s, 30); setDay(s, seasonStartDay('winter') + 5); s.game.money = 50_000; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 30); setDay(s, seasonStartDay('summer') + 5); s.game.money = 50_000; } },

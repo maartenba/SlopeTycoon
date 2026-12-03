@@ -410,6 +410,11 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    id: 'race.day.book', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.date.day = seasonStartDay('winter') + 5; if (!s.race.courses().some((k) => !k.mtb && k.valid && k.open)) { const id = prepareCourse(s, 2); s.setRunCourse(id, true); s.tick(1); } },
+    fixes: [{ name: 'a race day is booked', apply: (s) => { s.raceDay.bookings.push({ course: 1, day: 999 }); } }],
+  },
+  {
     id: 'race.downhill.unreachable', daily: true,
     setup: (s) => { s.progression.unlockAll = true; const { id } = prepareDownhill(s, 2, true); s.lifts.all().forEach((l) => { l.kind = 'tbar'; }); s.setRunCourse(id, true); s.tick(1); },
     fixes: [
