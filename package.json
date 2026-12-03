@@ -109,6 +109,7 @@
     "spa:sanity": "vite-node scripts/spa-sanity.ts",
     "race:sanity": "vite-node scripts/race-sanity.ts",
     "park:sanity": "vite-node scripts/park-sanity.ts",
+    "scenarios:sanity": "vite-node scripts/scenarios-sanity.ts",
     "mtb:sanity": "vite-node scripts/mtb-sanity.ts",
     "photographer:sanity": "vite-node scripts/photographer-sanity.ts",
     "visitor:models": "vite-node scripts/visitor-models.ts",
