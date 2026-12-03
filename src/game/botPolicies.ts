@@ -4,6 +4,8 @@
  * choose WHAT the bot builds, never bypass a rule. Used by the headless calibration (docs/scenarios.md) and tests/game/scenarioBots.test.ts.
  */
 import type { StarterOptions } from './starterResort';
+import type { Bot } from './bot';
+import { freestyleScript, raceTownScript, wellnessScript } from './botScripts';
 
 /** [building type, max count at map size 64 / 128 / 256]. */
 export type Wish = readonly [string, readonly [number, number, number]];
@@ -18,6 +20,8 @@ export interface BotPolicy {
   marketing?: readonly string[];
   /** Paint a hiking and a biking trail along every lift line in the opening. */
   trails?: boolean;
+  /** Scenario content the generic wish list cannot do (mark a race course, a snow park, book events, a spa by the spring): called once after the opening chain and once a day. */
+  script?: { opening?(bot: Bot): void; daily?(bot: Bot): void };
 }
 
 const POLICIES: Record<string, BotPolicy> = {
@@ -50,6 +54,27 @@ const POLICIES: Record<string, BotPolicy> = {
   'safe-slopes': {
     id: 'safe-slopes',
     wishes: [['rangerStation', [1, 1, 2]], ['firstAid', [2, 3, 4]], ['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]], ['shop', [1, 2, 3]]],
+  },
+  // 0.10.0: race courses, race days and the World Cup (docs/scenarios.md)
+  'race-town': {
+    id: 'race-town',
+    marketing: ['budget', 'brand', 'families'],
+    wishes: [['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['lodge', [1, 2, 3]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
+    script: raceTownScript,
+  },
+  // a snow park, a halfpipe and Park Jam days
+  'freestyle-valley': {
+    id: 'freestyle-valley',
+    marketing: ['budget', 'brand', 'families'],
+    wishes: [['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['lodge', [1, 2, 3]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
+    script: freestyleScript,
+  },
+  // a Hot Spring Spa, a Luxury Hotel and a chapel
+  'wellness-retreat': {
+    id: 'wellness-retreat',
+    marketing: ['budget', 'brand', 'families'],
+    wishes: [['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
+    script: wellnessScript,
   },
 };
 

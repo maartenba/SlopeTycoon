@@ -1381,6 +1381,7 @@ export function createSim(opts: SimOptions) {
   progressionRef = progression;
   // Scenario rules on the gate: disabled buildings, and (unlocks: [list]) every gated item that is not listed. Released once the player continues in sandbox.
   let scenarioRef: ScenarioRunner | null = null;
+  let weddingRef: Wedding | null = null; // chapel weddings (built further down); read by the Wellness Retreat objectives
   if (sdef) {
     const list = Array.isArray(sdef.unlocks) ? sdef.unlocks : null;
     progression.extraLock = (kind, id) => {
@@ -1459,6 +1460,15 @@ export function createSim(opts: SimOptions) {
       season: () => seasonOf(game.date),
       isFamily: (id) => { const sl = guestSim.store.slotOf(id); return sl >= 0 && guestSim.store.type[sl] === GuestType.Family; },
       today: () => game.date.year * DAYS_PER_YEAR + game.date.day,
+      // 0.10.0 content facts (Race Town, Freestyle Valley, Wellness Retreat): lifetime counters kept by the subsystems, or derived from the live world
+      raceDaysHeld: () => raceDay.held,
+      worldCupsHeld: () => events.history.worldCup ?? 0,
+      raceCourses: (d) => race.courses().filter((c) => !c.mtb && c.valid && (d === undefined || c.run.difficulty === d)).length,
+      snowParks: () => park.parks().filter((p) => p.valid).length,
+      parkJamsHeld: () => parkJam.held,
+      spaVisits: () => { let n = 0; for (const a of attractions.all()) if (a.b.type === 'spa') n += a.stats.served; return n; },
+      hotSpringSpas: () => attractions.all().filter((a) => a.spec.kind === 'spa' && a.b.active && attractions.hotSpring(a)).length,
+      weddingsHeld: () => weddingRef?.count ?? 0,
     });
     scenarioRef = new ScenarioRunner(sdef, sw, bus);
   }
@@ -1515,7 +1525,9 @@ export function createSim(opts: SimOptions) {
     route: (a, b) => routeOnPaths(networks.kind, networks.cross, size, a, b),
     log: (m) => console.debug(m),
   });
-  wedding.enabled = opts.autoEvents !== false && !sdef;
+  weddingRef = wedding;
+  // Scenarios keep the weddings off, except one whose objectives count them (Wellness Retreat, 0.10.0): the schedule is the same seeded plan, the only sim effect is the small feast income.
+  wedding.enabled = opts.autoEvents !== false && (!sdef || sdef.objectives.some((o) => o.fact === 'weddings'));
   bus.on('time:hour', () => wedding.onHour());
   const resort = { name: resortNameOr(opts.resortName, seed) };
   const sim = {

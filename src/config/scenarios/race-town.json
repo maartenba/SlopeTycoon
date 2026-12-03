@@ -1,0 +1,113 @@
+{
+  "id": "race-town",
+  "name": "Race Town",
+  "tagline": "The town council has bought a stopwatch.",
+  "blurb": "Now they need a course to point it at. Mark a proper race course, fill the winter weekends with club races, and see whether the town can host a World Cup.",
+  "stars": 4,
+  "mapSize": 128,
+  "seed": 140,
+  "preset": "peaks",
+  "startSeason": "winter",
+  "startMoney": 90000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": "empty",
+  "modifiers": {},
+  "objectives": [
+    {
+      "id": "course",
+      "title": "Mark a race course on a red or black run",
+      "fact": "raceCourses",
+      "op": ">=",
+      "target": 1,
+      "weight": 20,
+      "mandatory": true,
+      "by": {
+        "months": 3
+      }
+    },
+    {
+      "id": "races",
+      "title": "Hold 8 club race days",
+      "fact": "raceDays",
+      "op": ">=",
+      "target": 8,
+      "weight": 30,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Reach a 3.5-star rating",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "worldcup",
+      "title": "Host the World Cup",
+      "fact": "worldCupsHeld",
+      "op": ">=",
+      "target": 1,
+      "weight": 40
+    },
+    {
+      "id": "black",
+      "title": "Make a black-run race course",
+      "fact": "raceCourses",
+      "arg": 4,
+      "op": ">=",
+      "target": 1,
+      "weight": 25
+    },
+    {
+      "id": "profit",
+      "title": "Earn $150,000 over 12 months",
+      "fact": "annualProfit",
+      "op": ">=",
+      "target": 150000,
+      "weight": 30
+    },
+    {
+      "id": "guests",
+      "title": "Welcome 8,000 guests",
+      "fact": "lifetimeGuests",
+      "op": ">=",
+      "target": 8000,
+      "weight": 25
+    },
+    {
+      "id": "stars4",
+      "title": "Keep 4 stars for a month",
+      "fact": "stars",
+      "op": ">=",
+      "target": 4,
+      "weight": 20,
+      "hold": 15
+    }
+  ],
+  "deadline": {
+    "years": 2
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 150
+    },
+    "gold": {
+      "objectives": [
+        "worldcup",
+        "black"
+      ],
+      "minScore": 185
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 0
+  }
+}

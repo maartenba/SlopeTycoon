@@ -1,0 +1,120 @@
+{
+  "id": "wellness-retreat",
+  "name": "Wellness Retreat",
+  "tagline": "No queues, no racing, just steam.",
+  "blurb": "Put a spa on a hot spring (the Landscape tool places one), add a hotel worth staying in and a chapel for the couples who never want to leave. The cold months are your busy season.",
+  "stars": 3,
+  "mapSize": 128,
+  "seed": 173,
+  "preset": "lakeland",
+  "startSeason": "winter",
+  "startMoney": 120000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": "empty",
+  "modifiers": {
+    "guestMix": {
+      "solo": 0.7,
+      "adventure": 0.6,
+      "couple": 1.5,
+      "vip": 1.4
+    }
+  },
+  "objectives": [
+    {
+      "id": "spring",
+      "title": "Open a Hot Spring Spa",
+      "fact": "hotSpringSpas",
+      "op": ">=",
+      "target": 1,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "hotel",
+      "title": "Build a Luxury Hotel",
+      "fact": "buildings",
+      "arg": "luxuryHotel",
+      "op": ">=",
+      "target": 1,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "chapel",
+      "title": "Build a chapel",
+      "fact": "buildings",
+      "arg": "chapel",
+      "op": ">=",
+      "target": 1,
+      "weight": 10,
+      "mandatory": true
+    },
+    {
+      "id": "visits",
+      "title": "Welcome 2,000 spa visits",
+      "fact": "spaVisits",
+      "op": ">=",
+      "target": 2000,
+      "weight": 30,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Reach a 3.5-star rating",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "weddings",
+      "title": "Host 4 weddings",
+      "fact": "weddings",
+      "op": ">=",
+      "target": 4,
+      "weight": 15
+    },
+    {
+      "id": "spas2",
+      "title": "Run two spas",
+      "fact": "buildings",
+      "arg": "spa",
+      "op": ">=",
+      "target": 2,
+      "weight": 20
+    },
+    {
+      "id": "profit",
+      "title": "Earn $250,000 over 12 months",
+      "fact": "annualProfit",
+      "op": ">=",
+      "target": 250000,
+      "weight": 30
+    }
+  ],
+  "deadline": {
+    "years": 2
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 130
+    },
+    "gold": {
+      "objectives": [
+        "spas2",
+        "profit"
+      ],
+      "minScore": 165
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 0
+  }
+}

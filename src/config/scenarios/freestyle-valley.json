@@ -1,0 +1,118 @@
+{
+  "id": "freestyle-valley",
+  "name": "Freestyle Valley",
+  "tagline": "The kids in this valley ski backwards, on purpose.",
+  "blurb": "Build them a snow park and a halfpipe, then give them a contest to show off in. Park Jam days need a groomed park and a free winter weekend.",
+  "stars": 3,
+  "mapSize": 128,
+  "seed": 77,
+  "preset": "balanced",
+  "startSeason": "winter",
+  "startMoney": 70000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": "empty",
+  "modifiers": {
+    "guestMix": {
+      "adventure": 1.5
+    }
+  },
+  "objectives": [
+    {
+      "id": "park",
+      "title": "Mark a snow park on a run",
+      "fact": "snowParks",
+      "op": ">=",
+      "target": 1,
+      "weight": 20,
+      "mandatory": true,
+      "by": {
+        "months": 2
+      }
+    },
+    {
+      "id": "pipe",
+      "title": "Build a Halfpipe",
+      "fact": "buildings",
+      "arg": "halfpipe",
+      "op": ">=",
+      "target": 1,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "jams",
+      "title": "Hold 6 Park Jam days",
+      "fact": "parkJams",
+      "op": ">=",
+      "target": 6,
+      "weight": 30,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Reach a 3.5-star rating",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "parks2",
+      "title": "Run two snow parks",
+      "fact": "snowParks",
+      "op": ">=",
+      "target": 2,
+      "weight": 15
+    },
+    {
+      "id": "jams12",
+      "title": "Hold 12 Park Jam days",
+      "fact": "parkJams",
+      "op": ">=",
+      "target": 12,
+      "weight": 30
+    },
+    {
+      "id": "guests",
+      "title": "Welcome 8,000 guests",
+      "fact": "lifetimeGuests",
+      "op": ">=",
+      "target": 8000,
+      "weight": 25
+    },
+    {
+      "id": "happy",
+      "title": "Keep guests 80% happy for a month",
+      "fact": "happiness",
+      "op": ">=",
+      "target": 80,
+      "weight": 20,
+      "hold": 15
+    }
+  ],
+  "deadline": {
+    "years": 2
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 150
+    },
+    "gold": {
+      "objectives": [
+        "parks2",
+        "guests"
+      ],
+      "minScore": 170
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 0
+  }
+}

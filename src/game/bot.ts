@@ -109,6 +109,7 @@ export class Bot {
     sim.bus.on('incident:created', () => { this.incidents++; this.placedIncidents++; });
     sim.bus.on('guest:arrived', () => { this.arrivals++; });
     if (opt.starter !== false && !sim.config.starterResort) this.setup();
+    this.policy?.script?.opening?.(this);
     this.lodge = ((): Pt | null => { const l = sim.buildings.all().find((b) => b.type === 'baseLodge'); return l ? { x: l.x + l.w / 2, y: l.y + l.h / 2 } : null; })();
     if (opt.prices) opt.prices(sim);
   }
@@ -142,6 +143,12 @@ export class Bot {
 
   private edges(): Pt | null { return this.lodge; }
 
+  /** Scenario scripts (`botScripts.ts`): connect a placed building to the lodge by road or footpath (the same link `build` makes). */
+  link(b: Rect, kind: 'road' | 'path'): boolean {
+    const lodge = this.sim.buildings.all().find((x) => x.type === 'baseLodge');
+    return kind === 'road' ? this.ensure(NetKind.Road, b, [this.sim.networks.roadEntry ?? { x: -1, y: -1 }]) : !!lodge && this.ensure(NetKind.Path, b, ringOf(lodge));
+  }
+
   private ensure(kind: NetKindId, r: Rect, from: Pt[]): boolean {
     const n = this.sim.networks;
     if (n.serves(kind === NetKind.Road ? 'road' : 'path', r)) return true;
@@ -155,7 +162,7 @@ export class Bot {
   }
 
   /** Place `type` on the first valid tile around the lodge (outward spiral) and connect it. */
-  private build(type: string): boolean {
+  build(type: string): boolean {
     const sim = this.sim, c = this.edges(), def = BUILDINGS[type];
     if (!c || !def) return false;
     const { env, props, networks, buildings } = sim;
@@ -227,7 +234,7 @@ export class Bot {
   }
 
   private hasSummerAttraction(): boolean { return this.sim.buildings.all().some((b) => b.active && ['adventurePark', 'beach', 'boatRental', 'alpineFarm'].includes(b.type)); }
-  private count(type: string): number { return this.sim.buildings.all().filter((b) => b.type === type).length; }
+  count(type: string): number { return this.sim.buildings.all().filter((b) => b.type === type).length; }
 
   /** Call once per in-game day (the harness does). */
   daily(): void {
@@ -239,6 +246,7 @@ export class Bot {
       if (this.opt.summerLifts === 'keep') { /* human: lifts stay on the schedule */ } else if (summer) sim.liftOps.keepOnly('summer', new Set(sim.lifts.all().filter((l) => LIFTS[l.kind]?.carriesBikes).map((l) => l.id)));
       else sim.liftOps.enableAll('summer');
     }
+    this.policy?.script?.daily?.(this);
     const key = d.year * 12 + monthIndex(d);
     if (key === this.lastMonthKey || (d.day % DAYS_PER_MONTH) !== 0) return;
     this.lastMonthKey = key;

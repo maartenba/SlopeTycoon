@@ -1,5 +1,5 @@
 /**
- * The six shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
+ * The nine shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
  * at once. There is no user import of scenario files (decision D8). How to add one: docs/scenarios.md.
  */
 import type { GameConfig } from '../../game/difficulty';
@@ -10,10 +10,14 @@ import powderDreams from './powder-dreams.json';
 import summerEscape from './summer-escape.json';
 import alpineGiant from './alpine-giant.json';
 import safeSlopes from './safe-slopes.json';
+import raceTown from './race-town.json';
+import freestyleValley from './freestyle-valley.json';
+import wellnessRetreat from './wellness-retreat.json';
 
 const RAW: ReadonlyArray<[string, unknown]> = [
   ['first-tracks', firstTracks], ['family-valley', familyValley], ['powder-dreams', powderDreams],
-  ['summer-escape', summerEscape], ['alpine-giant', alpineGiant], ['safe-slopes', safeSlopes],
+  ['summer-escape', summerEscape], ['freestyle-valley', freestyleValley], ['wellness-retreat', wellnessRetreat],
+  ['alpine-giant', alpineGiant], ['safe-slopes', safeSlopes], ['race-town', raceTown],
 ];
 
 /** In picker order (easy to hard). */

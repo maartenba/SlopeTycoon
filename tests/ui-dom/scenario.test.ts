@@ -41,7 +41,7 @@ describe('st-scenarios (picker)', () => {
     e.bind({ list: () => SCENARIOS, record: (id) => (id === 'family-valley' ? rec : emptyRecord()), play: (id) => played.push(id) });
     e.open();
     expect(e.isOpen).toBe(true); expect(modalStack.dialogs).toBe(1);
-    const cards = q(e, '.card'); expect(cards.length).toBe(6);
+    const cards = q(e, '.card'); expect(cards.length).toBe(SCENARIOS.length); expect(SCENARIOS.length).toBe(9);
     for (const [i, s] of SCENARIOS.entries()) {
       const c = cards[i]!; expect(c.dataset.scenario).toBe(s.id);
       expect(c.textContent).toContain(s.name); expect(c.textContent).toContain(s.tagline); expect(c.textContent).toContain(`Map ${s.mapSize}`);

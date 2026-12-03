@@ -14,7 +14,7 @@ import type { ParkInfo } from './SnowPark';
 export interface JamBooking { park: number; day: number }
 export interface JamResult { day: number; park: number; name: string; winner: string; score: number; field: number; spectators: number; sponsor: string | null; earned: number }
 export interface JamSession { park: number; day: number; name: string; field: number; shape: number; features: number; pipe: boolean; sponsor: string | null; spectators: number[] }
-export interface JamSaved { bookings?: JamBooking[]; session?: JamSession | null; results?: JamResult[]; sponsors?: Array<[number, string]> }
+export interface JamSaved { bookings?: JamBooking[]; session?: JamSession | null; results?: JamResult[]; sponsors?: Array<[number, string]>; /** Lifetime jams held (0.10.0, snowPark module v3). Written only when > 0; an older save loads with its `results` length. */ held?: number }
 
 export interface ParkJamDeps {
   seed: number;
@@ -59,6 +59,8 @@ export class ParkJam {
   bookings: JamBooking[] = [];
   session: JamSession | null = null;
   results: JamResult[] = [];
+  /** Park Jam days held, ever (`results` is capped). */
+  held = 0;
   private sponsors = new Map<number, string>();
   version = 0;
   constructor(private d: ParkJamDeps) {}
@@ -160,6 +162,7 @@ export class ParkJam {
     this.d.earn('recreation', fees);
     if (sp) this.d.earn('other', sp.pay);
     const earned = fees + (sp?.pay ?? 0);
+    this.held++;
     this.results.unshift({ day: s.day, park: s.park, name: s.name, winner, score, field: s.field, spectators: s.spectators.length, sponsor: s.sponsor, earned });
     if (this.results.length > PARK.jam.keepResults) this.results.length = PARK.jam.keepResults;
     this.d.fed(s.spectators);
@@ -169,13 +172,14 @@ export class ParkJam {
 
   serialize(): JamSaved | null {
     if (!this.bookings.length && !this.session && !this.results.length && !this.sponsors.size) return null;
-    return { bookings: this.bookings.map((b) => ({ ...b })), session: this.session ? { ...this.session, spectators: [...this.session.spectators] } : null, results: this.results.map((r) => ({ ...r })), sponsors: [...this.sponsors].sort((a, b) => a[0] - b[0]) };
+    return { bookings: this.bookings.map((b) => ({ ...b })), session: this.session ? { ...this.session, spectators: [...this.session.spectators] } : null, results: this.results.map((r) => ({ ...r })), sponsors: [...this.sponsors].sort((a, b) => a[0] - b[0]), ...(this.held > 0 ? { held: this.held } : {}) };
   }
   load(d: JamSaved | null | undefined): void {
     this.bookings = (d?.bookings ?? []).map((b) => ({ ...b }));
     this.session = d?.session ? { ...d.session, spectators: [...d.session.spectators] } : null;
     this.results = (d?.results ?? []).map((r) => ({ ...r }));
     this.sponsors = new Map((d?.sponsors ?? []).filter(([, id]) => !!SPONSOR_BY_ID[id]));
+    this.held = typeof d?.held === 'number' ? d.held : this.results.length;
     this.version++;
   }
   reset(): void { this.load(null); }

@@ -1,0 +1,142 @@
+/**
+ * Scripted play for the 0.10.0 scenarios (Race Town, Freestyle Valley, Wellness Retreat; docs/scenarios.md "Bot scripts"): the generic wish list builds the resort, these scripts add what a
+ * player does by hand for the scenario's concept (mark a race course, a snow park, a halfpipe, book event days, put a spa on the spring). Sim-only, through the same APIs the UI uses; each
+ * step waits until the cash is there and is retried the next day, so a poor resort simply does it later. Never part of the default bot (the goldens do not see it).
+ */
+import type { Bot } from './bot';
+import { placeBuilding } from '../sim/PlaceBuilding';
+import { Layer } from '../world/Networks';
+import { RACE_DAY } from '../config/race';
+import { PARK } from '../config/park';
+import { BUILDINGS } from '../config/buildings';
+import { DAYS_PER_YEAR } from '../config/balance';
+import { seasonOf } from '../sim/Clock';
+import type { Sim } from './createSim';
+import { applySpring, planSpring } from '../world/Rivers';
+
+const RESERVE = 8_000;
+const state = new WeakMap<Bot, { course?: number; park?: number; stage: number; failed: Set<string> }>();
+const st = (bot: Bot): { course?: number; park?: number; stage: number; failed: Set<string> } => { let s = state.get(bot); if (!s) { s = { stage: 0, failed: new Set() }; state.set(bot, s); } return s; };
+const abs = (sim: Sim): number => sim.game.date.year * DAYS_PER_YEAR + sim.game.date.day;
+const mainRun = (sim: Sim) => [...sim.runIndex.runs()].sort((a, b) => b.dropM - a.dropM)[0];
+const cash = (bot: Bot): number => bot.sim.game.money;
+const winter = (sim: Sim): boolean => seasonOf(sim.game.date) === 'winter';
+
+/** Paint the main run a colour (stored 1 blue, 2 red, 3 black) and put a hut of `type` on the first free tile beside one of `tiles`. */
+function putBeside(sim: Sim, type: string, tiles: number[]): boolean {
+  const n = sim.size;
+  for (const t of tiles) for (let k = 1; k <= 3; k++) for (let dy = -k; dy <= k; dy++) for (let dx = -k; dx <= k; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== k) continue;
+    const o = placeBuilding(sim.env, sim.props, type, (t % n) + dx, ((t / n) | 0) + dy, 0, true, false);
+    if (o.ok) { sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true); return true; }
+  }
+  return false;
+}
+
+/** Race Town: the main run becomes a red race course (both huts, marked), then a Club Race on every winter weekend the rules allow, then the World Cup when it can be booked. */
+export const raceTownScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot), n = sim.size;
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge') || sim.lifts.all().length === 0) return;
+    const hasHut = (t: string): boolean => sim.buildings.all().some((b) => b.type === t && b.active);
+    if (s.course === undefined) {
+      const run = mainRun(sim);
+      if (!run || cash(bot) < BUILDINGS.startHut!.cost + BUILDINGS.timingHut!.cost + RESERVE) return;
+      if (run.difficulty < 3) { sim.networks.paint(Layer.Ski, run.tiles.map((t) => ({ x: t % n, y: (t / n) | 0 })), 2); sim.tick(1); }
+      const r = mainRun(sim)!, p = r.poly;
+      if (!hasHut('startHut')) putBeside(sim, 'startHut', [p[1]!, p[0]!, p[2]!]);
+      if (!hasHut('timingHut')) putBeside(sim, 'timingHut', [p[p.length - 2]!, p[p.length - 1]!, p[p.length - 3]!]);
+      sim.tick(1);
+      const id = sim.names.pisteId(mainRun(sim)!);
+      if (hasHut('startHut') && hasHut('timingHut') && sim.setRunCourse(id, true).ok) s.course = id;
+      return;
+    }
+    if (!winter(sim)) return;
+    const t = abs(sim);
+    if (!sim.events.booked.some((b) => b.id === 'worldCup') && (sim.events.history.worldCup ?? 0) < 1 && sim.events.requirement('worldCup') === null && cash(bot) > 15_000 + RESERVE) for (const d of sim.events.startOptions('worldCup')) if (!sim.events.blocker('worldCup', d)) { sim.events.book('worldCup', d); break; }
+    if (cash(bot) < RACE_DAY.cost + RESERVE) return;
+    for (let d = t + RACE_DAY.leadDays; d < t + RACE_DAY.leadDays + 14; d++) if (!sim.raceDay.blocker(s.course, d)) { sim.bookRaceDay(s.course, d); break; }
+  },
+};
+
+/** Freestyle Valley: the main run becomes a red snow park, a halfpipe beside it, then a Park Jam day on every winter weekend. */
+export const freestyleScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot), n = sim.size;
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge') || sim.lifts.all().length === 0) return;
+    if (s.park === undefined) {
+      const run = mainRun(sim);
+      if (!run) return;
+      if (run.difficulty < 3) { sim.networks.paint(Layer.Ski, run.tiles.map((t) => ({ x: t % n, y: (t / n) | 0 })), 2); sim.tick(1); }
+      const id = sim.names.pisteId(mainRun(sim)!);
+      if (sim.setRunPark(id, true).ok) s.park = id;
+      return;
+    }
+    if (!sim.buildings.all().some((b) => b.type === 'halfpipe') && cash(bot) > BUILDINGS.halfpipe!.cost + RESERVE && !s.failed.has('halfpipe')) {
+      let done = false;
+      for (const t of mainRun(sim)!.poly) {
+        for (let k = 1; k <= 5 && !done; k++) for (let dy = -k; dy <= k && !done; dy++) for (let dx = -k; dx <= k && !done; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== k) continue;
+          for (const rot of [0, 1]) {
+            const o = placeBuilding(sim.env, sim.props, 'halfpipe', (t % n) + dx, ((t / n) | 0) + dy, rot, true, false);
+            if (!o.ok) continue;
+            sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true);
+            if (o.building!.active) { done = true; break; }
+            sim.buildings.remove(o.building!.id);
+          }
+        }
+        if (done) break;
+      }
+      if (!done) s.failed.add('halfpipe');
+    }
+    if (!winter(sim) || cash(bot) < PARK.jam.cost + RESERVE) return;
+    const t = abs(sim);
+    for (let d = t + RACE_DAY.leadDays; d < t + RACE_DAY.leadDays + 14; d++) if (!sim.parkJam.blocker(s.park, d)) { sim.bookParkJam(s.park, d); break; }
+  },
+};
+
+/** Wellness Retreat: a spa on a natural spring, the chapel, then the Luxury Hotel, each as soon as the cash is there. */
+export const wellnessScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot);
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge')) return;
+    const has = (t: string): boolean => sim.buildings.all().some((b) => b.type === t);
+    if (!has('spa') && !s.failed.has('spa') && cash(bot) > BUILDINGS.spa!.cost * 1.15 + RESERVE) {
+      if (!placeSpaOnSpring(bot)) s.failed.add('spa');
+    }
+    if (!has('chapel') && !s.failed.has('chapel') && cash(bot) > BUILDINGS.chapel!.cost * 1.3 + RESERVE && !bot.build('chapel')) s.failed.add('chapel');
+    if (has('spa') && has('chapel') && !has('luxuryHotel') && !s.failed.has('hotel') && cash(bot) > BUILDINGS.luxuryHotel!.cost * 1.15 + RESERVE && !bot.build('luxuryHotel')) s.failed.add('hotel');
+  },
+};
+
+/**
+ * A Thermal Spa on a spring. Natural springs sit 40+ tiles from every village (scan: `scripts/analysis/wellnessSeedScan.ts`), so, like a player, the script places a spring (Landscape tool,
+ * `planSpring`) within 3 tiles of a spa that stands on a footpath near the lodge. Sites are tried in rings around the lodge; the spring is only paid for when the spa is placed.
+ */
+function placeSpaOnSpring(bot: Bot): boolean {
+  const sim = bot.sim, lodge = sim.buildings.all().find((b) => b.type === 'baseLodge')!, env = sim.riverEnv();
+  const cx = Math.round(lodge.x + lodge.w / 2), cy = Math.round(lodge.y + lodge.h / 2);
+  for (let r = 4; r <= Math.min(34, sim.size * 0.3); r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+    for (const rot of [0, 1]) {
+      const w = rot % 2 ? 4 : 3, h = rot % 2 ? 3 : 4, x = cx + dx - 1, y = cy + dy - 2;
+      let spot: { x: number; y: number } | null = null;
+      for (let sy = y - 3; sy <= y + h + 2 && !spot; sy++) for (let sx = x - 3; sx <= x + w + 2 && !spot; sx++) {
+        if (sx >= x && sx < x + w && sy >= y && sy < y + h) continue;
+        if (Math.hypot(sx + 0.5 - (x + w / 2), sy + 0.5 - (y + h / 2)) > 2.8) continue;
+        if (planSpring(env, sim.rivers, sx, sy).ok) spot = { x: sx, y: sy };
+      }
+      if (!spot) continue;
+      const o = placeBuilding(sim.env, sim.props, 'spa', x, y, rot, true, false);
+      if (!o.ok || !o.building) continue;
+      const b = o.building;
+      sim.refreshCoverage(b, o.changed.length > 0);
+      bot.link(b, 'path');
+      sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true);
+      const plan = planSpring(env, sim.rivers, spot.x, spot.y);
+      if (b.active && plan.ok && sim.economy.charge(plan.cost)) { applySpring(env, sim.rivers, plan); return true; }
+      sim.buildings.remove(b.id); sim.buildings.reevaluate();
+    }
+  }
+  return false;
+}

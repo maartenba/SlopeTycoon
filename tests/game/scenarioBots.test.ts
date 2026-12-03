@@ -24,7 +24,7 @@ const play = (id: string, days: number): ReturnType<typeof createSim> => {
   return sim;
 };
 
-describe('scenario bots: 30-day smoke for all six', () => {
+describe('scenario bots: 30-day smoke for all nine', () => {
   for (const s of SCENARIOS) {
     it(`${s.id}: 30 days without errors; the clock and the objectives move`, () => {
       expect(policyFor(s.id), 'policy').toBeTruthy();
@@ -54,6 +54,26 @@ describe('scenario bots: acceptance', () => {
       expect(f!.result).toBe('won');
       expect(MEDAL_RANK[f!.medal]).toBeGreaterThanOrEqual(MEDAL_RANK.bronze);
       expect(MEDAL_RANK[f!.medal], 'gold needs clever play, not the bot').toBeLessThan(MEDAL_RANK.gold);
+    }, 300_000);
+  }
+});
+
+describe('scenario bots: 0.10.0 content scenarios (scripted race / park / spa play)', () => {
+  // The scripts in `botScripts.ts` do what a player does by hand; the bot is a floor: it completes the REQUIRED set well inside the deadline and never earns gold.
+  for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat']) {
+    it(`${id}: the required objectives are completable (no deadlock) with at least 20 % of the time to spare, a win, not gold`, () => {
+      const def = getScenario(id)!, total = deadlineDays(def.deadline);
+      const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });
+      const bot = new Bot(sim);
+      let readyDay: number | null = null;
+      for (let d = 0; d < total + 15 && sim.scenario!.active; d += 5) { runBot(sim, bot, 5); if (readyDay === null && sim.scenario!.ready) readyDay = sim.scenario!.elapsed; }
+      expect(readyDay, 'every required objective met').not.toBeNull();
+      expect(readyDay!, 'margin to the deadline').toBeLessThanOrEqual(total * 0.8);
+      const f = sim.scenario!.finished;
+      expect(f, 'finished').not.toBeNull();
+      expect(f!.result).toBe('won');
+      expect(MEDAL_RANK[f!.medal], 'gold needs clever play, not the bot').toBeLessThan(MEDAL_RANK.gold);
+      expect(MEDAL_RANK[f!.medal], 'the bot does not reach silver either (silver needs more than the floor)').toBeLessThan(MEDAL_RANK.silver);
     }, 300_000);
   }
 });

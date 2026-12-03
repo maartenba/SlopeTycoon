@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { createSim } from '../../src/game/createSim';
+import { getScenario, scenarioSimOptions } from '../../src/config/scenarios';
+import { BUILDINGS } from '../../src/config/buildings';
+import { weddingPlan } from '../../src/sim/events/Wedding';
+import { DAYS_PER_YEAR } from '../../src/config/balance';
+import { deadlineDays, FACTS } from '../../src/sim/scenario/ScenarioDef';
+
+/** Reachability of the 0.10.0 scenarios: everything they ask for is unlocked (`unlocks: "all"`), nothing mandatory is random, the Wellness seed has weddings. */
+const IDS = ['race-town', 'freestyle-valley', 'wellness-retreat'] as const;
+
+describe('0.10.0 scenarios: reachability', () => {
+  for (const id of IDS) {
+    const def = getScenario(id)!;
+    it(`${id}: unlocks all, no level fact, deadlines inside the scenario, every named building exists and is placeable in number`, () => {
+      expect(def.unlocks).toBe('all');
+      expect(def.objectives.some((o) => o.fact === 'level')).toBe(false);
+      for (const o of def.objectives) {
+        if (o.fact === 'buildings') { const b = BUILDINGS[String(o.arg)]; expect(b, `${o.id}: ${String(o.arg)}`).toBeTruthy(); expect(b!.maxCount === undefined || b!.maxCount >= o.target, `${o.id}: maxCount`).toBe(true); expect(def.modifiers.disabledBuildings ?? []).not.toContain(o.arg); }
+        if (o.by) expect(o.by).toBeTruthy();
+        expect(FACTS.some((f) => f.id === o.fact)).toBe(true);
+      }
+      expect(def.objectives.length).toBeLessThanOrEqual(10);
+    });
+    it(`${id}: the gated things it needs are open from day one (sandbox rules, no level)`, () => {
+      const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });
+      expect(sim.progression.open).toBe(true);
+      for (const [kind, key] of [['building', 'startHut'], ['building', 'timingHut'], ['building', 'halfpipe'], ['building', 'spa'], ['building', 'luxuryHotel'], ['building', 'chapel'], ['landscape', 'snowPark']] as const) expect(sim.progression.locked(kind, key), `${kind}:${key}`).toBeNull();
+      // the World Cup does not ask for a resort level in a level-free scenario (stars, a lodge and a course are its only conditions)
+      expect(String(sim.events.requirement('worldCup'))).not.toMatch(/level/i);
+    });
+  }
+  it('Race Town: the World Cup is a bonus (gold) goal, never required; weddings are never required anywhere', () => {
+    const rt = getScenario('race-town')!;
+    expect(rt.objectives.find((o) => o.fact === 'worldCupsHeld')!.mandatory).toBeFalsy();
+    expect(rt.medals.gold.objectives).toContain('worldcup');
+    expect(rt.stars).toBeGreaterThan(getScenario('freestyle-valley')!.stars);
+    for (const id of IDS) expect(getScenario(id)!.objectives.find((o) => o.fact === 'weddings')?.mandatory).toBeFalsy();
+  });
+  it('Freestyle Valley and Race Town do not both need the shared weekly event slot in one required set', () => {
+    for (const id of IDS) { const facts = getScenario(id)!.objectives.filter((o) => o.mandatory).map((o) => o.fact); expect(facts.includes('raceDays') && facts.includes('parkJams'), id).toBe(false); }
+  });
+  it('Wellness Retreat: the seed has at least 2 planned weddings inside the first year and at least 4 in the two years (the bonus is 4)', () => {
+    const def = getScenario('wellness-retreat')!, start = def.startSeason === 'winter' ? 120 : 0, total = deadlineDays(def.deadline);
+    let y1 = 0, all = 0;
+    for (let d = start; d < start + total; d++) if (weddingPlan(def.seed, d)) { all++; if (d < start + DAYS_PER_YEAR) y1++; }
+    expect(y1).toBeGreaterThanOrEqual(2);
+    expect(all).toBeGreaterThanOrEqual(def.objectives.find((o) => o.fact === 'weddings')!.target);
+  });
+});

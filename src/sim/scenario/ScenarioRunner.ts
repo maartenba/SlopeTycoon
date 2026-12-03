@@ -41,6 +41,16 @@ export interface ScenarioWorld extends GoalWorld {
   isFamily(guestId: number): boolean;
   /** Absolute day count (year x 180 + day). */
   today(): number;
+  /** 0.10.0 content facts: absent in a fixture = 0. */
+  raceDaysHeld?(): number;
+  worldCupsHeld?(): number;
+  /** Valid ski race courses; `difficulty` (3 red / 4 black) narrows to that run difficulty. */
+  raceCourses?(difficulty?: number): number;
+  snowParks?(): number;
+  parkJamsHeld?(): number;
+  spaVisits?(): number;
+  hotSpringSpas?(): number;
+  weddingsHeld?(): number;
 }
 
 export interface ObjState { met: boolean; failed: boolean; hold: number; metDay: number | null; value: number; progress: number }
@@ -89,6 +99,14 @@ export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | un
     case 'groomedNights': return f.groomedNights;
     case 'rescues': return f.rescues;
     case 'incidents': return w.incidents(String(arg));
+    case 'raceDays': return w.raceDaysHeld?.() ?? 0;
+    case 'worldCupsHeld': return w.worldCupsHeld?.() ?? 0;
+    case 'raceCourses': return w.raceCourses?.(typeof arg === 'number' ? arg : undefined) ?? 0;
+    case 'snowParks': return w.snowParks?.() ?? 0;
+    case 'parkJams': return w.parkJamsHeld?.() ?? 0;
+    case 'spaVisits': return w.spaVisits?.() ?? 0;
+    case 'hotSpringSpas': return w.hotSpringSpas?.() ?? 0;
+    case 'weddings': return w.weddingsHeld?.() ?? 0;
     case 'level': return w.level();
   }
 }

@@ -47,6 +47,14 @@ export const FACTS = [
   { id: 'groomedNights', label: 'Nights groomed', arg: 'none', mono: true, unit: 'count' },
   { id: 'rescues', label: 'Rescues completed', arg: 'none', mono: true, unit: 'count' },
   { id: 'incidents', label: 'Incidents (created / hospitalised / severe / wildlife)', arg: 'incident', argRequired: true, mono: true, unit: 'count' },
+  { id: 'raceDays', label: 'Club Race days held', arg: 'none', mono: true, unit: 'count' },
+  { id: 'worldCupsHeld', label: 'World Cups held', arg: 'none', mono: true, unit: 'count' },
+  { id: 'raceCourses', label: 'Valid race courses (of a run difficulty 3-4)', arg: 'difficulty', unit: 'count' },
+  { id: 'snowParks', label: 'Valid snow parks', arg: 'none', unit: 'count' },
+  { id: 'parkJams', label: 'Park Jam days held', arg: 'none', mono: true, unit: 'count' },
+  { id: 'spaVisits', label: 'Visits to Thermal Spas', arg: 'none', unit: 'count' },
+  { id: 'hotSpringSpas', label: 'Hot Spring Spas', arg: 'none', unit: 'count' },
+  { id: 'weddings', label: 'Weddings held', arg: 'none', mono: true, unit: 'count' },
   { id: 'level', label: 'Resort level (Career unlocks only)', arg: 'none', unit: 'count' },
 ] as const satisfies readonly FactInfo[];
 export type FactId = (typeof FACTS)[number]['id'];

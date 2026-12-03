@@ -132,13 +132,15 @@ export const SAVE_MODULES: SaveModule[] = [
      serialize: (sim) => sim.runSettings.serialize(), load: (sim, d) => { sim.runSettings.load(d as Parameters<Sim['runSettings']['load']>[0]); }, reset: (sim) => sim.runSettings.load(undefined) },
   // Race courses (0.8.0): racer lap records + the board (null while nothing has happened: hashes of resorts without a course are unchanged). The course flags live in `runs`.
   // v2 (0.8.1): race days (bookings, the running race, results, sponsors, the rating bonus) next to the lap records; v1 saves have only the laps and load with no race day.
-  { key: 'raceCourse', version: 2, omitWhenNull: true,
+  { key: 'raceCourse', version: 3, // v3 (0.10.0): `held` (lifetime Club Races, scenario goals); absent = the length of `results`
+    omitWhenNull: true,
     serialize: (sim) => { const a = sim.race.serialize(), b = sim.raceDay.serialize(); return a || b ? { ...(a ?? {}), ...(b ?? {}) } : null; },
     load: (sim, d) => { sim.race.load(d as Parameters<Sim['race']['load']>[0]); sim.raceDay.load(d as Parameters<Sim['raceDay']['load']>[0]); },
     reset: (sim) => { sim.race.reset(); sim.raceDay.reset(); } },
   // Snow parks (0.9.0): shape per park, the Freestyler lap records (null while nothing has happened: hashes of resorts without a park are unchanged). The park flags live in `runs` (v3, optional `park`).
   // v2 (0.9.1): the Park Jam day (`jam`: bookings, the running jam, results, sponsors) next to the park data; v1 saves have no `jam` and load with none.
-  { key: 'snowPark', version: 2, omitWhenNull: true,
+  { key: 'snowPark', version: 3, // v3 (0.10.0): `jam.held` (lifetime Park Jam days, scenario goals); absent = the length of `jam.results`
+    omitWhenNull: true,
     serialize: (sim) => { const a = sim.park.serialize(), j = sim.parkJam.serialize(); return a || j ? { ...(a ?? {}), ...(j ? { jam: j } : {}) } : null; },
     load: (sim, d) => { sim.park.load(d as Parameters<Sim['park']['load']>[0]); sim.parkJam.load((d as { jam?: Parameters<Sim['parkJam']['load']>[0] } | null | undefined)?.jam); },
     reset: (sim) => { sim.park.reset(); sim.parkJam.reset(); } },

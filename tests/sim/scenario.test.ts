@@ -15,9 +15,9 @@ const base = (): ScenarioDef => clone(SCENARIOS[0]!);
 const errs = (raw: unknown): string => validateScenario(raw).errors.join(' | ');
 
 describe('scenario schema validator', () => {
-  it('all six shipped scenarios are valid, unique and in the picker order', () => {
-    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'alpine-giant', 'safe-slopes']);
-    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(6);
+  it('all nine shipped scenarios are valid, unique and in the picker order', () => {
+    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'freestyle-valley', 'wellness-retreat', 'alpine-giant', 'safe-slopes', 'race-town']);
+    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(9);
     for (const s of SCENARIOS) { const r = validateScenario(s); expect(r.errors, s.id).toEqual([]); expect(r.ok).toBe(true); }
   });
   it('rejects an unknown key (top level, nested, objective) with the path', () => {

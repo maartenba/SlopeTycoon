@@ -16,6 +16,8 @@ export interface RaceResult { day: number; course: number; name: string; kind: R
 export interface RaceSession { /** a downhill course (summer, 0.8.2); absent = a ski course */ mtb?: boolean; kind: RaceKind; course: number; day: number; name: string; difficulty: number; quality: number; field: number; sponsor: string | null; spectators: number[] }
 export interface RaceDaySaved {
   bookings?: RaceBooking[]; session?: RaceSession | null; results?: RaceResult[]; sponsors?: Array<[number, string]>; bonus?: { day: number; pts: number } | null;
+  /** Lifetime Club Races held (0.10.0, module v3; `results` is capped, so it cannot back a count). Written only when > 0; an older save has `results` only and loads with its length. */
+  held?: number;
 }
 
 export interface RaceDayDeps {
@@ -70,6 +72,8 @@ export class RaceDay {
   bookings: RaceBooking[] = [];
   session: RaceSession | null = null;
   results: RaceResult[] = [];
+  /** Club Races (ski and downhill) that were held, ever. The World Cup counts in the festival history instead. */
+  held = 0;
   private sponsors = new Map<number, string>();
   private bonus: { day: number; pts: number } | null = null;
   /** Bumps on every change (UI / board caches). */
@@ -219,6 +223,7 @@ export class RaceDay {
     const spPay = sp ? Math.round(sp.pay * (mtb ? RACE_DAY.mtb.sponsorShare : 1)) : 0;
     if (sp) { this.d.earn('other', spPay); this.bonus = { day: s.day, pts: sp.rating }; }
     const earned = fees + spPay;
+    if (s.kind === 'club') this.held++;
     this.results.unshift({ day: s.day, course: s.course, name: s.name, kind: s.kind, winnerMs, winner, field: s.field, spectators: s.spectators.length, sponsor: s.sponsor, earned });
     if (this.results.length > RACE_DAY.keepResults) this.results.length = RACE_DAY.keepResults;
     this.d.fed(s.spectators);
@@ -232,6 +237,7 @@ export class RaceDay {
     return {
       bookings: this.bookings.map((b) => ({ ...b })), session: this.session ? { ...this.session, spectators: [...this.session.spectators] } : null,
       results: this.results.map((r) => ({ ...r })), sponsors: [...this.sponsors].sort((a, b) => a[0] - b[0]), bonus: this.bonus ? { ...this.bonus } : null,
+      ...(this.held > 0 ? { held: this.held } : {}),
     };
   }
   load(d: RaceDaySaved | null | undefined): void {
@@ -240,6 +246,7 @@ export class RaceDay {
     this.results = (d?.results ?? []).map((r) => ({ ...r }));
     this.sponsors = new Map((d?.sponsors ?? []).filter(([, id]) => !!SPONSOR_BY_ID[id]));
     this.bonus = d?.bonus ? { ...d.bonus } : null;
+    this.held = typeof d?.held === 'number' ? d.held : this.results.filter((r) => r.kind === 'club').length;
     this.version++;
   }
   reset(): void { this.load(null); }
