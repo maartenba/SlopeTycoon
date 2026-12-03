@@ -52,10 +52,10 @@
     },
     {
       "id": "visits",
-      "title": "Complete 2,000 spa visits",
+      "title": "Complete 1,200 spa visits",
       "fact": "spaVisits",
       "op": ">=",
-      "target": 2000,
+      "target": 1200,
       "weight": 30,
       "mandatory": true
     },

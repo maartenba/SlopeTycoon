@@ -28,10 +28,10 @@
     },
     {
       "id": "races",
-      "title": "Hold 6 club race days",
+      "title": "Hold 4 club race days",
       "fact": "raceDays",
       "op": ">=",
-      "target": 6,
+      "target": 4,
       "weight": 30,
       "mandatory": true
     },
