@@ -2303,6 +2303,7 @@ let quality: GraphicsQuality = storedQuality ?? defaultQuality(MAP_SIZE, window.
     quality = q;
     const p = QUALITY_PRESETS[q];
     renderer.setQuality(q);
+    lighting.skySharp = q === 'high'; lighting.refreshSky(); // 0.10.1: eased + grainy sky on High
     trees.setQuality(p.lodScale, p.treeDensity);
     rocks.setQuality(p.lodScale);
     water.setContour(q !== 'low'); // smooth contour shoreline on Med / High (Low keeps the shader-only outline)

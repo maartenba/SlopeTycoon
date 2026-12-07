@@ -292,3 +292,14 @@ describe('GuestRenderer in ride views', () => {
     expect(r.far).toBe(true);
   });
 });
+
+describe('0.10.1 sharp sky (High)', () => {
+  it('is an eased multi-stop gradient with a grain layer; the plain one is unchanged', () => {
+    const g = skyGradient(lightingAt(12 * 60, 0, 0) as never);
+    const plain = skyCss(g, 0.5), sharp = skyCss(g, 0.5, true);
+    expect(plain).not.toContain('svg');
+    expect(sharp).toContain('data:image/svg+xml');
+    expect(sharp.match(/rgb\(/g)!.length).toBeGreaterThan(plain.match(/rgb\(/g)!.length);
+    expect(sharp).toContain('50%');
+  });
+});

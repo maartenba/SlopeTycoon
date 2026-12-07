@@ -94,10 +94,17 @@ export function skyGradient(p: LightingParams): { top: V3; horizon: V3 } {
   return { top, horizon };
 }
 /** CSS gradient for the sky element; `horizonAt` = where (0..1 of the screen height) the horizon colour is reached (iso: 0.7; ride views follow the camera pitch). */
-export function skyCss(g: { top: V3; horizon: V3 }, horizonAt = 0.7): string {
+export function skyCss(g: { top: V3; horizon: V3 }, horizonAt = 0.7, sharp = false): string {
   const pct = Math.round(Math.min(1, Math.max(0.05, horizonAt)) * 1000) / 10;
+  if (sharp) { // 0.10.1 High: an eased 6-stop gradient (no hard Mach band where the ramp meets the horizon colour) plus a faint fixed grain that breaks the 8-bit banding of a big smooth ramp
+    const stops: string[] = [];
+    for (let k = 0; k <= 5; k++) { const t = k / 5, e = t * t * (3 - 2 * t); stops.push(`${css(mix(g.top, g.horizon, e))} ${Math.round(pct * t * 10) / 10}%`); }
+    return `${SKY_GRAIN}, linear-gradient(180deg, ${stops.join(', ')}, ${css(g.horizon)} 100%)`;
+  }
   return `linear-gradient(180deg, ${css(g.top)} 0%, ${css(g.horizon)} ${pct}%, ${css(g.horizon)} 100%)`;
 }
+/** A 96 px tile of fine static grain (SVG turbulence, about 3 % alpha), a data URI: no request. The sky is a flat gradient, so a fixed grain cannot crawl against the world. */
+const SKY_GRAIN = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.07 0'/></filter><rect width='96' height='96' filter='url(#n)'/></svg>")}")`;
 const css = (c: V3): string => `rgb(${c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)).join(',')})`;
 
 /** Rec.709 luminance of a linear colour. */
@@ -122,6 +129,8 @@ export class Lighting {
   last: LightingParams | null = null;
   /** When set, the sky is a CSS gradient on this element behind a transparent canvas (scene.background stays null). */
   skyElement: HTMLElement | null = null;
+  /** High quality: the eased, grainy sky (`skyCss(.., true)`). Set by main.ts with the quality tier; re-applied on the next `refreshSky`. */
+  skySharp = false;
   /** Ride views: where the horizon sits on screen (fraction of the height from the top); null = iso (0.7). Re-applied on the next `apply` / `refreshSky`. */
   horizonAt: number | null = null;
   /** Called with the sRGB horizon colour whenever the sky is applied (fog tint). */
@@ -143,7 +152,7 @@ export class Lighting {
     this.hemi.intensity = L.hemiIntensity;
     if (this.skyElement) {
       const g = skyGradient(p);
-      this.skyElement.style.background = skyCss(g, this.horizonAt ?? 0.7);
+      this.skyElement.style.background = skyCss(g, this.horizonAt ?? 0.7, this.skySharp);
       this.scene.background = null;
       this.onHorizon?.(g.horizon);
     } else if (this.scene.background instanceof THREE.Color) this.scene.background.setRGB(...p.background, THREE.SRGBColorSpace);
@@ -163,7 +172,7 @@ export class Lighting {
   refreshSky(): void {
     if (!this.skyElement || !this.last) return;
     const g = skyGradient(this.last);
-    this.skyElement.style.background = skyCss(g, this.horizonAt ?? 0.7);
+    this.skyElement.style.background = skyCss(g, this.horizonAt ?? 0.7, this.skySharp);
     this.onHorizon?.(g.horizon);
   }
 }
