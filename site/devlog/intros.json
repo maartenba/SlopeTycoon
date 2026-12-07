@@ -183,5 +183,10 @@
     "tagline": "a looks pass",
     "lead": "A small release about how the game looks, with nothing changed in the simulation. The cars have rounder bodies. Ponds and rivers show a few soft clouds. On High the hill shadows are easier to see, and the sky is smoother. There is a new Render scale in Settings > Graphics, 1x, 1.5x or 2x, which softens the shimmer on building edges when you move the camera, at a cost in speed; it stays at 1x unless you change it, and it switches itself back if the game gets slow. Riders in the air in a snow park lean forward and get a small shadow on the snow. I only looked at it on a software renderer, so I cannot tell you how it feels on a real graphics card. I also tried to improve the race course picture and could not, so that one stays as it was.",
     "shot": "snow-park"
+  },
+  "0.10.2": {
+    "tagline": "speed keys",
+    "lead": "You can now change the game speed from the keyboard: 0 pauses, and 1, 2 and 3 are the normal, fast and fastest speeds. It works on the number row and the numpad. While the Buildings drawer is open, or the terraform, tree or landscape tool is on, the number keys still pick items and modes as they did, so there you use Space, plus and minus instead. The buses and the train have rounder roofs and ends. I retook the race course and snow park pictures from closer. I also found out why my screenshots ignored the camera zoom: the game's own zoom limit applied to them too, and that is fixed for the screenshots only. I tried to make a picture of a single rider in the air and did not get a clean one. I have only looked at it on a software renderer.",
+    "shot": "race-course"
   }
 }

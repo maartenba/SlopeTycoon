@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.10.2",
+    "date": "2026-12-07",
+    "highlights": [
+      "Speed keys: press 0 to pause and 1, 2 or 3 for 1x, 3x or 10x speed (the number row or the numpad). While the Buildings drawer is open, or the…",
+      "Rounder buses and trains: the coaches, minibuses and the train get a softer roof shoulder and a rounder nose and tail, so they read less like boxes.",
+      "Two guide pictures retaken: the race course and the snow park pictures now show the action closer up (the race one with the timing hut and its board)."
+    ]
+  },
+  {
     "version": "0.10.1",
     "date": "2026-12-07",
     "highlights": [
@@ -22,15 +31,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Everything unlocked from the start in the three, so race days, Park Jam and the World Cup need no resort level; Wellness Retreat starts in winter…",
       "Scenarios listed from easy to hard: the picker runs from First Tracks to Alpine Giant by difficulty.",
       "Rudi suggests a Club Race once a valid course stands in winter, and suggests the spa in Wellness Retreat whatever the guest mix."
-    ]
-  },
-  {
-    "version": "0.9.3",
-    "date": "2026-12-02",
-    "highlights": [
-      "Bathers really show in the pools: the swimmers added in 0.9.2 were nearly always missing in normal play, because a spa is rarely full and a visit is…",
-      "Easier to see: the bathers are a bit bigger, so heads, caps and hair read at the default zoom.",
-      "A real picture: the Thermal Spa picture in the guide is retaken in an ordinary game, with nothing staged, and shows bathers in the steaming pool."
     ]
   }
 ];

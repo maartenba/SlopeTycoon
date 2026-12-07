@@ -4,6 +4,18 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-07 (pre-release)
+
+### Highlights
+
+- **Speed keys**: press **0** to pause and **1**, **2** or **3** for 1x, 3x or 10x speed (the number row or the numpad). While the Buildings drawer is open, or the terraform, tree or landscape tool is active, the digits keep picking items and modes as before, so use Space, + and - there, or close the drawer.
+- **Rounder buses and trains**: the coaches, minibuses and the train get a softer roof shoulder and a rounder nose and tail, so they read less like boxes.
+- **Two guide pictures retaken**: the race course and the snow park pictures now show the action closer up (the race one with the timing hut and its board).
+
+Added: `speedDigitAction` / `installSpeedDigitKeys` (`src/ui/shortcuts.ts`), the Help list and the guide's Keyboard page. Fixed (tooling only): the screenshot harness silently clamped every zoom above 8 on a 64 map to the same framing (the game's own zoom cap); shots now lift the cap and warn when a zoom is clamped (`docs/visual-qa.md`). Triangles: coach 2,108 to 2,460, minibus 1,408 to 1,632, train 3,284 to 3,852 (Low coach 1,388 to 1,612); draw calls unchanged (one instanced mesh per kind).
+
+Known: a clean single-freestyler hero picture was not achieved; the river-mouth bank still shows a small angular kink where the lake foam band ends; the snowcat and the tractors were not changed (already lofted in 0.5.0). Render scale 1x versus 2x: see `docs/graphics-m8.md` "0.10.2".
+
 ## [0.10.1] - 2026-12-07 (pre-release)
 
 ### Highlights

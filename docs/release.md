@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.10.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.10.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.10.2 (2026-12-07, macOS, Node v24.22.3)
+
+Speed keys (0 pause, 1 / 2 / 3 = 1x / 3x / 10x, quiet where digits already pick items or modes), a second looks pass (rounder buses and train), the screenshot harness zoom-clamp bug fixed, `snow-park` and `race-course` site shots retaken. Owner playtest of 0.10.2: pending.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3334.0 kB raw / 1180.6 kB gzip (0.10.1: 1180.1 kB; budget 2048 kB) |
+| Flicker | `npm run flicker` (64 winter day) | 1x rotfine 0.6601 %, 2x (pinned) 0.6073 %, 0 pops, 0 LOD flips |
+| Triangles | `buildBus` / `buildTrain` | coach 2,460 (was 2,108), minibus 1,632 (1,408), train 3,852 (3,284) |
+GATE_ROW
 
 ## 0.10.1 (2026-12-07, macOS, Node v24.22.3)
 
