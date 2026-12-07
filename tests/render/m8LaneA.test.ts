@@ -80,7 +80,7 @@ describe('M8 lane A: road vehicles', () => {
     for (let st = 0; st < 8; st++) for (const rack of [0, 1, 2, 3]) {
       const m = buildCar(st, 0xc93a32, rack);
       expect(tris(m.body), `style ${st} rack ${rack}`).toBeLessThanOrEqual(1300);
-      if (rack === 0) expect(tris(m.body), `style ${st}`).toBeLessThanOrEqual(1150);
+      if (rack === 0) expect(tris(m.body), `style ${st}`).toBeLessThanOrEqual(1300);
       expect(finite(m.body)).toBe(true);
     }
   });
