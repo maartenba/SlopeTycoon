@@ -334,8 +334,9 @@ void main() {
   col *= 1.0 + 0.015 * dayK * (sin(vWorld.y * 2.2) - 1.0);   // faint contour tone variation
   float sunSh = 1.0;
 #ifdef USE_SHADOWS
-  sunSh = sunShadow(vWorld, nf) * hillShade(vWorld);
-  amb *= mix(1.0, 0.9, 1.0 - sunSh); // shade is slightly deeper than the plain ambient (a little bounce is lost under a canopy)
+  float hillS = hillShade(vWorld);
+  sunSh = sunShadow(vWorld, nf) * hillS;
+  amb *= mix(1.0, 0.9, 1.0 - sunSh) * mix(0.8, 1.0, hillS); // 0.10.1: a hill's shadow also loses some sky light, so it reads at iso zoom (was the sun term only) // shade is slightly deeper than the plain ambient (a little bounce is lost under a canopy)
   col *= mix(vec3(1.0), vec3(0.95, 0.98, 1.05), 1.0 - sunSh);
 #endif
   vec3 lit = col * (amb + uSunColor * diff * 1.12 * sunSh);

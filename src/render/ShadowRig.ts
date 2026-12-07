@@ -210,7 +210,10 @@ export class ShadowRig {
     const strength = active ? shadowStrength(night, overcast, sunDir[1] / Math.hypot(sunDir[0], sunDir[1], sunDir[2])) : 0;
     this.stats.strength = strength;
     if (strength < 0.02) { this.uniforms.uShadowP.value.x = 0; return; }
-    this.hill?.step(q, strength); // hill shadows (terrain on terrain): refreshed only when the sun / terrain changed, sliced over frames
+    { // 0.10.1: hills use a flatter sun than the object shadows (>= 15 degrees, 0.45 x elevation) so ridges really shade their neighbours
+      const h = Math.hypot(sunDir[0], sunDir[2]), y = Math.max(sunDir[1] * 0.45, h * 0.27), L = Math.hypot(sunDir[0], y, sunDir[2]) || 1;
+      this.hill?.step(quantiseSun([sunDir[0] / L, y / L, sunDir[2] / L]), strength);
+    } // hill shadows (terrain on terrain): refreshed only when the sun / terrain changed, sliced over frames
     this.sinceAdopt += dt;
     if (this.sinceAdopt >= 1) { this.sinceAdopt = 0; this.adopt(); }
     this.age += dt; this.sinceScan += dt;
