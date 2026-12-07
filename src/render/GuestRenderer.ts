@@ -135,6 +135,9 @@ interface Batch { mesh: THREE.InstancedMesh; a: Float32Array; b: Float32Array; c
  * Per frame CPU work per visible guest: view cull, a few multiply-adds for heading/speed/animation phase, and ~28 float writes; no allocations.
  */
 const AIR = { h: 0, spin: 0, slide: false };
+const AIR_SHADOW_CAP = 48, AIR_SHADOW_MIN_H = 0.06;
+const AIR_TUCK = 0.32; // radians of forward lean at full height (the 'tuck')
+const AIR_M = new THREE.Matrix4();
 export class GuestRenderer {
   readonly group = new THREE.Group();
   private batches: Batch[] = [];
@@ -210,6 +213,9 @@ export class GuestRenderer {
   /** Guests with an id below this keep the old cosmetic boarders (a save from before Snowboarder was a type); `main.ts` wires `Spawner.legacyBoarderBelow`. */
   legacyBoarderBelow: () => number = () => 0;
   /** Snow park airs (0.9.0): fills `out` with the hop height / spin / slide of a freestyler at (x, y) near a park feature; `main.ts` wires `ParkView.airFor`. */
+  /** 0.10.1: a soft dark disc on the snow under every airborne freestyler (up to AIR_SHADOW_CAP): 1 draw call, only drawn when someone is in the air; it shrinks and fades with the height. */
+  readonly airShadow: THREE.InstancedMesh;
+  private airShadowN = 0;
   air: ((x: number, y: number, id: number, out: { h: number; spin: number; slide: boolean }) => boolean) | null = null;
 
   /** Photographers' raised-camera sessions (started by `photo:taken`, docs/photographers.md "Camera and flash") and the renderer's own clock (real seconds, only while the sim clock runs). */
@@ -262,6 +268,13 @@ export class GuestRenderer {
     this.appId = new Int32Array(n); this.appV = new Int32Array(n); this.app = new Float32Array(n * 12);
     this.jit = new Float32Array(n); this.hs = new Float32Array(n); this.hc = new Float32Array(n); this.dist = new Float32Array(n);
     this.group.add(this.points);
+    { // air shadow (0.10.1): a flat disc, premultiplied-style black with alpha; no depth write, polygon offset so it never z-fights the slope
+      const g = new THREE.CircleGeometry(0.2, 16); g.rotateX(-Math.PI / 2);
+      const m = new THREE.MeshBasicMaterial({ color: 0x0b1220, transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      this.airShadow = new THREE.InstancedMesh(g, m, AIR_SHADOW_CAP);
+      this.airShadow.name = 'air-shadow'; this.airShadow.count = 0; this.airShadow.visible = false; this.airShadow.frustumCulled = false; this.airShadow.userData.noShadow = true; this.airShadow.renderOrder = 2;
+      this.group.add(this.airShadow);
+    }
     for (const nb of this.nearBatches) this.group.add(nb.mesh); // after the points so the base children order (gear batches, points) is unchanged
   }
 
@@ -321,6 +334,7 @@ export class GuestRenderer {
     const NB = this.nearBatches;
     for (let g = 0; g < GEAR_COUNT; g++) { B[g]!.n = 0; NB[g]!.n = 0; }
     let nearTotal = 0;
+    this.airShadowN = 0;
     const cp = persp ? camera!.position : null;
     let n = 0;
     for (let i = 0; i < s.limit; i++) {
@@ -373,9 +387,12 @@ export class GuestRenderer {
         if (want && nearTotal < GROUND_CAPS.figures && nbt.n < NEAR_CAPS.figuresPerBatch) { bt = nbt; nearTotal++; this.nearFlag[i] = 1; } else this.nearFlag[i] = 0;
       }
       const k = bt.n++;
-      let c = this.hc[i]!, sn = this.hs[i]!;
+      let c = this.hc[i]!, sn = this.hs[i]!, pitch = 0;
       if (this.air && s.type[i] === FREESTYLER_TYPE && (gear === Gear.Ski || gear === Gear.Board) && this.air(x, y, s.id[i]!, AIR)) { // an air over a snow park feature (0.9.0): a hop, a spin on the bigger kickers, a sideways slide on a box / rail
-        z += AIR.h;
+        if (!AIR.slide && AIR.h > AIR_SHADOW_MIN_H && this.airShadowN < AIR_SHADOW_CAP) { // shadow on the ground under the rider: smaller and fainter the higher it flies
+          const k = 1 / (1 + AIR.h * 0.5); AIR_M.makeScale(k * 1.1, 1, k * 1.1); AIR_M.setPosition(x, z + 0.05, y); this.airShadow.setMatrixAt(this.airShadowN++, AIR_M);
+        }
+        z += AIR.h; pitch = AIR.slide ? 0 : AIR_TUCK * Math.min(1, AIR.h / 1.2);
         const a = AIR.slide ? Math.PI / 2 * Math.min(1, AIR.h * 8) : AIR.spin, ca = Math.cos(a), sa = Math.sin(a);
         const nc = c * ca - sn * sa; sn = sn * ca + c * sa; c = nc;
       }
@@ -390,6 +407,7 @@ export class GuestRenderer {
         this.jit[i] = jf;
         if (jf > 0.01) { x += (rand01(s.id[i]!, 41) - 0.5) * 0.34 * jf; y += (rand01(s.id[i]!, 42) - 0.5) * 0.34 * jf; }
       }
+      if (pitch > 0) { const cp2 = Math.cos(pitch), sp2 = Math.sin(pitch); arr[o + 4] = sn * sc * sp2; arr[o + 5] = sc * cp2; arr[o + 6] = c * sc * sp2; arr[o + 8] = sn * sc * cp2; arr[o + 9] = -sc * sp2; arr[o + 10] = c * sc * cp2; } // forward lean (the tuck) of an airborne freestyler
       arr[o + 12] = x; arr[o + 13] = z; arr[o + 14] = y; arr[o + 15] = 1;
       const q = k * 4, ap = i * 12;
       bt.a[q] = this.app[ap]!; bt.a[q + 1] = this.app[ap + 1]!; bt.a[q + 2] = this.app[ap + 2]!; bt.a[q + 3] = this.app[ap + 3]!;
@@ -404,6 +422,8 @@ export class GuestRenderer {
     this.drawnCount = n;
     this.nearDrawn = nearTotal;
     this.culled = skipped;
+    this.airShadow.count = this.airShadowN; this.airShadow.visible = this.airShadowN > 0 && !far;
+    if (this.airShadowN > 0) this.airShadow.instanceMatrix.needsUpdate = true;
     this.points.visible = far;
     if (far) {
       for (const bt of B) { bt.mesh.visible = false; bt.mesh.count = 0; }
