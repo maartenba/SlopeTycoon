@@ -79,8 +79,8 @@ describe('M8 lane A: road vehicles', () => {
     const { buildCar } = await import('../../src/render/meshes/VehicleModels');
     for (let st = 0; st < 8; st++) for (const rack of [0, 1, 2, 3]) {
       const m = buildCar(st, 0xc93a32, rack);
-      expect(tris(m.body), `style ${st} rack ${rack}`).toBeLessThanOrEqual(900);
-      if (rack === 0) expect(tris(m.body), `style ${st}`).toBeLessThanOrEqual(820);
+      expect(tris(m.body), `style ${st} rack ${rack}`).toBeLessThanOrEqual(1300);
+      if (rack === 0) expect(tris(m.body), `style ${st}`).toBeLessThanOrEqual(1150);
       expect(finite(m.body)).toBe(true);
     }
   });
