@@ -192,7 +192,7 @@ import { isWetKind } from '@/render/atmosphere/FogState';
 import { dayKeyOf } from '@/render/atmosphere/hash';
 import { ATMOS_LEVELS, LEVEL_FEATURES, type AtmosLevel } from '@/config/atmosphere';
 import { Lighting } from '@/render/Lighting';
-import { speedKeyAction } from '@/ui/shortcuts';
+import { speedKeyAction, speedDigitAction, installSpeedDigitKeys } from '@/ui/shortcuts';
 import { GAME_EVENT_NAMES } from '@/core/events';
 import { FrameClock, installVirtualNow } from '@/core/frameStep';
 import { stateHash } from '@/game/saveState';
@@ -1674,6 +1674,8 @@ ff.onStop((st) => {
   else toast(st.detail ? `${FF_STOP_TEXT[st.reason]}: ${st.detail}` : FF_STOP_TEXT[st.reason], 'warn');
 });
 renderer.preSim = (): boolean => { if (!ff.active) { ffFrames = 0; return false; } ff.frame(); if (!ff.active) return false; return ++ffFrames % FF_DRAW_EVERY !== 0; };
+const digitSpeed = (e: KeyboardEvent): 0 | 1 | 2 | 3 | null => speedDigitAction(e, { modal: modalStack.size > 0, tool: tools.current, drawerOwnsDigits: !!dockRef?.digitsOwned });
+installSpeedDigitKeys(window, { setSpeed: (v) => loop.setSpeed(v), ctx: () => ({ modal: modalStack.size > 0, tool: tools.current, drawerOwnsDigits: !!dockRef?.digitsOwned }) }); // keys 0 pause, 1 / 2 / 3 = 1x / 3x / 10x (0.10.2)
 const startFf = (kind: FfKind): void => { const r = ff.start(kind); if (!r.ok) toast(r.reason, 'warn'); };
 // Esc / Space / any click cancels (and is swallowed for keys so Space does not also toggle pause and Esc does not open the pause menu)
 window.addEventListener('keydown', (e) => {
@@ -1857,7 +1859,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !mods) { e.stopPropagation(); if (!(inPanel && inner && inner.tagName === 'BUTTON')) { e.preventDefault(); photoEl?.saveNow(); } return; }
   if (inPanel && inner && inner.tagName === 'INPUT' && (inner as HTMLInputElement).type === 'range' && e.key.startsWith('Arrow')) { e.stopPropagation(); return; } // arrows adjust the focused slider
   if (photo.keyDown(e)) { e.stopPropagation(); e.preventDefault(); return; }
-  if (mods || /^F\d+$/.test(e.key) || speedKeyAction(e) || e.key === 'Tab' || e.key === ' ' && inPanel && inner?.tagName === 'BUTTON') return;
+  if (mods || /^F\d+$/.test(e.key) || speedKeyAction(e) || digitSpeed(e) !== null || e.key === 'Tab' || e.key === ' ' && inPanel && inner?.tagName === 'BUTTON') return;
   e.stopPropagation();
 }, true);
 // ---- Walk mode (Task 12): first-person on foot. READS the sim only (grid, networks, props, buildings, lifts, guests, animals); the walker is not a sim guest and is never saved ----
@@ -2102,7 +2104,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.stopImmediatePropagation(); e.preventDefault(); exitWalk(); return; }
   if (k === 't' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.stopImmediatePropagation(); e.preventDefault(); startDrop(); return; } // teleport: bird's-eye drop
-  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || speedKeyAction(e)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || speedKeyAction(e) || digitSpeed(e) !== null) return;
   e.stopPropagation();
 }, true);
 for (const t of ['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup']) window.addEventListener(t, (e) => { if (renderer.viewMode.mode === 'walk' && e.target === renderer.webgl.domElement) e.stopPropagation(); }, true);
@@ -3173,7 +3175,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'n' && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); nextRide(); return; }
   if (k === 'c' && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); renderer.rig.recentre(); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || speedKeyAction(e)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || speedKeyAction(e) || digitSpeed(e) !== null) return;
   e.stopPropagation();
 }, true);
 window.addEventListener('keydown', (e) => {

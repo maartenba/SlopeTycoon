@@ -18,7 +18,7 @@ describe('shortcut registry', () => {
       if (g) expect(g.gatedBy, `${b.key} in ${b.context} collides with global '${g.action}'`).toBe(b.context);
     }
   });
-  it('time keys never use digits (digits belong to drawer items / terraform modes)', () => {
+  it('the Space / + / - time keys never use digits (the speed digits are speedDigitAction, gated where digits belong to drawer items / terraform modes)', () => {
     for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']) expect(speedKeyAction({ key: k })).toBeNull();
   });
   it('every registry key is mentioned in the help overlay text', () => {

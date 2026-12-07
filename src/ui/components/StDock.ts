@@ -305,6 +305,8 @@ export class StDock extends StElement {
   private overlayBtns = new Map<string, HTMLButtonElement>();
   /** True while a drawer is open (the Esc pause menu only opens when nothing is open). */
   get drawerOpen(): boolean { return this.state.open !== null; }
+  /** True while the open drawer uses the digit keys to pick items (Buildings). */
+  get digitsOwned(): boolean { return digitSelectsItem(this.state.open); }
   private keyHandler = (e: KeyboardEvent): void => this.onKey(e);
 
   protected css(): string { return css; }

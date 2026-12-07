@@ -80,10 +80,10 @@ One in-game day lasts **150 seconds** at normal speed (1×). The speed buttons:
 
 | Button | Day lasts about |
 |---|---|
-| Pause (<kbd>Space</kbd>) | stopped (you can still build) |
-| 1× | 150 s |
-| 3× | 50 s |
-| 10× | 15 s |
+| Pause (<kbd>Space</kbd> or <kbd>0</kbd>) | stopped (you can still build) |
+| 1× (<kbd>1</kbd>) | 150 s |
+| 3× (<kbd>2</kbd>) | 50 s |
+| 10× (<kbd>3</kbd>) | 15 s |
 
 The speed panel shows today's real date under the buttons (hover for the full date and day of the year). Use <kbd>+</kbd> / <kbd>.</kbd> for faster and <kbd>-</kbd> / <kbd>,</kbd> for slower.
 

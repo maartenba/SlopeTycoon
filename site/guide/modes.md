@@ -15,7 +15,7 @@ Click a guest, then **Ride along** in the inspector. You see the world from thei
 
 - <kbd>N</kbd> hops to the next guest, <kbd>C</kbd> recentres your view.
 - Drag to look around, wheel to change the field of view.
-- <kbd>Esc</kbd> exits. Speed keys (<kbd>Space</kbd>, <kbd>+</kbd>, <kbd>-</kbd>) still work.
+- <kbd>Esc</kbd> exits. Speed keys (<kbd>Space</kbd>, <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> to <kbd>3</kbd>) still work.
 - By default the game runs in **slow motion** while you ride, otherwise a run would be over in a second. You can switch this off in Settings.
 
 {{fig:ride-lift}}
