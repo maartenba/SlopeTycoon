@@ -254,7 +254,7 @@ export function buildCar(style: number, colorHex: number, rack: number, opts: Ca
   return { body: snowMask(merge(parts), Math.max(...st.body.map((b) => b.y1)) + 0.012, st.cabin[1]!.z), lights, foot: [bw + 0.05, st.len / 2 + 0.06] };
 }
 
-const BUS_RING: Ring = [[0.88, 0, 'dark'], [1, 0.07, 'stripe'], [1, 0.36, 'stripe'], [1, 0.4, 'glass'], [1, 0.82, 'glass'], [1, 0.86, 'body'], [0.88, 1, 'body'], [0.5, 1, 'body']];
+const BUS_RING: Ring = [[0.88, 0, 'dark'], [1, 0.07, 'stripe'], [1, 0.36, 'stripe'], [1, 0.4, 'glass'], [1, 0.82, 'glass'], [1, 0.86, 'body'], [0.985, 0.93, 'body'], [0.93, 0.975, 'body'], [0.8, 1, 'body'], [0.5, 1, 'body']]; // 0.10.2: a rounder roof shoulder (was one chamfer)
 function windowSecs(z0: number, z1: number, w: number, y0: number, y1: number, n: number): Sec[] {
   const out: Sec[] = [];
   const step = (z1 - z0) / n;
@@ -301,6 +301,7 @@ export function buildBus(mini: boolean, colorHex: number, low = false): ModelPar
   const L = mini ? 1.0 : 1.55, H = mini ? 0.42 : 0.52, w = mini ? 0.21 : 0.24, y0 = 0.08;
   const pal: Palette = { ...BASE_PAL(0xf4f4f4), stripe: rgb(colorHex), body: rgb(0xf4f4f4) };
   const secs: Sec[] = [{ z: -L / 2, w: w * 0.9, y0: y0 + 0.01, y1: y0 + H * 0.97 }, ...windowSecs(-L / 2 + 0.01, L / 2 - 0.12, w, y0, y0 + H, low ? (mini ? 4 : 6) : mini ? 6 : 10), { z: L / 2 - 0.04, w: w * 0.98, y0, y1: y0 + H * 0.96 }, { z: L / 2, w: w * 0.88, y0: y0 + 0.02, y1: y0 + H * 0.78 }];
+  secs[0]!.w *= 0.88; secs[secs.length - 1]!.w *= 0.9; // 0.10.2: a softer nose and tail in plan view
   let shell = loft(secs, BUS_RING, pal, 'glass', 'body');
   const parts: THREE.BufferGeometry[] = [];
   if (!low) { shell = openWindows(shell, pal.glass!); parts.push(...busInterior(L, H, w, y0, mini)); }
@@ -326,7 +327,7 @@ export function buildBus(mini: boolean, colorHex: number, low = false): ModelPar
   return { body: snowMask(merge(parts), y0 + H * 0.9), lights, foot: [w + 0.06, L / 2 + 0.06] };
 }
 
-const TRAIN_RING: Ring = [[0.9, 0, 'dark'], [1, 0.1, 'body'], [1, 0.3, 'body'], [1, 0.34, 'glass'], [1, 0.74, 'glass'], [1, 0.78, 'body'], [0.84, 0.96, 'roofc'], [0.45, 1, 'roofc']];
+const TRAIN_RING: Ring = [[0.9, 0, 'dark'], [1, 0.1, 'body'], [1, 0.3, 'body'], [1, 0.34, 'glass'], [1, 0.74, 'glass'], [1, 0.78, 'body'], [0.95, 0.9, 'roofc'], [0.85, 0.97, 'roofc'], [0.65, 1, 'roofc'], [0.4, 1, 'roofc']]; // 0.10.2: rounder roof shoulder
 function carriage(zc: number, len: number, loco: boolean): THREE.BufferGeometry[] {
   const w = 0.25, y0 = 0.12, H = 0.5;
   const pal: Palette = { ...BASE_PAL(loco ? 0xc93a32 : 0xf0f2f4), roofc: rgb(0x6c727a), body: rgb(loco ? 0xc93a32 : 0xf0f2f4), stripe: rgb(0xe8b93a) };
