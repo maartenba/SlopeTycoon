@@ -1,6 +1,18 @@
 # Release notes and checklist
 
-Current release: **0.10.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.10.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.10.1 (2026-12-07, macOS, Node v24.22.3)
+
+A looks pass (render only, no sim / save / golden change): rounder cars, cloud reflections on water, hill shadows that read at iso zoom, an eased grainy sky on High, Settings > Graphics > Render scale (default 1x), a ground shadow + tuck for freestyle airs, a retaken `snow-park` site shot. Owner playtest pending.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3332.7 kB raw / 1180.1 kB gzip (0.10.0: 1178.7 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (9.1 MB screenshots of 10) |
+| Flicker | `npm run gate:full` (flicker stage) | 64 winter day rotfine 0.6602 % (limit ~0.70, 0.5.x baseline 0.6907), zoomfine 0.1546 %, 0 pops, 0 LOD flips (SwiftShader) |
+| Gate | `npm run gate:full` | 6 slots, wall 25.0 min, 43 stages, all passed first attempt, no flaky stage; `desktop:diff` passed (the Settings panel gains the Render scale row only on non-touch) |
+| Triangles | `buildCar` | cars <= 1,276 (was 852); Low unchanged |
 
 ## 0.10.0 (2026-12-03, macOS, Node v24.22.3)
 

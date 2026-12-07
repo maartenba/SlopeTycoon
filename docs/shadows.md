@@ -151,3 +151,7 @@ Shadow-pass refresh rates are unchanged (max 10 Hz, 6 / 3 Hz under load, immedia
 * Real GPU frame time with receivers is unverified (SwiftShader only); 12 extra shader programs compile when High is switched on.
 * Casters outside the main view are only drawn if their layer draws them (tree cells outside the camera are culled per cell), so a long shadow of an off-screen tree can pop at the screen edge.
 * Terrain does not cast (no hill shadows at dawn).
+
+## 0.10.1: hill shadows
+
+The hill map (`hillShade.ts`) is now fed a flatter sun than the object shadows (0.45 x the real elevation, never under 15 degrees, quantised like the rest) and the terrain shader takes an extra 20 % off the sky light inside a hill shadow, so a ridge's shadow reads at iso zoom. Terrain still does not cast into the depth pass.

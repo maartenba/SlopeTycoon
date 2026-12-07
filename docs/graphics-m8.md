@@ -275,3 +275,16 @@ Prefix `m8-after-r-`. Same tooling as above (`m8-seq-q.ts` now also has `--pre "
 Flicker harness after all of this (High): 64-winter-day rotfine 0.6929 % (limit ~0.70), zoomfine 0.1557 %, 0 pops; 64-summer-day rotfine 0.1418 %, zoomfine 0.0401 %, 0 pops.
 
 Still weak: the farm / building-edge shimmer at 1x pixel ratio (above), the west-bank angle at the river mouth, bus passengers / night interior, and nothing here was measured on a real GPU.
+
+## 0.10.1 looks pass (render only; shots `.weave/shots/look-*`)
+
+SwiftShader, one machine: triangle numbers are real, frame times are not GPU numbers.
+
+* **Cars** (`VehicleModels.ts`): a 7-point body ring and a 6-point cabin ring (rounder shoulders and roof), the first / last body section pinched to 66 % width (a rounded nose and tail in plan view), the body smoothed twice. Triangles: cars <= 852 before, **<= 1,276 now** (pickup with a rack is the largest; caps 1,300 in `vehicleLook`, `guestsVehicles`, `m8LaneA`, `m8LaneA2`); Low keeps the old ring and smoothing (unchanged). Cars are still one body + one lights mesh each, so no draw-call change. Honest look: at the default zoom the change is subtle (rounder roof and bonnet, softer tail), the cars still read as small, flat-shaded models. Bus, train, snowcat and tractor were not touched.
+* **Water**: a soft cloud layer mirrored in the rippled water (world-space + view vector, slow drift) and a stronger Fresnel sky reflection (0.04 + 0.16 -> 0.06 + 0.26). The banks were already the marching-squares contour (no vertical cliff in the pond shots), so nothing was changed there and the river-mouth west bank was **not** re-checked (no river on the seeds used). Frame-stable: no screen-space terms.
+* **Hill shadows**: the heightfield visibility map now uses a flatter sun (0.45 x elevation, never under 15 degrees) than the object shadows, and a hill shadow also takes 20 % off the sky light. Before, only 0.5 - 4 % of the map was shaded on gentle seeds; the 16:30 winter shot of seed 5 now shows a large soft shaded slope. Cost: none per frame (same map, same refresh rules).
+* **Sky** (High only): `skyCss(g, horizonAt, true)` = an eased six-stop gradient plus a 96 px fixed grain tile (data URI). Honest look: the grain is invisible at normal size; banding is only reduced, not measured.
+* **Render scale** (Settings > Graphics): see `src/render/renderScale.ts`. 1x unchanged; 1.5x / 2x multiply the tier's pixel ratio (cap 3). Not offered on touch devices; auto-back to 1x under 22 fps for 6 s.
+* **Freestyle airs**: a dark disc on the snow under every airborne rider (`GuestRenderer.airShadow`, one instanced draw, cap 48, only drawn when someone is in the air) and a forward tuck up to 0.32 rad. Honest look: in the `look-air-*` shots a rider flies above its shadow, but the camera helper did not put a single rider in the middle of the frame, so there is no clean hero picture.
+
+Still weak after this pass: car silhouettes are still low-poly; bus / train / snowcat / tractor unchanged; no real planar water reflection; the sky has no texture or clouds of its own; the `race-course` guide picture is lift-tower heavy.

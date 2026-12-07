@@ -3,6 +3,17 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.10.1",
+    "date": "2026-12-07",
+    "highlights": [
+      "Rounder cars: the cars get a smoother body (softer shoulders and roof, a rounded nose and tail), so they read less like boxes at normal zoom.",
+      "A choice of render scale: Settings > Graphics has a new Render scale (1x, 1.5x, 2x). A higher scale draws the picture at a larger size and shrinks…",
+      "Hill shadows you can see: on High, a ridge now shades the slope behind it where you can actually see it, and the water in ponds and rivers mirrors…",
+      "A smoother sky on High: the sky gradient is eased and carries a fine grain, so the big blue ramp shows less banding.",
+      "Freestyle jumps are easier to read: a rider in the air leans forward and has a small shadow on the snow below."
+    ]
+  },
+  {
     "version": "0.10.0",
     "date": "2026-12-03",
     "highlights": [
@@ -20,18 +31,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Bathers really show in the pools: the swimmers added in 0.9.2 were nearly always missing in normal play, because a spa is rarely full and a visit is…",
       "Easier to see: the bathers are a bit bigger, so heads, caps and hair read at the default zoom.",
       "A real picture: the Thermal Spa picture in the guide is retaken in an ordinary game, with nothing staged, and shows bathers in the steaming pool."
-    ]
-  },
-  {
-    "version": "0.9.2",
-    "date": "2026-12-02",
-    "highlights": [
-      "Thermal Spa: a timber bath house with a steaming outdoor pool, open all year (level 4, $26,000, $22 a visit). Bathers come all day, and it is…",
-      "Hot Spring Spa: build it within three tiles of a spring (natural, or one you place) and the heating costs half as much, the spa is a little more…",
-      "Bathers in the pool: a few swimmers with caps and hair of every colour bob in the spa (and the Luxury Hotel pool), as many as are really inside; in…",
-      "Steam and glow: the pool steams in the cold at any hour, and at night the windows and lanterns glow; zoom in and you hear the water lapping.",
-      "Wellness & Views: a spa on its own now meets the campaign's pool requirement, and Rudi suggests one on a winter day when couples and seniors fill…",
-      "Soak it in: a new trophy for five hundred spa visits in one game."
     ]
   }
 ];

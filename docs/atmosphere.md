@@ -79,3 +79,7 @@ Reduced motion (OS or the in-game toggle): same picture, but **time is frozen**:
 ## QA
 
 `__slope.atmos.force({ fog:1, inversion:true, special:1, frost:1, mist:1, rainbow:1, stars:1, moonPhase:0.5, cloudShadow:0.3, hour:8, day:N })`, `.level('off'|'low'|'high')`, `.state()`, `.suggestions()`. Shots use the prefix `atm-` (`.weave/shots/`). `npm run flicker -- --atmos off|low|high [--atmos-force "js"]`.
+
+## 0.10.1
+
+High quality gets an eased, grainy sky (`Lighting.skySharp`) and lakes / rivers mirror soft clouds (`Water.ts`). Both are independent of the Atmosphere setting.

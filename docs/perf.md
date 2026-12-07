@@ -163,3 +163,7 @@ Regression guard: `tests/render/groundQuality.test.ts` (preset ordering, low dis
 
 ## Flicker / LOD switching (docs/flicker.md)
 Iso tree / rock LOD levels now cross-fade (outgoing + incoming level both drawn for ~0.4 s) and cells are built for a 28 %-enlarged view: while a fade runs a layer draws at most 2 levels (about 2x the cells of one level for 0.4 s); steady-state draw calls are unchanged (terrain < 60, props < 40 tests green). The terrain far-LOD swap keeps a macro or its chunks for the transition frames (a few extra draw calls for ~10 frames on 256 maps). Hysteresis +-6 % on every LOD threshold. Measure with `npm run flicker`.
+
+## 0.10.1 numbers
+
+Cars cost up to 1,276 triangles each (was 852); the air-shadow disc adds one instanced draw only while a freestyler is airborne; Render scale > 1x multiplies the framebuffer pixels by scale^2 (auto-back to 1x under 22 fps for 6 s). Final gate numbers are in `docs/release.md`.

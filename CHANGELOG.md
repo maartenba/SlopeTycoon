@@ -4,6 +4,18 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-07 (pre-release)
+
+### Highlights
+
+- **Rounder cars**: the cars get a smoother body (softer shoulders and roof, a rounded nose and tail), so they read less like boxes at normal zoom.
+- **A choice of render scale**: Settings > Graphics has a new Render scale (1x, 1.5x, 2x). A higher scale draws the picture at a larger size and shrinks it back, which softens the shimmering edges of buildings and lifts while you move the camera. 1x is the normal look and stays the default; the game drops back to 1x by itself if it runs slowly. It is not offered on touch devices.
+- **Hill shadows you can see**: on High, a ridge now shades the slope behind it where you can actually see it, and the water in ponds and rivers mirrors soft clouds.
+- **A smoother sky on High**: the sky gradient is eased and carries a fine grain, so the big blue ramp shows less banding.
+- **Freestyle jumps are easier to read**: a rider in the air leans forward and has a small shadow on the snow below.
+
+Known (looks I tried or skipped): the pond and river banks were already smooth contours, so there was no vertical edge to fix and the river-mouth bank was not re-checked; the snowcat and tractor were not touched; the `race-course` picture in the guide is unchanged (my attempt at a better camera did not frame it better). Changed (render only): `buildCar`, `Water.ts`, `ShadowRig` hill sun, `TerrainMesh`, `Lighting.skyCss`, `GuestRenderer`, `Renderer.setRenderScale`. No save, simulation or golden change.
+
 ## [0.10.0] - 2026-12-03 (pre-release)
 
 ### Highlights

@@ -178,5 +178,10 @@
     "tagline": "three new scenarios",
     "lead": "Three new scenarios, which makes nine. Race Town asks you to mark a race course, hold club race days and host the World Cup. Freestyle Valley is about a snow park, a Halfpipe and Park Jam days. Wellness Retreat starts in winter and wants a Hot Spring Spa, a Luxury Hotel and a few weddings in the chapel. Everything is unlocked from the start in these three, so you do not have to level up first. The picker now lists the scenarios from easy to hard. Race Town is the hardest of the three, at four stars. I played them mostly with a scripted bot and tuned the goals after my own playthrough, so tell me if one feels too tight. Old saves keep working. I have only looked at it on a software renderer.",
     "shot": "ui-scenarios"
+  },
+  "0.10.1": {
+    "tagline": "a looks pass",
+    "lead": "A small release about how the game looks, with nothing changed in the simulation. The cars have rounder bodies. Ponds and rivers show a few soft clouds. On High the hill shadows are easier to see, and the sky is smoother. There is a new Render scale in Settings > Graphics, 1x, 1.5x or 2x, which softens the shimmer on building edges when you move the camera, at a cost in speed; it stays at 1x unless you change it, and it switches itself back if the game gets slow. Riders in the air in a snow park lean forward and get a small shadow on the snow. I only looked at it on a software renderer, so I cannot tell you how it feels on a real graphics card. I also tried to improve the race course picture and could not, so that one stays as it was.",
+    "shot": "snow-park"
   }
 }
