@@ -105,8 +105,10 @@ export const CAR_COLORS = [0xf2f2f2, 0xb8bec6, 0x2a2d32, 0xc93a32, 0x2f5fa8, 0x3
 export const TWO_TONE_ROOFS = [0x2a2d32, 0xf2f2f2, 0xc93a32] as const;
 export const SPORT_COLORS = [0xc93a32, 0xe8b93a, 0x2a2d32, 0xf2f2f2] as const;
 export const CAR_STYLES = ['hatchback', 'sedan', 'suv', 'van', 'sports', 'pickup', 'estate', 'camper'] as const;
-const CAR_RING_BODY: Ring = [[0.8, 0, 'trim'], [1, 0.28, 'body'], [1, 0.7, 'body'], [0.86, 1, 'body']];
-const CAR_RING_CABIN: Ring = [[0.9, 0, 'glass'], [1, 0.2, 'glass'], [1, 0.82, 'glass'], [0.82, 0.95, 'roof'], [0.55, 1, 'roof']];
+const CAR_RING_BODY_LOW: Ring = [[0.8, 0, 'trim'], [1, 0.28, 'body'], [1, 0.7, 'body'], [0.86, 1, 'body']];
+const CAR_RING_CABIN_LOW: Ring = [[0.9, 0, 'glass'], [1, 0.2, 'glass'], [1, 0.82, 'glass'], [0.82, 0.95, 'roof'], [0.55, 1, 'roof']];
+const CAR_RING_BODY: Ring = [[0.74, 0, 'trim'], [0.94, 0.1, 'body'], [1, 0.3, 'body'], [1, 0.62, 'body'], [0.95, 0.86, 'body'], [0.8, 0.98, 'body'], [0.5, 1, 'body']];
+const CAR_RING_CABIN: Ring = [[0.9, 0, 'glass'], [1, 0.2, 'glass'], [0.99, 0.62, 'glass'], [0.9, 0.84, 'glass'], [0.74, 0.95, 'roof'], [0.45, 1, 'roof']];
 
 interface CarStyle { body: Sec[]; cabin: Sec[]; wheelR: number; wheelZ: number; wheelX: number; len: number; roofY: number; /** z of the B-pillar (a body-coloured band across the glasshouse). */ pillarZ: number }
 const STYLES: CarStyle[] = [
@@ -192,6 +194,13 @@ const lightGeo = (items: Array<[number, number, number, number, number, number, 
 const HEAD: Rgb = [1, 0.96, 0.8], TAIL: Rgb = [0.9, 0.08, 0.06], WHITE_GLOW: Rgb = [1, 1, 1];
 void WHITE_GLOW;
 
+/** 0.10.1: pinches the first / last body section so the nose and tail are rounded in plan view too (the bumpers and lights sit on the unpinched width, so they stay put). */
+function roundEnds(secs: Sec[]): Sec[] {
+  const o = secs.map((q) => ({ ...q })), a = o[0]!, b = o[o.length - 1]!;
+  a.w *= 0.66; b.w *= 0.66;
+  return o;
+}
+
 /** Options of `buildCar`: `roof` = a two-tone roof colour (hex), `low` = the simpler Low-quality variant (no pillars, arches, seams or mirrors: fewer triangles than the full car). */
 export interface CarOpts { roof?: number; low?: boolean }
 /** Local y of the soft contact shadow quad (`vehicleFx.ts`): the vehicle group floats 0.05 above the ground (VehicleRenderer). */
@@ -202,7 +211,7 @@ export function buildCar(style: number, colorHex: number, rack: number, opts: Ca
   const st = STYLES[style % STYLES.length]!, low = opts.low === true;
   const pal: Palette = { ...BASE_PAL(colorHex), roof: rgb(opts.roof ?? colorHex) };
   const cabin = smoothSecs(st.cabin);
-  const parts: THREE.BufferGeometry[] = [loft(smoothSecs(st.body), CAR_RING_BODY, pal, 'body', 'body'), loft(low ? cabin : pillarize(cabin, st.pillarZ), CAR_RING_CABIN, pal, 'glass', 'glass')];
+  const parts: THREE.BufferGeometry[] = [loft(low ? smoothSecs(st.body) : smoothSecs(smoothSecs(roundEnds(st.body))), low ? CAR_RING_BODY_LOW : CAR_RING_BODY, pal, 'body', 'body'), loft(low ? cabin : pillarize(cabin, st.pillarZ), low ? CAR_RING_CABIN_LOW : CAR_RING_CABIN, pal, 'glass', 'glass')];
   const tire = rgb(0x151618), hub = rgb(0x9aa0a8);
   for (const sx of [1, -1]) for (const sz of [1, -1]) parts.push(...wheel(st.wheelR, 0.055, sx * st.wheelX, st.wheelR, sz * st.wheelZ, tire, hub, low ? 8 : 10));
   const hw = st.body[st.body.length - 1]!.w, bw = st.body[2]!.w;

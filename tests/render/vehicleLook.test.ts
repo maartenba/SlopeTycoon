@@ -5,10 +5,10 @@ import { angleDelta, bumpBob, newSuspension, stepSuspension, SUSP } from '../../
 
 const tris = (g: { getAttribute(n: string): { count: number } }): number => g.getAttribute('position').count / 3;
 describe('vehicle look pass', () => {
-  it('every style / rack stays <= 900 tris, Low is smaller, all finite and lit-colour matched', () => {
+  it('every style / rack stays <= 1300 tris (0.10.1 rounder ring, was 900), Low is smaller, all finite and lit-colour matched', () => {
     for (let s = 0; s < 8; s++) for (const r of [0, 1, 2, 3]) {
       const f = buildCar(s, 0x2f5fa8, r, { roof: 0xf2f2f2 }), l = buildCar(s, 0x2f5fa8, r, { low: true });
-      expect(tris(f.body)).toBeLessThanOrEqual(900); expect(tris(l.body)).toBeLessThan(tris(f.body)); expect(tris(l.body)).toBeLessThanOrEqual(672 + 100);
+      expect(tris(f.body)).toBeLessThanOrEqual(1300); expect(tris(l.body)).toBeLessThan(tris(f.body)); expect(tris(l.body)).toBeLessThanOrEqual(672 + 100);
       for (const v of f.body.getAttribute('position').array as Float32Array) expect(Number.isFinite(v)).toBe(true);
       expect(f.body.getAttribute('color').count).toBe(f.body.getAttribute('position').count); expect(tris(f.lights)).toBe(48);
       f.body.computeBoundingBox(); expect(f.body.boundingBox!.min.y).toBeGreaterThanOrEqual(-0.001); expect(f.body.getAttribute('aSnow').count).toBe(f.body.getAttribute('position').count);

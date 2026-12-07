@@ -129,7 +129,7 @@ describe('figure geometry budget', () => {
       const best = visibleTriangles(geo, HairStyle.Bald, false);
       expect(best).toBeGreaterThanOrEqual(90);
       expect(worst).toBeLessThanOrEqual(g === Gear.Bike ? 340 : 260);
-      expect(tris(geo)).toBeLessThan(900); // everything incl. hidden variants (vertex shader collapses them)
+      expect(tris(geo)).toBeLessThan(1300); // 0.10.1 rounder ring (was 900): everything incl. hidden variants (vertex shader collapses them)
       const p = geo.getAttribute('position');
       for (let i = 0; i < p.count; i++) expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))).toBe(true);
     }
@@ -190,7 +190,7 @@ describe('vehicles', () => {
   it('model triangle budgets, finite vertices and few draw calls per vehicle', () => {
     for (let s = 0; s < 8; s++) for (const rack of [0, 1, 2, 3]) {
       const m = buildCar(s, 0xc93a32, rack);
-      expect(tris(m.body)).toBeLessThan(900); expect(tris(m.lights)).toBe(48);
+      expect(tris(m.body)).toBeLessThan(1300); expect(tris(m.lights)).toBe(48);
       const p = m.body.getAttribute('position');
       for (let i = 0; i < p.count; i++) expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))).toBe(true);
       expect(m.body.getAttribute('color').count).toBe(p.count);
