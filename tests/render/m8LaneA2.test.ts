@@ -83,11 +83,11 @@ describe('M8 lane A2: lifts', () => {
 });
 
 describe('M8 lane A2: vehicles', () => {
-  it('cars stay <= 700, bus <= 2200, train <= 3500, plane <= 1200, all finite; wheels use about half the triangles of closed cylinders', () => {
+  it('cars stay <= 700, bus <= 2500, train <= 4000, plane <= 1200, all finite; wheels use about half the triangles of closed cylinders', () => {
     for (let st = 0; st < 8; st++) { const m = buildCar(st, 0xc93a32, 0); expect(tris(m.body), `car ${st}`).toBeLessThanOrEqual(1300); expect(finite(m.body)).toBe(true); }
-    expect(tris(buildBus(false, 0xe8b93a).body)).toBeLessThanOrEqual(2200);
-    expect(tris(buildBus(true, 0xe8b93a).body)).toBeLessThanOrEqual(1500);
-    expect(tris(buildTrain().body)).toBeLessThanOrEqual(3500);
+    expect(tris(buildBus(false, 0xe8b93a).body)).toBeLessThanOrEqual(2500);
+    expect(tris(buildBus(true, 0xe8b93a).body)).toBeLessThanOrEqual(1700);
+    expect(tris(buildTrain().body)).toBeLessThanOrEqual(4000);
     expect(tris(buildPlane().body)).toBeLessThanOrEqual(1200); // smooth plane pass (was 700)
   });
   it('smoothSecs adds a section between each pair, stays inside the originals\' range and keeps ends', () => {

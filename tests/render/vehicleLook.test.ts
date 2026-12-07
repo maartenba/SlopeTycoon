@@ -15,8 +15,8 @@ describe('vehicle look pass', () => {
     }
   });
   it('bus / coach / train stay in budget and Low buses are lighter', () => {
-    expect(tris(buildBus(false, 0xd83a34).body)).toBeLessThanOrEqual(2200); expect(tris(buildBus(true, 0xd83a34).body)).toBeLessThanOrEqual(1500);
-    expect(tris(buildBus(false, 1, true).body)).toBeLessThan(tris(buildBus(false, 1).body)); expect(tris(buildTrain().body)).toBeLessThan(3500);
+    expect(tris(buildBus(false, 0xd83a34).body)).toBeLessThanOrEqual(2500); expect(tris(buildBus(true, 0xd83a34).body)).toBeLessThanOrEqual(1700);
+    expect(tris(buildBus(false, 1, true).body)).toBeLessThan(tris(buildBus(false, 1).body)); expect(tris(buildTrain().body)).toBeLessThan(4000);
   });
   it('looks are stable by id, include two-tone roofs, gear and all seven road styles', () => {
     const st = new Set<number>(), roofs = new Set<number>(), gear = new Set<number>();

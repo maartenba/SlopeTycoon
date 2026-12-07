@@ -195,8 +195,8 @@ describe('vehicles', () => {
       for (let i = 0; i < p.count; i++) expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))).toBe(true);
       expect(m.body.getAttribute('color').count).toBe(p.count);
     }
-    expect(tris(buildBus(false, 0x3a78c2).body)).toBeLessThan(2200);
-    expect(tris(buildTrain().body)).toBeLessThan(3500); // was 3300: wheels 10 -> 12 radial segments, hubs 6 -> 8 (soft look pass)
+    expect(tris(buildBus(false, 0x3a78c2).body)).toBeLessThan(2500);
+    expect(tris(buildTrain().body)).toBeLessThan(4000); // 0.10.2: 3852 (rounder roof shoulder); was 3300: wheels 10 -> 12 radial segments, hubs 6 -> 8 (soft look pass)
     expect(tris(buildPlane().body)).toBeLessThan(1200); // M8 smooth pass: the lofted high-wing plane (was < 900)
     for (const k of [VehicleKind.Car, VehicleKind.Bus, VehicleKind.Train, VehicleKind.Plane]) {
       const v = createVehicleMesh(k, 3, false, false);

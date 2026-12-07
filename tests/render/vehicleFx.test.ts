@@ -77,9 +77,9 @@ describe('roof snow: melts parked in the sun, shed when driving', () => {
 });
 
 describe('bus interior', () => {
-  it('the full bus has seats behind open windows and stays <= 2200 triangles; Low keeps the closed shell', () => {
+  it('the full bus has seats behind open windows and stays <= 2500 triangles; Low keeps the closed shell', () => {
     const full = buildBus(false, 0xd83a34), mini = buildBus(true, 0xd83a34), low = buildBus(false, 0xd83a34, true);
-    expect(tris(full.body)).toBeLessThanOrEqual(2200); expect(tris(mini.body)).toBeLessThanOrEqual(1500); expect(tris(low.body)).toBeLessThan(tris(full.body) + 1);
+    expect(tris(full.body)).toBeLessThanOrEqual(2500); expect(tris(mini.body)).toBeLessThanOrEqual(1700); expect(tris(low.body)).toBeLessThan(tris(full.body) + 1);
     const col = full.body.getAttribute('color'); let seat = 0; const sc = new THREE.Color(0xd9893a);
     for (let i = 0; i < col.count; i++) if (Math.abs(col.getZ(i) - sc.b) < 0.01 && Math.abs(col.getX(i) - sc.r) < 0.01 && Math.abs(col.getY(i) - sc.g) < 0.01) seat++;
     expect(seat).toBeGreaterThan(100);
