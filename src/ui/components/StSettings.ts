@@ -18,6 +18,8 @@ export interface GameSettingsApi {
   quality?: { get(): string; set(q: string): void; options: readonly string[] };
   /** Atmosphere (M7.0): Off / Low / High. Valley fog, special skies, stars and moon, cloud shadows (Low); frost, mist and rainbows too (High). Reduced motion keeps it all static. */
   atmosphere?: { get(): string; set(l: string): void; options: readonly string[] };
+  /** Render scale (0.10.1): 1x / 1.5x / 2x supersampling, default 1x. Not offered on touch phones / tablets. */
+  renderScale?: { get(): string; set(l: string): void; options: readonly string[] };
   fastNights?: { get(): boolean; set(on: boolean): void };
   /** Ride-along pacing: slow motion (target-speed: guest <= ~9 tiles/s) on / off. */
   rideSlowMo?: { get(): boolean; set(on: boolean): void };
@@ -72,6 +74,7 @@ export class StSettings extends StElement {
   private game: GameSettingsApi | null = null;
   private gfxSel: StSelect | null = null;
   private atmSel: StSelect | null = null;
+  private rsSel: StSelect | null = null;
   private nightsBox: HTMLInputElement | null = null;
   private slowBox: HTMLInputElement | null = null;
   private fxSel: StSelect | null = null;
@@ -255,7 +258,7 @@ export class StSettings extends StElement {
   private buildGame(): void {
     const g = this.game;
     this.gfxSec.replaceChildren(); this.gameSec.replaceChildren();
-    this.gfxSel = null; this.atmSel = null; this.fxSel = null; this.nightsBox = null; this.slowBox = null; this.hintsBox = null;
+    this.gfxSel = null; this.atmSel = null; this.rsSel = null; this.fxSel = null; this.nightsBox = null; this.slowBox = null; this.hintsBox = null;
     if (g?.quality) {
       const q = g.quality;
       const sel = makeSelect(q.options.map((o) => ({ value: o, label: o[0]!.toUpperCase() + o.slice(1) })), q.get(), 'Graphics quality', (v) => q.set(v));
@@ -270,6 +273,14 @@ export class StSettings extends StElement {
         this.atmSel = asel;
         const arow = document.createElement('div'); arow.className = 'row'; arow.dataset.row = 'atmosphere'; const al = document.createElement('label'); al.textContent = 'Atmosphere'; arow.append(al, asel);
         this.gfxSec.append(arow);
+      }
+      if (g.renderScale) {
+        const r = g.renderScale;
+        const rsel = makeSelect(r.options.map((o) => ({ value: o, label: o })), r.get(), 'Render scale', (v) => r.set(v));
+        rsel.title = 'Draws the picture at a higher resolution and shrinks it back: smoother building and lift edges when the camera moves, at a cost in speed. 1x is the normal look. Drops back to 1x by itself if the game runs slowly.';
+        this.rsSel = rsel;
+        const rrow = document.createElement('div'); rrow.className = 'row'; rrow.dataset.row = 'renderScale'; const rl = document.createElement('label'); rl.textContent = 'Render scale'; rrow.append(rl, rsel);
+        this.gfxSec.append(rrow);
       }
     } else this.gfxSec.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'Graphics quality is set per game (top bar once a game runs).' }));
     if (g?.feedback) {
@@ -349,6 +360,7 @@ export class StSettings extends StElement {
     if (this.fxSel && this.game?.feedback) this.fxSel.value = this.game.feedback.get();
     if (this.gfxSel && this.game?.quality) this.gfxSel.value = this.game.quality.get();
     if (this.atmSel && this.game?.atmosphere) this.atmSel.value = this.game.atmosphere.get();
+    if (this.rsSel && this.game?.renderScale) this.rsSel.value = this.game.renderScale.get();
     this.hint.hidden = !(this.engine?.needsHint) && !s.muted;
     this.hint.title = s.muted ? 'Sound is muted (M)' : 'Click to enable sound';
   }

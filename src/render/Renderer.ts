@@ -5,6 +5,7 @@ import { ViewModeMachine } from './view/ViewMode';
 import { ViewFog, fogDensityFor, fogRangeFor } from './Fog';
 import { ShadowRig } from './ShadowRig';
 import { QUALITY_PRESETS, pixelRatioFor, type GraphicsQuality } from '../config/balance';
+import { scaledPixelRatio, type RenderScale } from './renderScale';
 
 export class Renderer {
   readonly webgl: THREE.WebGLRenderer;
@@ -88,10 +89,15 @@ export class Renderer {
    */
   setQuality(q: GraphicsQuality): void {
     this.quality = q;
-    this.webgl.setPixelRatio(pixelRatioFor(q, window.devicePixelRatio));
+    this.applyPixelRatio();
     this.setShadows(QUALITY_PRESETS[q].shadows);
     this.resize();
   }
+
+  /** Render scale (0.10.1): supersampling multiplier on the tier's pixel ratio; 1x = unchanged. */
+  renderScale: RenderScale = '1x';
+  setRenderScale(s: RenderScale): void { this.renderScale = s; this.applyPixelRatio(); this.resize(); }
+  private applyPixelRatio(): void { this.webgl.setPixelRatio(scaledPixelRatio(pixelRatioFor(this.quality, window.devicePixelRatio), this.renderScale)); }
 
   setShadows(on: boolean): void { this.shadows.setEnabled(on); }
 

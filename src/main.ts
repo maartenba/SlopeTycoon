@@ -186,6 +186,7 @@ import { FREESTYLER_TYPE } from '@/config/guestTypes';
 import { seasonYear, hourOfDay } from '@/sim/Clock';
 import { sunTimes, isNightHour, fmtClock } from '@/sim/Daylight';
 import { AtmosphereController, type AtmosInput, type AtmosForce } from '@/render/atmosphere/AtmosphereState';
+import { RENDER_SCALES, RenderScaleGuard, isRenderScale, loadRenderScale, saveRenderScale, type RenderScale } from '@/render/renderScale';
 import { AtmosphereSettings, defaultAtmosLevel } from '@/render/atmosphere/AtmosphereSettings';
 import { isWetKind } from '@/render/atmosphere/FogState';
 import { dayKeyOf } from '@/render/atmosphere/hash';
@@ -2320,6 +2321,12 @@ let quality: GraphicsQuality = storedQuality ?? defaultQuality(MAP_SIZE, window.
   applyQualityNow = apply;
   apply(quality);
 }
+// Render scale (0.10.1): supersampling option, default 1x (= unchanged), not on touch devices; a perf guard drops it back to 1x when the game runs slowly.
+const renderScaleCoarse = !!window.matchMedia?.('(pointer: coarse)').matches;
+const renderScaleStore = ((): Storage | null => { try { return window.localStorage; } catch { return null; } })();
+const setRenderScaleNow = (s: RenderScale, persist = true): void => { renderer.setRenderScale(s); if (persist) saveRenderScale(renderScaleStore, s); };
+if (!renderScaleCoarse && !DEMO) setRenderScaleNow(loadRenderScale(renderScaleStore), false);
+const renderScaleGuard = new RenderScaleGuard();
 const bench = {
   run: null as PerfBench | null, fill: false, saved: null as { speed: 0 | 1 | 2 | 3; zoom: number; tx: number; tz: number } | null,
   last: ((): { table: string; json: string; when: string } | null => { try { const v = window.localStorage.getItem('slope.perf.last'); return v ? (JSON.parse(v) as { table: string; json: string; when: string }) : null; } catch { return null; } })(),
@@ -2366,7 +2373,7 @@ const benchDriver: BenchDriver = {
     const now = performance.now();
     frameStats.push(now - last);
     frames++;
-    if (now - lastFps >= 500) { fpsNow = nextFps(frames, now - lastFps); frames = 0; lastFps = now; }
+    if (now - lastFps >= 500) { fpsNow = nextFps(frames, now - lastFps); if (renderScaleGuard.feed(fpsNow, (now - lastFps) / 1000, renderer.renderScale, document.hidden)) { setRenderScaleNow('1x'); toast('The game was running slowly, so Render scale went back to 1x.'); } frames = 0; lastFps = now; }
     if (bench.run?.active) {
       if (bench.fill && !loop.paused) {
         const hr = game.date.minute / 60;
@@ -2983,6 +2990,7 @@ if (ui && !DEMO) {
       music: { next: () => audio.music.next(), now: () => audio.music.currentTitle },
       profile: { cosmetics: achCosmetics, reset: async () => { ach.resetProfile(); await profileStore().resetProfile(); } },
       quality: { get: () => quality, set: (q) => applyQualityNow(q as GraphicsQuality), options: GRAPHICS_QUALITIES },
+      ...(renderScaleCoarse ? {} : { renderScale: { get: () => renderer.renderScale as string, set: (l: string) => { if (isRenderScale(l)) setRenderScaleNow(l); }, options: RENDER_SCALES as readonly string[] } }),
     atmosphere: { get: () => atmosSettings.level, set: (l) => atmosSettings.set(l as AtmosLevel), options: ATMOS_LEVELS },
       fastNights: { get: fastNightsApi.get, set: fastNightsApi.set },
       rideSlowMo: rideSlowMoApi,
