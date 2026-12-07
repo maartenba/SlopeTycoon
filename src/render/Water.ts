@@ -273,7 +273,11 @@ void main() {
     float up = clamp(Rv.y, 0.0, 1.0);
     vec3 horizon = mix(uSkyColor, vec3(0.80, 0.87, 0.94), 0.3);
     vec3 skyR = mix(horizon, uSkyColor * 0.82, smoothstep(0.05, 0.85, up));
-    float rs = (0.04 + 0.16 * pow(1.0 - ndv, 2.0)) * mix(0.55, 1.0, smoothstep(0.0, 1.0, vDepth)) * (1.0 - fl * 0.5) * (1.0 - uFreezeL);
+    // 0.10.1: soft clouds in the mirror: the reflected ray hits a cloud layer 6 tiles up (world-space + view vector, slow drift: stable under camera motion), brighter towards the horizon
+    vec2 cp = vWorld.xz + Rv.xz * (6.0 / max(Rv.y, 0.2));
+    float cl = vnoise(cp * 0.11 + vec2(tm * 0.012, 0.0)) * 0.65 + vnoise(cp * 0.27 + 4.0) * 0.35;
+    skyR = mix(skyR, vec3(0.97, 0.98, 1.0), smoothstep(0.5, 0.82, cl) * 0.75);
+    float rs = (0.06 + 0.26 * pow(1.0 - ndv, 2.0)) * mix(0.55, 1.0, smoothstep(0.0, 1.0, vDepth)) * (1.0 - fl * 0.5) * (1.0 - uFreezeL);
     col = mix(col, skyR, rs);
     float trn = vnoise(vWorld.xz * vec2(3.1, 3.1) + nt * 6.0) * 0.6 + vnoise(vWorld.xz * 7.3 + 9.0) * 0.4;
     float tr = vTree * smoothstep(0.2, 0.75, trn + vTree * 0.35) * (1.0 - fl * 0.6) * (1.0 - uFreezeL);
