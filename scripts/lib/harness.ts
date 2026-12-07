@@ -89,12 +89,16 @@ export async function shot(browser: Browser, base: string, o: ShotOpts): Promise
   if (!o.bare) await page.evaluate((a) => {
     const s = (window as unknown as { __slope: Record<string, any> }).__slope;
     const c = s.renderer.controls;
+    // 0.10.2: the player zoom cap is max(4, size / 8) (8 on a 64 map), so every shot asking for zoom 9, 11, 22 silently got the SAME framing (zoomBy clamps). Shots lift the cap; the game is untouched.
+    c.maxZoom = Math.max(c.maxZoom, 64);
     if (a.target && a.target !== 'lodge') { const [x, z] = a.target.split(',').map(Number); c.target.set(x, 0, z); }
     else if (a.target === 'lodge') { const b = s.buildings.all().find((q: any) => q.type === 'baseLodge'); if (b) { const g = s.buildingsView.get(b.id); c.target.set(b.x + b.w / 2, g ? g.position.y : 0, b.y + b.h / 2); } }
     if (a.zoom) { c.zoom = 1; c.zoomBy(a.zoom); }
     if (a.yaw !== undefined) c.yaw = a.yaw;
     if (a.hour !== undefined) { s.lighting.disableNight = false; }
+    if (a.zoom && Math.abs(c.zoom - a.zoom) > 1e-6) (window as any).__harnessZoomWarn = `requested ${a.zoom}, got ${c.zoom}`; // self-check: a clamped zoom is reported, never silent
   }, { target: o.target ?? '', zoom: o.zoom, yaw: o.yaw, hour: o.hour });
+  if (!o.bare) { const zw = await page.evaluate(() => (window as any).__harnessZoomWarn); if (zw) logs.push(`[harness] zoom clamped: ${zw}`); }
   if (o.hour !== undefined && !o.bare) await page.evaluate((hh) => { (window as any).__slope.setHour(hh); }, o.hour);
   if (o.pre) await page.evaluate(o.pre);
   if (o.ticks) { // advance the sim headlessly (guests spawn, queue, ski) before shooting
