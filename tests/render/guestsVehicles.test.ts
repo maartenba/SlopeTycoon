@@ -148,7 +148,7 @@ describe('GuestRenderer batches', () => {
   };
   it('stays within the draw-call budget and routes guests to gear batches', () => {
     const { r } = mk();
-    expect(r.group.children.length).toBe(GUEST_DRAW_CALLS + GEAR_COUNT); // + the (normally hidden) near-LOD batches, drawn only by ground cameras
+    expect(r.group.children.length).toBe(GUEST_DRAW_CALLS + GEAR_COUNT + 1); // 0.10.1: + the air shadow disc (hidden unless a freestyler is airborne), + the (normally hidden) near-LOD batches, drawn only by ground cameras
     expect(GUEST_DRAW_CALLS).toBeLessThanOrEqual(12);
     r.update(0.5, 20);
     const c = r.batchCounts();
