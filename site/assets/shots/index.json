@@ -1654,12 +1654,12 @@
    {
     "w": 640,
     "file": "snow-park-640.webp",
-    "bytes": 29090
+    "bytes": 25966
    },
    {
     "w": 1280,
     "file": "snow-park-1280.webp",
-    "bytes": 56618
+    "bytes": 47838
    }
   ]
  },
@@ -1670,12 +1670,12 @@
    {
     "w": 640,
     "file": "race-course-640.webp",
-    "bytes": 29822
+    "bytes": 29502
    },
    {
     "w": 1280,
     "file": "race-course-1280.webp",
-    "bytes": 61692
+    "bytes": 60884
    }
   ]
  },
