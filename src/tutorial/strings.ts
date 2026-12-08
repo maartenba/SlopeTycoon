@@ -132,7 +132,7 @@ export const STRINGS = {
   'step.rental.show': 'Beside the road near the lodge.',
 
   'step.speed.title': 'Control time',
-  'step.speed.text': 'Use the speed buttons (or `Space`, `+`, `-`) to set **3×** and then **pause**. While paused you can still build and inspect. Try both, then press play again.',
+  'step.speed.text': 'Use the speed buttons (or `Space`, `+`, `-`, or `0` to `3` when no drawer is open) to set **3×** and then **pause**. While paused you can still build and inspect. Try both, then press play again.',
   'step.speed.show': 'The speed controls are in the top-right column.',
 
   'step.guests.title': 'Wait for guests',
