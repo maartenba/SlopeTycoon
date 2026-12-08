@@ -71,6 +71,7 @@ The shelf header shows `n / 49` and `points / 125`. Hidden achievements (4) read
 | 43 | `concert-night` | Concert night | Common | any | fact |  | Host a Mountain Concert. |
 | 44 | `scenic-route` | Scenic route | Notable | any | fact |  | Have hikers reach three different viewpoints, treehouses or suspension bridges. |
 | 45 | `green-travel` | Green travel | Notable | any | fact |  | A quarter of the guests in your resort (30 or more) came by train. |
+| 46a | `first-tracks` | First tracks | Notable | any | fact |  | Have fifty skiers on the lifts in the first hour of a powder morning (weather stories, 0.11.0). |
 | 46 | `powder-day` | Powder day | Notable | any | fact |  | Run Powder Hounds on a powder day. |
 | 47 | `luxury-suite` | Suite life | Notable | any | fact |  | Fill ten suites of your Luxury Hotel at once. |
 | 48 | `summer-share` | Summer share | Rare | career | fact |  | Earn a quarter of a full year's income in summer. |

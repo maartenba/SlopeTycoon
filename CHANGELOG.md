@@ -4,6 +4,15 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Highlights
+
+- **Powder mornings**: after a heavy snowfall the next clear morning is a powder morning. More guests come, and the first skiers on the lifts pay a little extra for first tracks. New trophy: First tracks.
+- **A thaw has a reason**: in a warm spell the thin low parts of runs close as "Thaw" and reopen when it cools. Snowmaking that has built a base keeps a run open.
+- **Avalanche danger on pistes**: an uncovered run at high danger is closed until it settles. A Patrol Hub covering the run means it is never held, and its slopes are blasted at night.
+- **Wind holds**: on a stormy-snow day the high chairs and gondolas stop for a few hours around midday while the lower lifts and T-bars run. Guests head for the lodge and the spa. A clear day after it is a bluebird day.
+
+Added: `WeatherStories` (`src/sim/weather/WeatherStories.ts`, numbers in `src/config/weatherStories.ts`, `docs/weather-events.md`), save module `weatherStories` v1 (older saves load with no story), `OpenStatus.clearClosures`, `Weather.spell`, a `windHold` hook in `LiftOps`, four Rudi tips, the *First tracks* achievement, story lines in the Events panel, `npm run analysis:weather` (economy guard, +-5 % per seed and year) and `npm run weather:sanity`. Booked race days and Park Jams that an avalanche hold keeps closed move one day later (or are refunded with a news line). Balance: the staff / bot goldens and the year-report snapshot were re-recorded on purpose (`docs/balance.md` "0.11.0 weather stories"). Deviations: festivals are not moved (a running concert keeps its gondola, so no hold reaches one); the powder happiness is a one-off cheer for every guest, not per ungroomed run; the story arrivals only run with `autoEvents`.
+
 ## [0.10.3] - 2026-12-08 (pre-release)
 
 ### Highlights

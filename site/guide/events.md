@@ -64,6 +64,16 @@ You are not alone in the valley. Two or three **neighbouring resorts** compete f
 - The news mentions it only when the leader changes.
 - The **year report** has a **The region** row: how you ranked and a bar for each resort.
 
+### Weather stories
+
+The winter weather now tells small stories. Each one shows as a line under **On now** in the Events calendar and as one news item.
+
+- **Powder morning**: the clear morning after a heavy snowfall brings about 10 % more guests, and the skiers on the lifts in the first hour pay a little extra for **first tracks**. Leave a run ungroomed for them. (Trophy: *First tracks*.)
+- **Thaw**: in a warm spell the thin low parts of runs close as **Thaw** and reopen when it cools. Snowmaking that has built a base keeps a run open, so leave it on Auto.
+- **Avalanche danger**: an uncovered piste at high danger is closed until it settles, and **cannot be opened anyway**. A [Patrol Hub](page:operations) covering the run means it is never held, and its slopes are blasted at night. A race or Park Jam that this keeps closed moves one day later, or the fee is refunded.
+- **Wind hold**: on some stormy-snow days the high chairs and gondolas stop from 10:00 to about 14:00. Lower lifts and T-bars keep running and guests fill the lodge and the spa.
+- **Bluebird**: the first clear day after a wind hold or an avalanche closure is a little busier.
+
 ### Facilities
 
 The rating's **Facilities** bar is worth 6 % of your score and measures comfort: how few guests are desperate for a toilet (45 %), how well toilets cover the open pistes (25 %) and the Base Lodge (15 %), and how many blocks you have per guest, about one per 40 (15 %). The panel's hint says what to fix: *Build toilets near the village and the busy pistes*, *Toilets are overrun: add more* and so on. The other bars were scaled down a little to make room (see [Guests & seasons](page:guests-seasons) for the need itself).

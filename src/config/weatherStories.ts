@@ -14,7 +14,7 @@ export const STORY = {
     pendingDays: 2,
     /** At least this many days between two powder mornings. */
     cooldownDays: 7,
-    arrivalMult: 1.12,
+    arrivalMult: 1.10,
     /** One-off happiness lift of every guest on the powder morning. */
     cheer: 0.04,
     /** First tracks: boardings before `untilHour` pay `perRider` extra, capped per morning. */
@@ -24,7 +24,7 @@ export const STORY = {
   thaw: {
     startAnomaly: 4, startDays: 2, endAnomaly: 2, minDays: 2, maxDays: 6,
     /** Closure of the lowest third of a run: below the snowline + this many metres and thinner than `minDepth`. */
-    snowlineMarginM: 100, lowFraction: 1 / 3, minDepth: 0.3,
+    snowlineMarginM: 100, lowFraction: 1 / 3, minDepth: 0.2,
     /** Thaw days per winter at most. */
     perWinter: 10,
     happiness: 0.03,

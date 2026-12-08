@@ -12,63 +12,63 @@ import { makeResort, run } from '../game/harness';
  * (fill 1, no wages, factor 1). New modules (`staff`, `staffUpgrades`, `events`, `stories`, `rivals`, `energy`) are excluded.
  */
 const GOLDEN_STARTER: Record<string, string> = {
-  'core': '10916f25',
+  'core': '1c3f38fc',
   'config': '0c4169f7',
   'grid': 'faf291c3',
   'props': 'f326a89f',
   'networks': '4854bb95',
   'buildings': 'defd0fcb',
-  'lifts': 'bc63fbf1',
+  'lifts': '9b8c1f51',
   'cond': 'ba97dd7b',
   'names': '323feaff',
-  'nature': 'bb2d08cc',
-  'leavers': 'd914b55c',
+  'nature': 'b432cabf',
+  'leavers': 'f6d6db07',
   'sys.clock': '77074ba4',
   'sys.season': '757e0fce',
   'sys.weather': '00f02232',
-  'sys.spawner': 'e3094b4b',
-  'sys.guests': 'f2d2a296',
-  'sys.attractions': '1edd725d',
-  'sys.economy': '2fb2aac7',
-  'sys.rating': '8b98906e',
-  'sys.ops': 'c298a226',
-  'families': 'd31d3e1a',
+  'sys.spawner': '862c8452',
+  'sys.guests': '359b3cf4',
+  'sys.attractions': 'd19962c3',
+  'sys.economy': 'd0cbab0c',
+  'sys.rating': '84033233',
+  'sys.ops': 'b0f45c9a',
+  'families': '4a87e633',
   'openStatus': 'f48290d9',
   'sessionMeta': '77074ba4',
-  'goals': 'f3fffe7a',
+  'goals': '211ee26d',
   'yearReports': 'e696b440',
   'advisor': 'ca063e92',
   'progression': 'b8977d94',
   'scenario': '77074ba4'
 };
 const GOLDEN_BOT: Record<string, string> = {
-  'core': '5894d030',
+  'core': '12864897',
   'config': 'd9813cdd',
   'grid': '410860f8',
   'props': 'f0f8b114',
   'networks': '7e224f7e',
   'buildings': 'a0aaa356',
-  'lifts': '1cd7bb7d',
+  'lifts': 'e609857a',
   'cond': 'd91eca6f',
   'names': '21b69d9a',
-  'nature': '2a1f9e59',
-  'leavers': '7793267a',
+  'nature': 'af28f2c5',
+  'leavers': '5880b90e',
   'sys.clock': '77074ba4',
   'sys.season': '757e0fce',
   'sys.weather': '571f0cde',
-  'sys.spawner': 'ea657d80',
-  'sys.guests': '00155c2b',
-  'sys.attractions': 'dd30e042',
-  'sys.economy': '88c9a90c',
-  'sys.rating': '37ee202f',
-  'sys.ops': '4e731f49',
-  'families': '3d9db6fc',
+  'sys.spawner': 'faf654ac',
+  'sys.guests': 'e38cf02c',
+  'sys.attractions': '12d3b603',
+  'sys.economy': '287ed909',
+  'sys.rating': 'f61ceff1',
+  'sys.ops': '8f126c95',
+  'families': 'cddacca1',
   'openStatus': 'f48290d9',
-  'sessionMeta': '287e86b5',
-  'goals': '23144cbd',
-  'yearReports': 'ec0cc00a',
+  'sessionMeta': 'b0b971aa',
+  'goals': '699746c8',
+  'yearReports': 'd17b4291',
   'advisor': 'ca063e92',
-  'progression': '40e36cb4',
+  'progression': '016993a5',
   'scenario': '77074ba4'
 };
 // RE-RECORDED (M7.1 economy pass, docs/balance.md "M7.1 re-record": the souvenir-stop score 0.2 -> 0.45 so a Shop earns (it earned ~$50 a year); money 233115.57 -> 234121.49 (+0.4 %); the Shuttle Bus Depot / Apres-Ski Bar / Wind Turbine changes never touch this bot).
@@ -96,8 +96,8 @@ const GOLDEN_BOT: Record<string, string> = {
 // RE-RECORDED (Phase 6 polish: Senior guests walk at 0.75x on foot (`SENIOR_WALK`), plus the rental stock / zoo feeding / lamp changes that the plain bot never triggers; docs/balance.md "Phase 6 polish check"). Money 232186.6 -> 233115.57 (+0.4%). The new `rental` save keys are written only after a shortage, so nothing else moved.
 // RE-RECORDED (M7.2: restaurants keep a moving average of guests served per day in their stats, `AttractionStats.age / servedMark / recent`, for the food.surplus advice). ONLY the `sys.attractions` part moved (it hashes the stats); every other part and the bot money 234121.49 are byte-identical (docs/balance.md "M7.2").
 
-// RE-RECORDED (0.11.0 weather stories: powder mornings and thaws change arrivals; docs/balance.md "0.11.0 weather stories"). Money 234121.49 -> 230287.27.
-const GOLDEN_BOT_MONEY = 230287.27;
+// RE-RECORDED (0.11.0 weather stories: powder mornings and thaws change arrivals; docs/balance.md "0.11.0 weather stories"). Money 234121.49 -> 234653.68.
+const GOLDEN_BOT_MONEY = 234653.68;
 
 const withoutNew = (parts: Record<string, string>): Record<string, string> => { const p = { ...parts }; delete p['staff']; delete p['staffUpgrades']; delete p['events']; delete p['weatherStories']; delete p['stories']; delete p['rivals']; delete p['runs']; delete p['energy']; return p; };
 

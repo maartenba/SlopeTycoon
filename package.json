@@ -107,6 +107,7 @@
     "m74:sanity": "vite-node scripts/m74-sanity.ts",
     "schirmbar:sanity": "vite-node scripts/schirmbar-sanity.ts",
     "chapel:sanity": "vite-node scripts/chapel-sanity.ts",
+    "weather:sanity": "vite-node scripts/weather-sanity.ts",
     "spa:sanity": "vite-node scripts/spa-sanity.ts",
     "race:sanity": "vite-node scripts/race-sanity.ts",
     "park:sanity": "vite-node scripts/park-sanity.ts",
