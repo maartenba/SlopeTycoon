@@ -63,6 +63,9 @@ const ecoCase = (s: Sim, score: number): void => {
 const parkAll = (s: Sim): void => { s.progression.unlockAll = true; guests(s, 20); s.park.reasonFor = () => null; }; // every run can be a park (the 64 maps' runs are short)
 const wornPark = (s: Sim, shape: number): void => { parkAll(s); const id = s.names.pisteId(mainRun(s)); s.runSettings.setPark(id, true); const d = s.game.date.year * 180 + s.game.date.day; s.park.load({ shape: [[id, shape]], stamp: [[id, d]], laps: [], total: 5, tricks: 10, day: d, today: 1 }); };
 const shortRun = (s: Sim): void => { const run = mainRun(s); s.race.nearMiss = () => ({ run: { ...run, dropM: 46 }, mtb: false }); };
+/** Weather stories (0.11.0): start a story by hand (no weather needed). */
+const story = (s: Sim, id: 'powder' | 'thaw' | 'avalanche' | 'wind', keys?: number[]): void => { const d = s.game.date.year * 180 + s.game.date.day; s.weatherStories.active.push({ id, start: d, until: d + 1, ...(keys ? { keys } : {}) }); };
+const allGroomed = (s: Sim, on: boolean): void => { (s.ops.quality as unknown as { at: (i: number) => number }).at = () => (on ? 2 : 1); };
 const CASES: Case[] = [
   { id: 'queue.long', cheap: true, trigger: (s) => { s.guestSim.queues.waitTicks = () => 40; }, calm: (s) => { s.guestSim.queues.waitTicks = () => 3; } },
   { id: 'lift.idle', trigger: (s) => { guests(s, 25); const l = s.lifts.all()[0]!; const c = { ...l, id: 99, ops: { ...l.ops!, ageDays: 9 }, riders: { total: 0, perHour: 0 } }; const a = { ...l, ops: { ...l.ops!, ageDays: 9 }, riders: { total: 90, perHour: 90 } }; s.lifts.all = () => [a, c] as never; }, calm: (s) => { guests(s, 25); const l = s.lifts.all()[0]!; const c = { ...l, id: 99, ops: { ...l.ops!, ageDays: 9 }, riders: { total: 90, perHour: 90 } }; s.lifts.all = () => [{ ...l, ops: { ...l.ops!, ageDays: 9 }, riders: { total: 90, perHour: 90 } }, c] as never; } },
@@ -77,6 +80,10 @@ const CASES: Case[] = [
   // Backcountry (Phase 6 Task 32): an open route with no patrol cover / a route kept open at danger 4+ by the override
   { id: 'backcountry.patrol', cheap: true, trigger: (s) => { paintBackcountryRoute(s); s.cond.skiOpen.fill(1); s.coverage.map('patrol').fill(0); s.backcountry.refresh(); }, calm: (s) => { s.backcountry.refresh(); } },
   { id: 'backcountry.risky', cheap: true, trigger: (s) => { const t = paintBackcountryRoute(s); s.cond.skiOpen.fill(1); for (const i of t) s.safety.avalanche.inst[i] = 2.5; s.backcountry.refresh(); s.backcountry.setGlobalOverride(true); }, calm: (s) => { s.backcountry.refresh(); } },
+  { id: 'weather.powder.groom', trigger: (s) => { story(s, 'powder'); allGroomed(s, true); }, calm: (s) => { story(s, 'powder'); allGroomed(s, false); } },
+  { id: 'weather.thaw.snowmaking', trigger: (s) => { story(s, 'thaw'); s.ops.snowmaking.setMode('off'); const b = s.buildings.all().find((x) => x.type === 'baseLodge')!; s.buildings.all().push({ ...b, id: 9999, type: 'snowCannon', active: true } as never); }, calm: (s) => { story(s, 'thaw'); s.ops.snowmaking.setMode('on'); } },
+  { id: 'weather.avalanche.patrol', trigger: (s) => { story(s, 'avalanche', [s.names.pisteId(mainRun(s))]); }, calm: () => {} },
+  { id: 'weather.wind.lowlift', trigger: (s) => { story(s, 'wind'); }, calm: () => {} },
   { id: 'toilets.none', trigger: (s) => { guests(s, 14); removeTypes(s, 'toilets'); } },
   { id: 'storm.signs', cheap: true, trigger: (s) => { guests(s, 12); s.weather.current.kind = 'storm'; } },
   { id: 'school.none', trigger: (s) => { removeTypes(s, 'skiSchoolHQ'); setFamilies(s, 9); }, calm: (s) => { setFamilies(s, 9); } },

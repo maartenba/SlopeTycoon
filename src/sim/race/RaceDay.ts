@@ -11,7 +11,7 @@ import { fmtTime, type CourseInfo } from './RaceCourse';
  * Everything that matters is saved in the `raceCourse` module (bookings, the running session, results, sponsors, the bonus): a save in the middle of a race reloads identically.
  * Nothing is drawn from a shared RNG (the times are hashes), and a world without a booking or a World Cup serialises to null (hashes of such worlds are unchanged).
  */
-export interface RaceBooking { course: number; day: number }
+export interface RaceBooking { course: number; day: number; /** Moved one day later by a weather hold (once). */ moved?: boolean }
 export interface RaceResult { day: number; course: number; name: string; kind: RaceKind; winnerMs: number; winner: string; field: number; spectators: number; sponsor: string | null; earned: number }
 export interface RaceSession { /** a downhill course (summer, 0.8.2); absent = a ski course */ mtb?: boolean; kind: RaceKind; course: number; day: number; name: string; difficulty: number; quality: number; field: number; sponsor: string | null; spectators: number[] }
 export interface RaceDaySaved {
@@ -46,6 +46,8 @@ export interface RaceDayDeps {
   /** The race is over: the spectators are hungry now. */
   fed(ids: readonly number[]): void;
   news(msg: string): void;
+  /** Weather stories (0.11.0): an avalanche hold keeps this course closed (the booking moves one day later, once). */
+  held?(c: CourseInfo): boolean;
   /** A Park Jam day (0.9.1) is booked, running or held in the Monday-Sunday week starting at `weekStart`: race days and jams share ONE event day a week. */
   jamInWeek?(weekStart: number): boolean;
 }
@@ -177,6 +179,17 @@ export class RaceDay {
       kind = 'club';
       c = this.d.courses().find((x) => x.id === booking.course);
       this.bookings = this.bookings.filter((b) => b !== booking); this.version++;
+      if (c && c.valid && !c.open && this.d.held?.(c)) {
+        const nd = t + 1;
+        if (!booking.moved && RACE_DAY.weekdays.includes(this.d.weekday(nd)) && this.d.inSeason(nd, c.mtb) && !this.d.worldCupOn(nd) && !this.bookings.some((b) => b.day === nd)) {
+          this.bookings.push({ course: booking.course, day: nd, moved: true }); this.bookings.sort((a, b) => a.day - b.day);
+          this.d.news(`Avalanche danger keeps ${this.d.courseName(c)} closed: the race moves one day later.`);
+          return;
+        }
+        this.d.refund(RACE_DAY.cost);
+        this.d.news(`Avalanche danger keeps ${this.d.courseName(c)} closed and the race cannot move to another day. The fee is refunded.`);
+        return;
+      }
       if (!c || !c.valid || !c.open) {
         this.d.refund(RACE_DAY.cost);
         this.d.news(`${RACE_DAY.reasons.cancelled}${c ? ` (${this.d.courseName(c)} is ${c.valid ? 'closed' : 'inactive'})` : ''}. The fee is refunded.`);

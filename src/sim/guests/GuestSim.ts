@@ -401,6 +401,9 @@ export class GuestSim {
     },
   };
 
+  /** A wind hold is on (weather stories, 0.11.0): guests avoid the high trails and lean towards the spa (set by createSim each hour; derived, not saved). */
+  windy = false;
+
   update(state: GameState, tick: number): void {
     const s = this.store, rng = state.rng, w = this.world;
     this.tick = tick; this.rng = rng;
@@ -426,8 +429,8 @@ export class GuestSim {
     this.decider.photoDay = this.photoToday(state, w.weather().kind);
     const photoLeave = this.decider.photoDay.sunset + PHOTO.photoStay; // photographers stay for the evening light (when there is some)
     this.curPhotoLeave = photoLeave;
-    this.decider.leaveHour = leaveHour; this.decider.stormy = w.weather().kind === 'storm';
-    this.decider.snowy = ['snow', 'heavySnow', 'storm'].includes(w.weather().kind) ? 1 : 0;
+    this.decider.leaveHour = leaveHour; this.decider.stormy = w.weather().kind === 'storm' || this.windy;
+    this.decider.snowy = ['snow', 'heavySnow', 'storm'].includes(w.weather().kind) || this.windy ? 1 : 0;
 
     for (let i = 0; i < s.limit; i++) {
       if (!s.alive[i]) continue;

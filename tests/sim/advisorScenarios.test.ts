@@ -76,6 +76,9 @@ interface Scenario {
 /** The next hourly tick (every rule runs hourly). */
 const reeval = (s: Sim): string[] => hour(s);
 
+const wxStory = (s: Sim, id: 'powder' | 'thaw' | 'avalanche' | 'wind', keys?: number[]): void => { const d = s.game.date.year * 180 + s.game.date.day; s.weatherStories.active.push({ id, start: d, until: d + 1, ...(keys ? { keys } : {}) }); };
+const wxEnd = (s: Sim): void => { s.weatherStories.active.length = 0; };
+const allGroomed = (s: Sim, on: boolean): void => { (s.ops.quality as unknown as { at: (i: number) => number }).at = () => (on ? 2 : 1); };
 const SCENARIOS: Scenario[] = [
   {
     id: 'queue.long',
@@ -528,6 +531,26 @@ const SCENARIOS: Scenario[] = [
       { name: 'the danger falls (blasting and settling)', apply: (s) => { for (const r of s.backcountry.routes()) for (const t of r.tiles) s.safety.avalanche.inst[t] = 0; s.backcountry.refresh(); } },
       { name: 'the route is erased', apply: (s) => { const n = s.size; for (const r of s.backcountry.routes()) for (const t of r.tiles) s.networks.unpaint(Layer.Backcountry, t % n, (t / n) | 0); } },
     ],
+  },
+  {
+    id: 'weather.powder.groom',
+    setup: (s) => { wxStory(s, 'powder'); allGroomed(s, true); },
+    fixes: [{ name: 'a run is left ungroomed', apply: (s) => { allGroomed(s, false); } }, { name: 'the powder morning is over', apply: wxEnd }, { name: 'a second story ends it', apply: wxEnd }],
+  },
+  {
+    id: 'weather.thaw.snowmaking',
+    setup: (s) => { wxStory(s, 'thaw'); s.ops.snowmaking.setMode('off'); s.buildings.all().push({ ...s.buildings.all()[0]!, id: 9999, type: 'snowCannon', active: true } as never); },
+    fixes: [{ name: 'snowmaking is switched on', apply: (s) => { s.ops.snowmaking.setMode('on'); } }, { name: 'the thaw ends', apply: wxEnd }, { name: 'snowmaking auto', apply: (s) => { s.ops.snowmaking.setMode('auto'); } }],
+  },
+  {
+    id: 'weather.avalanche.patrol',
+    setup: (s) => { wxStory(s, 'avalanche', [s.names.pisteId(mainRun(s))]); },
+    fixes: [{ name: 'the hold ends', apply: wxEnd }, { name: 'the run settles', apply: wxEnd }, { name: 'the hold is lifted', apply: wxEnd }],
+  },
+  {
+    id: 'weather.wind.lowlift',
+    setup: (s) => { wxStory(s, 'wind'); },
+    fixes: [{ name: 'the wind drops', apply: wxEnd }, { name: 'the day ends', apply: wxEnd }, { name: 'the hold is over', apply: wxEnd }],
   },
   {
     id: 'tour.quad', daily: true,

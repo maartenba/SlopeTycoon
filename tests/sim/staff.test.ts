@@ -12,61 +12,61 @@ import { makeResort, run } from '../game/harness';
  * (fill 1, no wages, factor 1). New modules (`staff`, `staffUpgrades`, `events`, `stories`, `rivals`, `energy`) are excluded.
  */
 const GOLDEN_STARTER: Record<string, string> = {
-  'core': '403025bb',
+  'core': '10916f25',
   'config': '0c4169f7',
   'grid': 'faf291c3',
   'props': 'f326a89f',
   'networks': '4854bb95',
   'buildings': 'defd0fcb',
-  'lifts': '8497e193',
+  'lifts': 'bc63fbf1',
   'cond': 'ba97dd7b',
   'names': '323feaff',
-  'nature': '841b25c8',
-  'leavers': 'f6d6db07',
+  'nature': 'bb2d08cc',
+  'leavers': 'd914b55c',
   'sys.clock': '77074ba4',
   'sys.season': '757e0fce',
   'sys.weather': '00f02232',
-  'sys.spawner': 'a65780b0',
-  'sys.guests': 'bd23bf57',
-  'sys.attractions': '099d0407',
-  'sys.economy': '784298e1',
-  'sys.rating': 'c271823d',
-  'sys.ops': 'faf8607b',
-  'families': '2572889a',
+  'sys.spawner': 'e3094b4b',
+  'sys.guests': 'f2d2a296',
+  'sys.attractions': '1edd725d',
+  'sys.economy': '2fb2aac7',
+  'sys.rating': '8b98906e',
+  'sys.ops': 'c298a226',
+  'families': 'd31d3e1a',
   'openStatus': 'f48290d9',
   'sessionMeta': '77074ba4',
-  'goals': 'e404251f',
+  'goals': 'f3fffe7a',
   'yearReports': 'e696b440',
   'advisor': 'ca063e92',
   'progression': 'b8977d94',
   'scenario': '77074ba4'
 };
 const GOLDEN_BOT: Record<string, string> = {
-  'core': '74ad4045',
+  'core': '5894d030',
   'config': 'd9813cdd',
   'grid': '410860f8',
   'props': 'f0f8b114',
   'networks': '7e224f7e',
   'buildings': 'a0aaa356',
-  'lifts': 'b953947b',
+  'lifts': '1cd7bb7d',
   'cond': 'd91eca6f',
   'names': '21b69d9a',
-  'nature': '5afb53b9',
-  'leavers': '80cef969',
+  'nature': '2a1f9e59',
+  'leavers': '7793267a',
   'sys.clock': '77074ba4',
   'sys.season': '757e0fce',
   'sys.weather': '571f0cde',
-  'sys.spawner': '967488f8',
-  'sys.guests': 'dd96c778',
-  'sys.attractions': 'b13bea25',
-  'sys.economy': 'eba0c4bc',
-  'sys.rating': '8809dc75',
-  'sys.ops': '6b54f4a8',
-  'families': '5527e9a1',
+  'sys.spawner': 'ea657d80',
+  'sys.guests': '00155c2b',
+  'sys.attractions': 'dd30e042',
+  'sys.economy': '88c9a90c',
+  'sys.rating': '37ee202f',
+  'sys.ops': '4e731f49',
+  'families': '3d9db6fc',
   'openStatus': 'f48290d9',
-  'sessionMeta': '084f990a',
-  'goals': '7199ac40',
-  'yearReports': '06deae66',
+  'sessionMeta': '287e86b5',
+  'goals': '23144cbd',
+  'yearReports': 'ec0cc00a',
   'advisor': 'ca063e92',
   'progression': '40e36cb4',
   'scenario': '77074ba4'
@@ -96,9 +96,10 @@ const GOLDEN_BOT: Record<string, string> = {
 // RE-RECORDED (Phase 6 polish: Senior guests walk at 0.75x on foot (`SENIOR_WALK`), plus the rental stock / zoo feeding / lamp changes that the plain bot never triggers; docs/balance.md "Phase 6 polish check"). Money 232186.6 -> 233115.57 (+0.4%). The new `rental` save keys are written only after a shortage, so nothing else moved.
 // RE-RECORDED (M7.2: restaurants keep a moving average of guests served per day in their stats, `AttractionStats.age / servedMark / recent`, for the food.surplus advice). ONLY the `sys.attractions` part moved (it hashes the stats); every other part and the bot money 234121.49 are byte-identical (docs/balance.md "M7.2").
 
-const GOLDEN_BOT_MONEY = 234121.49;
+// RE-RECORDED (0.11.0 weather stories: powder mornings and thaws change arrivals; docs/balance.md "0.11.0 weather stories"). Money 234121.49 -> 230287.27.
+const GOLDEN_BOT_MONEY = 230287.27;
 
-const withoutNew = (parts: Record<string, string>): Record<string, string> => { const p = { ...parts }; delete p['staff']; delete p['staffUpgrades']; delete p['events']; delete p['stories']; delete p['rivals']; delete p['runs']; delete p['energy']; return p; };
+const withoutNew = (parts: Record<string, string>): Record<string, string> => { const p = { ...parts }; delete p['staff']; delete p['staffUpgrades']; delete p['events']; delete p['weatherStories']; delete p['stories']; delete p['rivals']; delete p['runs']; delete p['energy']; return p; };
 
 describe('staff: Auto is bit-identical to the pre-staff game (golden hash)', () => {
   it('starter resort, 64 / seed 1 / mid-winter, 3 days', () => {

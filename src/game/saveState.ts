@@ -156,6 +156,8 @@ export const SAVE_MODULES: SaveModule[] = [
   { key: 'staffUpgrades', version: 1, serialize: (sim) => sim.staffUpgrades.serialize(), load: (sim, d) => sim.staffUpgrades.load(d), reset: (sim) => sim.staffUpgrades.reset() },
   // Events calendar: booked festivals, critic schedule / review effect, powder day (M5.4 Task 21). Additive: old saves have none -> nothing booked.
   { key: 'events', version: 1, serialize: (sim) => sim.events.serialize(), load: (sim, d) => sim.events.load(d), reset: (sim) => sim.events.reset() },
+  // Weather stories (0.11.0): active stories, per-winter counts, the powder / bluebird bookkeeping. `null` (left out of stateHash) until the first weather day has rolled. Additive: old saves have none.
+  { key: 'weatherStories', version: 1, omitWhenNull: true, serialize: (sim) => sim.weatherStories.serialize(), load: (sim, d) => sim.weatherStories.load(d), reset: (sim) => sim.weatherStories.reset() },
   // Story guests: active wishes, counters, own RNG, pin (M5.4 Task 22). Additive: old saves have none -> no stories yet.
   { key: 'stories', version: 1, serialize: (sim) => sim.stories.serialize(), load: (sim, d) => sim.stories.load(d), reset: (sim) => sim.stories.reset() },
   // Rival resorts + yearly accumulators + sustainability tracker + tree counters (M5.4 Task 23). Additive: old saves have none -> fresh rivals from the seed, counters 0.

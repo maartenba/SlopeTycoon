@@ -25,7 +25,7 @@ import { FallingLeaves } from '@/render/FallingLeaves';
 import { NatureView } from '@/render/NatureView';
 import { PettingZooView } from '@/render/PettingZooView';
 import { VillageDecor } from '@/render/VillageDecor';
-import { buildEventsView } from '@/ui/eventsFormat';
+import { buildEventsView, storyRows } from '@/ui/eventsFormat';
 import { maintDate } from '@/ui/maintFormat';
 import { generatorLines, greenLines, ecoLines, type EnergyOps } from '@/ui/energyFormat';
 import { openEcoProgramme } from '@/ui/ecoPanel';
@@ -1460,7 +1460,7 @@ try {
         if (streamClsSeen !== sim.flow.version) { streamClsSeen = sim.flow.version; streamCls.clear(); for (const w of waterways(terrainInfo.streams, sim.rivers.rivers)) { const f = tbl.get(w.id); w.path.forEach((p, i) => streamCls.set(p.y * 65536 + p.x, f?.cls[i] ?? 1)); } }
         return streamCls.get(y * 65536 + x) ?? 1;
       },
-      env: () => ({ iceFrozen: sim.flow.frozen, season: seasonOf(game.date), weather: weather.current.kind, hour: currentHour(), wind: weather.current.wind, ...sunTimes(game.date.day), guests: guestSim.store.count, festival: sim.events.active().length > 0 }),
+      env: () => ({ iceFrozen: sim.flow.frozen, season: seasonOf(game.date), weather: weather.current.kind, hour: currentHour(), wind: sim.weatherStories.windy() ? Math.max(weather.current.wind, 0.7) : weather.current.wind, ...sunTimes(game.date.day), guests: guestSim.store.count, festival: sim.events.active().length > 0 }),
     },
   });
 } catch (err) { if (!DEMO) console.warn('[audio] disabled:', err); }
@@ -2621,7 +2621,7 @@ if (ui && !DEMO) {
   const mktPanel = el('st-marketing');
   const evPanel = el('st-events');
   evPanel.bind({
-    view: () => { const v = buildEventsView(sim.events, game.date.year * DAYS_PER_YEAR + game.date.day, game.money, { raceDay: sim.raceDay, courses: sim.race.courses(), courseName: (c) => sim.courseName(c), jam: { parkJam: sim.parkJam, parks: sim.park.parks(), parkName: (p) => sim.parkName(p) } }), bd = sim.visitor.buzzDaysLeft(); return bd > 0 ? { ...v, buzz: { text: `Mountain buzz +10% visitors (${bd} day${bd === 1 ? '' : 's'} left)` } } : v; },
+    view: () => { const v = buildEventsView(sim.events, game.date.year * DAYS_PER_YEAR + game.date.day, game.money, { raceDay: sim.raceDay, courses: sim.race.courses(), courseName: (c) => sim.courseName(c), jam: { parkJam: sim.parkJam, parks: sim.park.parks(), parkName: (p) => sim.parkName(p) } }), bd = sim.visitor.buzzDaysLeft(); v.running = [...v.running, ...storyRows(sim.weatherStories.lines(), game.date.year * DAYS_PER_YEAR + game.date.day, game.date.year)]; return bd > 0 ? { ...v, buzz: { text: `Mountain buzz +10% visitors (${bd} day${bd === 1 ? '' : 's'} left)` } } : v; },
     book: (id, start) => { const why = sim.events.blocker(id as FestivalId, start); if (why) return why; sim.events.book(id as FestivalId, start); analytics().track('festival_booked', { id }); toast(`${FESTIVAL_BY_ID[id as FestivalId].name} booked.`); refreshUi(); return null; },
     bookRace: (course, start) => { const why = sim.bookRaceDay(course, start); if (why) return why; toast(sim.race.courses().find((c) => c.id === course)?.mtb ? 'Downhill Race booked.' : 'Club Race booked.'); refreshUi(); return null; },
     bookJam: (id, start) => { const why = sim.bookParkJam(id, start); if (why) return why; toast('Park Jam day booked.'); refreshUi(); return null; },

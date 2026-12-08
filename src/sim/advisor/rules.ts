@@ -545,6 +545,24 @@ export const RULES: readonly Rule[] = [
     const n = c.sim.size;
     return r ? { id: 'backcountry.risky', severity: 'urgent', ...TEXT.backcountryRisky(r.danger), target: { x: r.top % n, y: (r.top / n) | 0 } } : null;
   }, true),
+  // Weather stories (docs/weather-events.md): one tip per story, each quiet without its story and its prerequisite.
+  rule('weather.powder.groom', 1, (c) => {
+    if (!c.sim.weatherStories.has('powder')) return null;
+    const q = c.sim.ops.quality; let n = 0, g = 0;
+    for (const r of c.sim.runList()) { if (!r.open) continue; for (const t of r.tileIdx) { n++; if (q.at(t) === 2) g++; } }
+    return n >= 30 && g / n >= 0.85 ? { id: 'weather.powder.groom', severity: 'info', ...TEXT.weatherPowderGroom(), panel: { drawer: 'pistes' } } : null;
+  }),
+  rule('weather.thaw.snowmaking', 2, (c) => {
+    if (!c.sim.weatherStories.has('thaw') || c.sim.ops.snowmaking.mode !== 'off' || !has(c.sim, 'snowCannon')) return null;
+    return { id: 'weather.thaw.snowmaking', severity: 'warn', ...TEXT.weatherThawSnowmaking(), panel: { drawer: 'ops' } };
+  }),
+  rule('weather.avalanche.patrol', 2, (c) => {
+    const a = c.sim.weatherStories.get('avalanche'); if (!a?.keys?.length) return null;
+    const r = c.sim.runList().find((x) => c.sim.weatherStories.holdsTiles(x.tileIdx));
+    const n = c.sim.size, t0 = r?.tileIdx[0];
+    return { id: 'weather.avalanche.patrol', severity: 'warn', ...TEXT.weatherAvalanchePatrol(r?.name ?? 'A run'), ...(t0 !== undefined ? { target: { x: t0 % n, y: (t0 / n) | 0 } } : {}), panel: { drawer: 'buildings', item: 'patrolHub' } };
+  }),
+  rule('weather.wind.lowlift', 1, (c) => (c.sim.weatherStories.has('wind') ? { id: 'weather.wind.lowlift', severity: 'info', ...TEXT.weatherWindLowLift(), panel: { drawer: 'ops' } } : null)),
   // Quad tours (docs/quads.md): a summer extra for a resort with a village and some roads. Optional, never urgent; the text says what it costs (noise, a little sustainability).
   rule('tour.quad', 1, (c) => {
     const sim = c.sim;

@@ -11,7 +11,7 @@ import type { ParkInfo } from './SnowPark';
  * features: nothing from a shared RNG), the park's sponsor (the race sponsor pool) pays a flat sum, and at 14:00 the winner and the score go into the news and the run inspector.
  * A running Snowboard Park Jam PROMOTION (a marketing campaign, not this event) adds a few riders and spectators. Saved with the `snowPark` module (v2).
  */
-export interface JamBooking { park: number; day: number }
+export interface JamBooking { park: number; day: number; /** Moved one day later by a weather hold (once). */ moved?: boolean }
 export interface JamResult { day: number; park: number; name: string; winner: string; score: number; field: number; spectators: number; sponsor: string | null; earned: number }
 export interface JamSession { park: number; day: number; name: string; field: number; shape: number; features: number; pipe: boolean; sponsor: string | null; spectators: number[] }
 export interface JamSaved { bookings?: JamBooking[]; session?: JamSession | null; results?: JamResult[]; sponsors?: Array<[number, string]>; /** Lifetime jams held (0.10.0, snowPark module v3). Written only when > 0; an older save loads with its `results` length. */ held?: number }
@@ -39,6 +39,8 @@ export interface ParkJamDeps {
   send(p: ParkInfo, n: number, taken: ReadonlySet<number>): number[];
   fed(ids: readonly number[]): void;
   news(msg: string): void;
+  /** Weather stories (0.11.0): an avalanche hold keeps this park closed (the booking moves one day later, once). */
+  held?(p: ParkInfo): boolean;
 }
 
 const mix = (a: number, b: number, c: number, d: number): number => {
@@ -130,6 +132,17 @@ export class ParkJam {
     const booking = this.bookings.find((b) => b.day === t); if (!booking) return;
     this.bookings = this.bookings.filter((b) => b !== booking); this.version++;
     const p = this.d.parks().find((x) => x.id === booking.park);
+    if (p && p.valid && !p.open && this.d.held?.(p)) {
+      const nd = t + 1;
+      if (!booking.moved && RACE_DAY.weekdays.includes(this.d.weekday(nd)) && this.d.inSeason(nd) && !this.d.worldCupOn(nd) && !this.bookings.some((b) => b.day === nd)) {
+        this.bookings.push({ park: booking.park, day: nd, moved: true }); this.bookings.sort((a, b) => a.day - b.day);
+        this.d.news(`Avalanche danger keeps ${this.d.parkName(p)} closed: the Park Jam moves one day later.`);
+        return;
+      }
+      this.d.refund(PARK.jam.cost);
+      this.d.news(`Avalanche danger keeps ${this.d.parkName(p)} closed and the Park Jam cannot move to another day. The fee is refunded.`);
+      return;
+    }
     if (!p || !p.valid || !p.open) {
       this.d.refund(PARK.jam.cost);
       this.d.news(`${PARK.jam.cancelled}${p ? ` (${this.d.parkName(p)} is ${p.valid ? 'closed' : 'inactive'})` : ''}. The fee is refunded.`);

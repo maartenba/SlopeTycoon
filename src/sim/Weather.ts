@@ -79,6 +79,8 @@ export class Weather {
   }
 
   get dayKey(): number { return this.lastDay; }
+  /** Today's warm / cold spell (deg C, read-only; the weather stories use it). */
+  get spell(): number { return this.anomaly; }
 
   /** Valley temperature at an hour of day (daily swing peaks around 15:00). */
   valleyTempAt(hour: number): number { return this.current.valleyT + TEMP_DAILY_SWING * Math.sin(((hour - 9) / 24) * Math.PI * 2); }

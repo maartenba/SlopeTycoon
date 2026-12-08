@@ -137,6 +137,13 @@ export class OpenStatus {
     this.evalPistes();
     this.evalLifts();
   }
+  /** Drop every closure with this reason (weather stories re-issue theirs daily). */
+  clearClosures(reason: string): void {
+    if (!this.closures.some((c) => c.reason === reason)) return;
+    this.closures = this.closures.filter((c) => c.reason !== reason);
+    this.evalPistes();
+    this.evalLifts();
+  }
   closureCount(): number { return this.closures.length; }
   private closureReason(tiles: readonly number[]): string | undefined {
     for (const c of this.closures) for (const t of tiles) if (c.tiles.has(t)) return c.reason;

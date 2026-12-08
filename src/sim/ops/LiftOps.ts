@@ -43,6 +43,8 @@ export interface LiftOpsDeps {
   serviceFactor?: () => { time: number; cost: number };
   /** Live absolute day (year x 180 + day) for read-only queries between ticks. */
   today?: () => number;
+  /** Weather stories (0.11.0): a derived wind hold on exposed chairs / gondolas (10:00-14:00 of a held day). */
+  windHold?: (l: LiftData, hr: number) => boolean;
 }
 
 export type MaintPolicy = 'auto' | 'manual';
@@ -382,6 +384,7 @@ export class LiftOps {
     if (o.mode === 'closed') return 'manual';
     const def = LIFTS[normalizeLiftKind(l.kind)], w = this.d.weather();
     if (w.kind === 'storm' && 0.55 + 0.45 * Math.min(1, w.intensity) > def.windTolerance) return 'wind';
+    if (this.d.windHold?.(l, hr)) return 'wind';
     if (o.mode === 'open') return null;
     if (!o.seasons[profile]) return 'season';
     if (!inHours(hr, o.from, o.to)) return 'hours';

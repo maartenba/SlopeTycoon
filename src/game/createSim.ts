@@ -9,7 +9,7 @@ import { Sev } from '../sim/ops/Incidents';
 import { createOps, Reservoirs, SNOWMAKING, qualityPreference, qualityInjuryScale, qualitySpeedFactor, type Ops } from '../sim/ops';
 import { TileConditions } from '../sim/TileConditions';
 import { OpenStatus } from '../sim/OpenStatus';
-import { constructionMultiplierAt, worldScaleFor } from '../sim/Season';
+import { altitudeMetres, constructionMultiplierAt, worldScaleFor } from '../sim/Season';
 import { seasonOf, hourOfDay, jumpTo, seasonStartDay, monthIndex, weekdayOf } from '../sim/Clock';
 import { nightWarp } from '../core/pacing';
 import { sunTimes } from '../sim/Daylight';
@@ -97,6 +97,9 @@ import { PRICE_TABLE } from '../config/prices';
 import { Staff } from '../sim/staff/Staff';
 import { StaffUpgrades } from '../sim/staff/Upgrades';
 import { EventCalendar } from '../sim/events/EventCalendar';
+import { WeatherStories } from '../sim/weather/WeatherStories';
+import { STORY } from '../config/weatherStories';
+import { AVA, DANGER } from '../sim/ops/Avalanche';
 import { Stories } from '../sim/guests/Stories';
 import { STAFF } from '../config/staff';
 import { SKI_SCHOOL } from '../sim/attractions/SkiSchool';
@@ -149,6 +152,8 @@ export interface SimOptions {
   hooks?: SimHooks;
   /** Automatic events of the Events calendar (Almabtrieb, New Year, critic visits, powder days). Default ON (= the real game); pass false to opt out (title demo). Booked festivals always work. */
   autoEvents?: boolean;
+  /** Weather stories (0.11.0, docs/weather-events.md): powder mornings, thaw, avalanche hold, wind hold, bluebird. Default ON (= the real game; only with autoEvents); pass false for a neutral baseline (the economy guard, `npm run analysis:weather`). */
+  weatherStories?: boolean;
   /** Rare winter high-country visitor. Default ON (= the real game); the tutorial and the title demo pass false. Also off in scenarios and when autoEvents is false. */
   visitor?: boolean;
   /** Rival market share scales arrivals. Default ON; the guided tutorial passes false (exactly neutral). Scenarios are always neutral. */
@@ -383,7 +388,8 @@ export function createSim(opts: SimOptions) {
     runs: () => pisteIndex().list, runId: (r) => names.pisteId(r as Run), runClosed: (id) => runSettings.isClosed(id),
     runNodes: () => runIndex.network().nodes.map((n) => ({ tiles: n.tiles, runs: [...n.runsOut, ...n.runsIn] })),
   });
-  const weatherSystem = createWeatherSystem(weather, snow, { bus, onDay: () => { flow.onDay(game.date.day, weather.current.valleyT); openStatus.evaluate(); hooks.onDay?.(); } });
+  let storiesRef: WeatherStories | null = null; // weather stories (0.11.0), built next to the events calendar
+  const weatherSystem = createWeatherSystem(weather, snow, { bus, onDay: () => { flow.onDay(game.date.day, weather.current.valleyT); openStatus.evaluate(); storiesRef?.onDay(); hooks.onDay?.(); } });
   registry.replace(weatherSystem);
   openStatus.evaluate();
 
@@ -434,7 +440,7 @@ export function createSim(opts: SimOptions) {
     },
     weather: () => ({ kind: weather.current.kind, intensity: weather.current.intensity }),
     onEarn: (c, a) => economy.earn(c as LedgerCategory, a),
-    onLiftRide: (_liftId, id, foot) => ticketing?.onBoard(id, foot),
+    onLiftRide: (_liftId, id, foot) => { ticketing?.onBoard(id, foot); storiesRef?.onRide(!!foot); },
     canRide: (id, foot) => ticketing?.canRide(id, foot) ?? true,
     ticketAtEntrance: () => ticketing?.ticketAtEntrance() ?? true,
     dayTicketPrice: () => pricing.effective('dayPass'),
@@ -904,7 +910,7 @@ export function createSim(opts: SimOptions) {
   let parkJamRef: ParkJam | null = null; // Park Jam day (0.9.1): a few more arrivals on the day; built next to the race days
   let raceDayRef: RaceDay | null = null; // Race days (0.8.1): a club race day draws a few more guests; built further down
   let eventsRef: EventCalendar | null = null; // Events calendar (festival / critic / powder arrival effects), built further down
-  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (parkJamRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult());
+  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (storiesRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (parkJamRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult());
   pricing.bind({
     date: () => game.date,
     powder: () => (weather.current.kind === 'snow' || weather.current.kind === 'heavySnow') && weather.current.intensity >= POWDER.minIntensity,
@@ -1112,6 +1118,7 @@ export function createSim(opts: SimOptions) {
     fed: (ids) => { const st = guestSim.store; for (const id of ids) { const i = st.slotOf(id); if (i >= 0 && st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + RACE_DAY.hungerAfter); } },
     news: (m) => toast(m, 'info', 'building'),
     jamInWeek: (ws) => parkJamRef?.inWeek(ws) ?? false,
+    held: (c) => storiesRef?.holdsTiles(c.run.tiles) ?? false,
   }, RACE.boardBaseS, RACE.boardMps, RACE.mtb.boardBaseS, RACE.mtb.boardMps);
   raceDayRef = raceDay;
   // Park Jam day (0.9.1, docs/snow-park.md "Park Jam day"): the freestyle contest on a snow park, built on the race-day rules and sharing their weekly limit and sponsor pool.
@@ -1144,10 +1151,39 @@ export function createSim(opts: SimOptions) {
     },
     fed: (ids) => { const st = guestSim.store; for (const id of ids) { const i = st.slotOf(id); if (i >= 0 && st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + RACE_DAY.hungerAfter); } },
     news: (m) => toast(m, 'info', 'building'),
+    held: (p) => storiesRef?.holdsTiles(p.run.tiles) ?? false,
   });
   parkJamRef = parkJam;
+  // ---- Weather stories (0.11.0, docs/weather-events.md): powder mornings, thaw, avalanche hold on uncovered pistes, wind hold, bluebird. Pure functions of the seeded weather: no RNG draw. ----
+  const wxStories = new WeatherStories({
+    today: absDay, hour: () => Math.floor(hourOfDay(game.date)),
+    weather: weather as unknown as ConstructorParameters<typeof WeatherStories>[0]['weather'],
+    keyOf: (tile) => { const r = pisteIndex().map.get(tile); return r ? names.pisteId(r) : undefined; },
+    runs: () => pisteIndex().list.map((r) => ({ key: names.pisteId(r), tiles: r.tiles, name: names.pisteName(r) })),
+    altitude: (i) => cond.altitude(i % size, (i / size) | 0),
+    depth: (i) => grid.snowDepth[i] ?? 0,
+    danger: (tiles) => safety.avalanche.dangerScore(tiles),
+    dangerLevel: (score) => safety.avalanche.levelOfScore(score),
+    reopenScore: DANGER.reopenScore,
+    loaded: () => safety.avalanche.fresh >= AVA.freshMin,
+    covered: (tiles) => { const m = coverage.map('patrol'); let n = 0; for (const t of tiles) if (m[t]! > 0) n++; return n >= tiles.length * STORY.avalanche.coverShare; },
+    eventRun: (tiles) => {
+      const t0 = tiles[0]; if (t0 === undefined) return false;
+      const has = new Set(tiles);
+      return race.courses().some((c) => c.valid && (raceDay.bookings.some((b) => b.course === c.id && b.day === absDay()) || raceDay.raceOn(c.id)) && c.run.tiles.some((x) => has.has(x)))
+        || park.parks().some((p) => p.valid && (parkJam.bookings.some((b) => b.park === p.id && b.day === absDay()) || parkJam.jamOn(p.id)) && p.run.tiles.some((x) => has.has(x)));
+    },
+    anySnow: () => { const sd = grid.snowDepth; for (let i = 0; i < sd.length; i += 5) if (sd[i]! > 0.2) return true; return false; },
+    closeTiles: (tiles, reason, ticks) => openStatus.closeTiles(tiles, reason, safety.incidents.nowTick ?? 0, ticks),
+    clearClosures: (reason) => openStatus.clearClosures(reason),
+    windLifts: () => lifts.all().filter((l) => windExposed(l)).length,
+    news: (m) => toast(m, 'info', 'building'),
+    cheer: (amt) => { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i]) st.happiness[i] = Math.min(1, st.happiness[i]! + amt); },
+    earn: (amt) => economy.earn('other', amt),
+  }, opts.autoEvents !== false && opts.weatherStories !== false);
+  storiesRef = wxStories;
   guestSim.spectateUntil = (id) => ((raceDay.session && raceDay.session.spectators.includes(id)) || (parkJam.session && parkJam.session.spectators.includes(id)) ? RACE_DAY.to : null);
-  bus.on('time:hour', (e) => { const h = e?.hour ?? Math.floor(hourOfDay(game.date)); raceDay.onHour(h); parkJam.onHour(h); }); // (some tests emit the event without a payload)
+  bus.on('time:hour', (e) => { const h = e?.hour ?? Math.floor(hourOfDay(game.date)); raceDay.onHour(h); parkJam.onHour(h); storiesRef?.onHour(h); guestSim.windy = wxStories.windy(h); if (guestSim.windy && (h === 10 || h === 12)) { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + 0.12); } }); // (some tests emit the event without a payload)
   bus.on('day:changed', () => { raceDay.onDay(); parkJam.onDay(); });
   const bookParkJam = (id: number, day: number): string | null => { const why = parkJam.blocker(id, day); if (why) return why; return parkJam.book(id, day) ? null : 'Not enough cash'; };
   const bookRaceDay = (course: number, day: number): string | null => { const why = raceDay.blocker(course, day); if (why) return why; return raceDay.book(course, day) ? null : 'Not enough cash'; };
@@ -1185,6 +1221,13 @@ export function createSim(opts: SimOptions) {
   ops.grooming.capacityMod = () => staffUpgrades.mod('groomCapacity');
   ops.grooming.fuelMod = () => staffUpgrades.mod('groomFuel') * eco.groomFuelMod();
   // ---- Lift operations: schedules, energy, wear, inspections, breakdowns, stranded guests (ticked by the economy system) ----
+  /** Weather stories wind hold: chairs / gondolas / cable cars whose top station is high above the snowline (T-bars and funiculars keep running). A running concert keeps its gondola. */
+  const windExposed = (l: { kind: string; top: { ground: number } }): boolean => {
+    const fam = LIFTS[normalizeLiftKind(l.kind)]?.family;
+    if (fam !== 'chair' && fam !== 'gondola' && fam !== 'cablecar') return false;
+    if (fam !== 'chair' && eventsRef?.active().some((e) => e.def.needs?.includes('gondola'))) return false;
+    return altitudeMetres(l.top.ground) > altitudeMetres(weather.current.snowline) + STORY.wind.aboveSnowlineM;
+  };
   const liftOps = new LiftOps({
     lifts: () => lifts.all(), bus, seed,
     weather: () => ({ kind: weather.current.kind, intensity: weather.current.intensity }),
@@ -1197,6 +1240,7 @@ export function createSim(opts: SimOptions) {
     repairFactor: () => staffUpgrades.mod('liftRepairTime'),
     // planned service: lift-mechanics training and crew morale (careful crew < 1 < sloppy crew) shorten it and cut the bill; untouched = exactly 1
     today: () => game.date.year * DAYS_PER_YEAR + game.date.day,
+    windHold: (l, hr) => storiesRef?.windy(hr) === true && windExposed(l),
     serviceFactor: () => { const m = 0.6 + 0.4 * staff.breakdownFactor(); return { time: staffUpgrades.mod('liftRepairTime') * m, cost: (0.5 + 0.5 * staffUpgrades.mod('liftBreakdown')) * m }; },
   });
   /** Off-season relief bookkeeping (derived, not saved): consecutive idle days per venue + dollars saved this game session. */
@@ -1485,6 +1529,8 @@ export function createSim(opts: SimOptions) {
         get viewsSeen(): number { let n = 0; for (const v of guestSim.decider.goals.viewpoints.visits.values()) if (v > 0) n++; return n; },
         get riverToSea(): number { return rivers.rivers.some((r) => r.source.kind === 'spring' && (r.sink.kind === 'lake' || r.sink.kind === 'edge')) ? 1 : 0; },
         get raftRides(): number { let n = 0; for (const a of attractions.all()) if (a.b.type === 'raftingBase') n += a.stats.served; return n; },
+        /** Early riders on the best powder morning (weather stories, 0.11.0). */
+        get firstTracks(): number { return wxStories.bestMorning; },
         get powderHounds(): number { return events.active().some((e) => e.id === 'powder') && marketing.running().some((m) => m.id === 'powder') ? 1 : 0; },
         get concert(): number { return events.active().some((e) => e.id === 'mountainConcertSummer' || e.id === 'mountainConcertWinter') ? 1 : 0; },
         get racerLaps(): number { return race.total; },
@@ -1540,7 +1586,7 @@ export function createSim(opts: SimOptions) {
     weather, cond, reservoirs, snow, openStatus, navWorld, guestWorld, guestSim, ops, safety, attractions,
     staff, staffUpgrades, events, stories, names, nature, leavers, rating, goals, progression, gate, advisor, session, stats, yearReports, loans, ticketing: ticketingRef, finance, liftOps, creditCtx, lodgeTouched, relief, closedDays,
     /** The resort name (M7.8, docs/schirmbar.md): observer state, saved in the 'resort' module (not part of the state hash). */
-    resort, visitor, wedding, photoBuzz,
+    resort, visitor, wedding, photoBuzz, weatherStories: wxStories,
     setResortName(raw: unknown): string { const n = resortNameOr(raw, seed); resort.name = n; return n; },
     /** The validated new-game options this game was created with (stored in the save, 'config' module). */
     config: cfg, difficulty: diff,

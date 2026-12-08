@@ -148,3 +148,9 @@ export function buildEventsView(cal: EventCalendar, today: number, funds: number
 }
 
 export { FESTIVAL_BY_ID };
+
+/** Weather stories (0.11.0) as rows of the Events panel's "On now" list: icon + one line, never booked, never cancellable. */
+export const STORY_ICON: Record<string, string> = { powder: '❄️', thaw: '🌡️', avalanche: '⚠️', wind: '🌬️', bluebird: '☀️' };
+export function storyRows(lines: ReadonlyArray<{ id: string; text: string }>, today: number, year: number): EventsRow[] {
+  return lines.map((l) => ({ id: `weather:${l.id}`, name: l.text, icon: STORY_ICON[l.id] ?? '❄️', when: dayLabel(today, year), note: '', booked: false, start: today, cancellable: false }));
+}
