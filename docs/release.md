@@ -10,7 +10,7 @@ Loose ends: the tutorial speed step names the 0-3 speed keys (all tutorial / hin
 |---|---|---|
 | Size | `npm run size` | 3334.0 kB raw / 1180.6 kB gzip (0.10.2: 1180.6 kB; budget 2048 kB) |
 | Site | `site:check`, `verify:site` | OK, 80 pages, screenshots 8.6 MB of 10 |
-| Gate | `npm run gate:full` | GATE_ROW |
+| Gate | `npm run gate:full` | 43 of 43 stages pass on the first attempt (no retries, no flaky), test:perf 59.8 s, run on the 0.10.3 tree |
 
 ## 0.10.2 (2026-12-07, macOS, Node v24.22.3)
 
