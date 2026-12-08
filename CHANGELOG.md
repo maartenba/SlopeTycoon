@@ -8,10 +8,14 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ### Highlights
 
-- **The tutorial knows the speed keys**: the "Control time" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus, and says they only work while no drawer is open.
+- **The tutorial knows the speed keys**: the "Control time" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus.
+- **It says when they do not work**: the same step tells you the number keys only work while no drawer is open.
 - **Nothing else clashed**: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2 speed keys do not conflict with the tutorial.
-- **A picture of a rider in the air**: the screenshot tool can now pick a freestyler who is clearly in the air with nobody standing next to it, which gave a usable frame. The picture is only for my own use (it is not in the game or on the site, because the shadow on the snow is hard to see in it).
-- **Still not fixed**: the small kink at the river mouth. I tried two render changes, saw no difference in the pictures, and took them out again.
+
+### Known issues
+
+- The freestyler hero frame (`scripts/shots/look-hero.ts`) is kept for my own use and is not on the site: the shadow on the snow is hard to see in it.
+- The small kink at the river mouth is still not fixed: two render changes showed no difference in the pictures and were taken out again.
 
 Changed: tutorial text `step.speed.text` (`src/tutorial/strings.ts`). Tooling: `scripts/shots/look-hero.ts` now skips riders that have other guests within 3 tiles and takes sensible arguments (output, zoom, yaw, minimum height, width, height, isolation radius). No sim, save, golden or render change.
 

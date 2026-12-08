@@ -6,10 +6,9 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     "version": "0.10.3",
     "date": "2026-12-08",
     "highlights": [
-      "The tutorial knows the speed keys: the \"Control time\" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus, and says…",
-      "Nothing else clashed: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2…",
-      "A picture of a rider in the air: the screenshot tool can now pick a freestyler who is clearly in the air with nobody standing next to it, which gave…",
-      "Still not fixed: the small kink at the river mouth. I tried two render changes, saw no difference in the pictures, and took them out again."
+      "The tutorial knows the speed keys: the \"Control time\" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus.",
+      "It says when they do not work: the same step tells you the number keys only work while no drawer is open.",
+      "Nothing else clashed: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2…"
     ]
   },
   {
