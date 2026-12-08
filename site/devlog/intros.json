@@ -188,5 +188,10 @@
     "tagline": "speed keys",
     "lead": "You can now change the game speed from the keyboard: 0 pauses, and 1, 2 and 3 are the normal, fast and fastest speeds. It works on the number row and the numpad. While the Buildings drawer is open, or the terraform, tree or landscape tool is on, the number keys still pick items and modes as they did, so there you use Space, plus and minus instead. The buses and the train have rounder roofs and ends. I retook the race course and snow park pictures from closer. I also found out why my screenshots ignored the camera zoom: the game's own zoom limit applied to them too, and that is fixed for the screenshots only. I tried to make a picture of a single rider in the air and did not get a clean one. I have only looked at it on a software renderer.",
     "shot": "race-course"
+  },
+  "0.10.3": {
+    "tagline": "loose ends",
+    "lead": "A very small release. The tutorial step about time now also mentions the 0 to 3 keys for the speed, since the game has had them since 0.10.2. I went through the rest of the tutorial and the hints looking for number keys and found nothing that clashes with them. I got a decent picture of a single rider in the air out of my screenshot tool, but the shadow on the snow is hard to see, so it is not on the site. I tried twice to fix the small kink where a river meets a lake, saw no difference, and took both attempts out again. So it is still there. I have only looked at it on a software renderer.",
+    "shot": "snow-park"
   }
 }

@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.10.3",
+    "date": "2026-12-08",
+    "highlights": [
+      "The tutorial knows the speed keys: the \"Control time\" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus, and says…",
+      "Nothing else clashed: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2…",
+      "A picture of a rider in the air: the screenshot tool can now pick a freestyler who is clearly in the air with nobody standing next to it, which gave…",
+      "Still not fixed: the small kink at the river mouth. I tried two render changes, saw no difference in the pictures, and took them out again."
+    ]
+  },
+  {
     "version": "0.10.2",
     "date": "2026-12-07",
     "highlights": [
@@ -20,17 +30,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Hill shadows you can see: on High, a ridge now shades the slope behind it where you can actually see it, and the water in ponds and rivers mirrors…",
       "A smoother sky on High: the sky gradient is eased and carries a fine grain, so the big blue ramp shows less banding.",
       "Freestyle jumps are easier to read: a rider in the air leans forward and has a small shadow on the snow below."
-    ]
-  },
-  {
-    "version": "0.10.0",
-    "date": "2026-12-03",
-    "highlights": [
-      "Three new scenarios: Race Town (4 stars: mark a race course, hold club race days, host the World Cup for the gold), Freestyle Valley (a snow park, a…",
-      "New goals: the new scenarios ask for club race days, Park Jams, spa visits and weddings, and count them as you play.",
-      "Everything unlocked from the start in the three, so race days, Park Jam and the World Cup need no resort level; Wellness Retreat starts in winter…",
-      "Scenarios listed from easy to hard: the picker runs from First Tracks to Alpine Giant by difficulty.",
-      "Rudi suggests a Club Race once a valid course stands in winter, and suggests the spa in Wellness Retreat whatever the guest mix."
     ]
   }
 ];
