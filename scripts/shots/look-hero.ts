@@ -3,14 +3,14 @@
  * vite-node scripts/shots/look-hero.ts <out> [zoom=20] [yaw=2.3] [w=1600] [h=1000] */
 import { readFileSync } from 'node:fs';
 import { launch, shot, startServer } from '../lib/harness';
-const out = process.argv[2] ?? 'look2-hero', zoom = Number(process.argv[3] ?? 20), yaw = Number(process.argv[4] ?? 2.3), minH = Number(process.argv[5] ?? 0.5), W = Number(process.argv[6] ?? 1600), H = Number(process.argv[7] ?? 1000);
+const out = process.argv[2] ?? 'look2-hero', zoom = Number(process.argv[3] ?? 20), yaw = Number(process.argv[4] ?? 2.3), minH = Number(process.argv[5] ?? 0.5), W = Number(process.argv[6] ?? 1600), H = Number(process.argv[7] ?? 900), iso = Number(process.argv[8] ?? 3);
 const man = JSON.parse(readFileSync('site/shots.json', 'utf8')) as { shots: Array<{ id: string; shot: Record<string, unknown> }> };
 const base = man.shots.find((s) => s.id === 'snow-park')!.shot;
 const pre0 = String(base.pre);
 const head = pre0.slice(0, pre0.indexOf('let best=null;') + 'let best=null;'.length);
 const tail = `
 const ga=s.guestRenderer.airShadow;let at='none',tries=0;
-for(let k=0;k<9000&&tries<12;k++){if(k%120===0)gAll();if(s.loop.paused)s.loop.setSpeed(1);s.loop.advance(1);pv.update(0.5);if(k<200)continue;let top=0,cand=null;for(let i=0;i<st.limit;i++)if(st.alive[i]&&st.type[i]===16&&pv.airFor(st.x[i],st.y[i],st.id[i],out)&&!out.slide&&out.h>top){top=out.h;cand={x:st.x[i],z:st.y[i]}}if(top<${minH})continue;tries++;s.loop.setSpeed(0);focus(${zoom},${yaw},cand);await new Promise(r=>setTimeout(r,900));if(ga.count>0){const a=ga.instanceMatrix.array;focus(${zoom},${yaw},{x:a[12],z:a[14]});at=a[12].toFixed(2)+','+a[14].toFixed(2)+' k '+a[0].toFixed(2)+' tries '+tries;break}}
+for(let k=0;k<14000&&tries<12;k++){if(k%120===0)gAll();if(s.loop.paused)s.loop.setSpeed(1);s.loop.advance(1);pv.update(0.5);if(k<200)continue;let top=0,cand=null;for(let i=0;i<st.limit;i++)if(st.alive[i]&&st.type[i]===16&&pv.airFor(st.x[i],st.y[i],st.id[i],out)&&!out.slide&&out.h>top){top=out.h;cand={x:st.x[i],z:st.y[i]}}if(top<${minH}||!cand)continue;{let near=0;for(let i=0;i<st.limit;i++)if(st.alive[i]&&Math.hypot(st.x[i]-cand.x,st.y[i]-cand.z)<${iso})near++;if(near>1)continue}tries++;s.loop.setSpeed(0);focus(${zoom},${yaw},cand);await new Promise(r=>setTimeout(r,900));if(ga.count>0){const a=ga.instanceMatrix.array;focus(${zoom},${yaw},{x:a[12],z:a[14]});at=a[12].toFixed(2)+','+a[14].toFixed(2)+' k '+a[0].toFixed(2)+' tries '+tries;break}}
 console.log('[hero] shadow '+ga.count+' at '+at);await new Promise(r=>setTimeout(r,2500));return 'ok'})()`;
 const srv = await startServer(); const br = await launch();
 try {
