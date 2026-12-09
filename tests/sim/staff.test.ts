@@ -113,10 +113,14 @@ describe('staff: Auto is bit-identical to the pre-staff game (golden hash)', () 
     // and Math.cos (Daylight). V8's libm port can round the last ulp differently on Linux x64 vs macOS arm64 (CI saw only
     // sys.spawner differ, every other part, incl. core, equal). So the golden compares the stable parts everywhere and the exact
     // spawner hash + money only off CI; the same-platform self-consistency (run twice) below guards real non-determinism everywhere.
-    const { 'sys.spawner': spawner, ...stable } = withoutNew(stateHash(sim).parts);
-    const { 'sys.spawner': goldenSpawner, ...goldenStable } = GOLDEN_BOT;
+    // 0.11.0: `nature` joins the exempt parts. It serialises raw float animal positions (Math.sin / Math.cos headings in Fauna /
+    // Livestock) and the animals flee from guest positions, so the same last-ulp libm drift that moves the spawner accumulator (and
+    // the weather-stories arrivals) shifts a flee/wander branch. Node is NOT the cause: the same test passes locally under Node 22
+    // (the .nvmrc / CI version) as under Node 24; CI run 48259252460 differed only in `nature` (65de56d9 vs af28f2c5).
+    const { 'sys.spawner': spawner, nature, ...stable } = withoutNew(stateHash(sim).parts);
+    const { 'sys.spawner': goldenSpawner, nature: goldenNature, ...goldenStable } = GOLDEN_BOT;
     expect(stable).toEqual(goldenStable);
-    if (!process.env.CI) { expect(spawner).toBe(goldenSpawner); expect(sim.game.money).toBe(GOLDEN_BOT_MONEY); }
+    if (!process.env.CI) { expect(spawner).toBe(goldenSpawner); expect(nature).toBe(goldenNature); expect(sim.game.money).toBe(GOLDEN_BOT_MONEY); }
     else expect(Math.abs(sim.game.money - GOLDEN_BOT_MONEY) / GOLDEN_BOT_MONEY).toBeLessThan(0.01);
     const again = play();
     expect(stateHash(again).parts).toEqual(stateHash(sim).parts);
