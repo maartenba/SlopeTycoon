@@ -1,10 +1,20 @@
 # Release notes and checklist
 
-Current release: **0.10.3 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.11.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.11.0 (2026-12-09, macOS, Node v24.22.3)
+
+Weather stories: powder mornings with first tracks, thaw closures (snowmaking base keeps a run open), avalanche holds on uncovered pistes, wind holds on the high lifts, bluebird days (`docs/weather-events.md`). Goldens re-recorded on purpose (`docs/balance.md` "0.11.0 weather stories"). Owner playtest of 0.11.0: done (2026-12-09, "works perfect"); the statistical economy guard and powder at about four a winter accepted as built.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3348.9 kB raw / 1185.0 kB gzip (0.10.3: 1180.6 kB; budget 2048 kB) |
+| Site | `site:check`, `verify:site` | OK, 307 URLs crawled per base, screenshots within the 10 MB budget |
+| Gate | `npm run gate:full` | 44 of 44 stages pass on the first attempt (no retries, no flaky), wall 23.6 min, run on the 0.11.0 tree |
 
 ## 0.10.3 (2026-12-08, macOS, Node v24.22.3)
 
-Loose ends: the tutorial speed step names the 0-3 speed keys (all tutorial / hint text checked, no other digit use), `look-hero.ts` finds an isolated airborne freestyler (promo frame only, not on the site), the river-mouth kink is still not fixed (two attempts reverted). No sim, save, golden or render change. Owner playtest of 0.10.3: pending.
+Loose ends: the tutorial speed step names the 0-3 speed keys (all tutorial / hint text checked, no other digit use), `look-hero.ts` finds an isolated airborne freestyler (promo frame only, not on the site), the river-mouth kink is still not fixed (two attempts reverted). No sim, save, golden or render change. Owner playtest of 0.10.3: done (2026-12-09).
 
 | Check | Command | Result |
 |---|---|---|

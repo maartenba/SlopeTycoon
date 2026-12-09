@@ -193,5 +193,10 @@
     "tagline": "loose ends",
     "lead": "A very small release. The tutorial step about time now also mentions the 0 to 3 keys for the speed, since the game has had them since 0.10.2. I went through the rest of the tutorial and the hints looking for number keys and found nothing that clashes with them. I got a decent picture of a single rider in the air out of my screenshot tool, but the shadow on the snow is hard to see, so it is not on the site. I tried twice to fix the small kink where a river meets a lake, saw no difference, and took both attempts out again. So it is still there. I have only looked at it on a software renderer.",
     "shot": "snow-park"
+  },
+  "0.11.0": {
+    "tagline": "weather with consequences",
+    "lead": "This release gives the weather a few things to do. After a heavy snowfall the next clear morning is a powder morning: more guests turn up and the first ones on the lifts pay a little extra. A warm spell closes the thin low parts of runs until it cools, unless snowmaking has built a base there. An uncovered run at high avalanche danger stays closed until it settles, and a Patrol Hub means it is never held. On a stormy day the high chairs and gondolas stop for a few hours while the lower lifts keep running, and a clear day after that is a bluebird day. I played a winter on it and it worked as I wanted. I have only looked at it on a software renderer, and powder mornings come about four times a winter.",
+    "shot": "ui-snowmaking"
   }
 }

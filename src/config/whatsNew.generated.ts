@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.11.0",
+    "date": "2026-12-09",
+    "highlights": [
+      "Powder mornings: after a heavy snowfall the next clear morning is a powder morning. More guests come, and the first skiers on the lifts pay a little…",
+      "A thaw has a reason: in a warm spell the thin low parts of runs close as \"Thaw\" and reopen when it cools. Snowmaking that has built a base keeps a…",
+      "Avalanche danger on pistes: an uncovered run at high danger is closed until it settles. A Patrol Hub covering the run means it is never held, and…",
+      "Wind holds: on a stormy-snow day the high chairs and gondolas stop for a few hours around midday while the lower lifts and T-bars run. Guests head…"
+    ]
+  },
+  {
     "version": "0.10.3",
     "date": "2026-12-08",
     "highlights": [
@@ -18,17 +28,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Speed keys: press 0 to pause and 1, 2 or 3 for 1x, 3x or 10x speed (the number row or the numpad). While the Buildings drawer is open, or the…",
       "Rounder buses and trains: the coaches, minibuses and the train get a softer roof shoulder and a rounder nose and tail, so they read less like boxes.",
       "Two guide pictures retaken: the race course and the snow park pictures now show the action closer up (the race one with the timing hut and its board)."
-    ]
-  },
-  {
-    "version": "0.10.1",
-    "date": "2026-12-07",
-    "highlights": [
-      "Rounder cars: the cars get a smoother body (softer shoulders and roof, a rounded nose and tail), so they read less like boxes at normal zoom.",
-      "A choice of render scale: Settings > Graphics has a new Render scale (1x, 1.5x, 2x). A higher scale draws the picture at a larger size and shrinks…",
-      "Hill shadows you can see: on High, a ridge now shades the slope behind it where you can actually see it, and the water in ponds and rivers mirrors…",
-      "A smoother sky on High: the sky gradient is eased and carries a fine grain, so the big blue ramp shows less banding.",
-      "Freestyle jumps are easier to read: a rider in the air leans forward and has a small shadow on the snow below."
     ]
   }
 ];
