@@ -49,4 +49,17 @@ describe('st-rating', () => {
     expect(e.shadowRoot!.querySelector('span.l')!.getAttribute('title')).toContain('Sustainability: 61');
     e.remove();
   });
+  it('long tips wrap inside a width-capped card', () => {
+    const e = document.createElement('st-rating') as StRating;
+    document.body.append(e);
+    const long = 'Slow rescue response: more patrol coverage or a helicopter';
+    e.bind(() => ({ breakdown: { ...bd(60), hints: [long] }, happiness: 0.6, market: { share: 0.38, rank: 1, of: 4 } }));
+    e.open();
+    const css = (e as unknown as { css(): string }).css();
+    expect(css).toMatch(/\.tip\{[^}]*white-space:normal[^}]*overflow-wrap:anywhere/);
+    expect(css).toMatch(/max-width:calc\(100vw - 16px\)/);
+    const tip = e.shadowRoot!.querySelector('.tip:not(.mkt)') as HTMLElement;
+    expect(tip.textContent).toContain(long);
+    expect(tip.querySelector('svg')).toBeTruthy();
+  });
 });
