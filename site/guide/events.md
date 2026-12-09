@@ -3,7 +3,7 @@ title: "Events, guests' stories & the region"
 order: 7
 summary: "Festivals and automatic events with their set dressing, guests with a wish, neighbouring resorts and the Green Resort award."
 description: "Festivals and events in Slope Tycoon: book a Christmas Market or World Cup, meet guests with a wish, outpace rival resorts and win the Green Resort award."
-screenshots: [events-calendar, festival-market, carnival-street, concert-summer-night]
+screenshots: [events-calendar, festival-market, carnival-street, concert-summer-night, powder-morning]
 ---
 ## The Events calendar
 
@@ -72,7 +72,10 @@ The winter weather now tells small stories. Each one shows as a line under **On 
 - **Thaw**: in a warm spell the thin low parts of runs close as **Thaw** and reopen when it cools. Snowmaking that has built a base keeps a run open, so leave it on Auto.
 - **Avalanche danger**: an uncovered piste at high danger is closed until it settles, and **cannot be opened anyway**. A [Patrol Hub](page:operations) covering the run means it is never held, and its slopes are blasted at night. A race or Park Jam that this keeps closed moves one day later, or the fee is refunded.
 - **Wind hold**: on some stormy-snow days the high chairs and gondolas stop from 10:00 to about 14:00. Lower lifts and T-bars keep running and guests fill the lodge and the spa.
+
 - **Bluebird**: the first clear day after a wind hold or an avalanche closure is a little busier.
+
+{{fig:powder-morning}}
 
 ### Facilities
 
