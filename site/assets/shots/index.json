@@ -1694,5 +1694,21 @@
     "bytes": 51260
    }
   ]
+ },
+ "powder-morning": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   {
+    "w": 640,
+    "file": "powder-morning-640.webp",
+    "bytes": 28252
+   },
+   {
+    "w": 1280,
+    "file": "powder-morning-1280.webp",
+    "bytes": 52944
+   }
+  ]
  }
 }

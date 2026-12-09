@@ -2191,6 +2191,27 @@
         "target": "lodge",
         "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {findSite,planPathTo,buildNetwork,anchors}=await imp('/src/tutorial/suggest.ts');s.loop.setSpeed(0);sim.progression.bypass++;sim.economy.earn('other',900000);const lodge=anchors(sim).lodge;const site=findSite(sim,'spa',lodge,{rmax:24,route:'path'});const r=site?s.debugPlace('spa',site.x,site.y,site.rot,true):{ok:false};if(!r.ok){sim.progression.bypass--;return 'noplace'}const p=planPathTo(sim,site.rect);if(p&&p.length)buildNetwork(sim,1,p);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.progression.bypass--;const b=sim.buildings.get(r.building.id);s.buildingsView.sync&&s.buildingsView.sync();sim.attractions.refreshOpen(b.id);const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;const a=sim.attractions.get(b.id);let found=false;for(let i=0;i<1500&&!found;i++){s.loop.setSpeed(1);s.loop.advance(1);s.loop.setSpeed(0);cw.kind='clear';cw.intensity=0;const hr=sim.game.date.minute/60%24;if(hr>=17&&hr<20.5&&a.usersNow>1){s.poolBathers.update(sim.game.date.tick);found=s.poolBathers.count>0}}s.setHour(19);const c2=s.renderer.controls;c2.target.set(b.x+b.w/2,s.grid.getCorner(Math.round(b.x),Math.round(b.y))*0.5,b.y+b.h/2);c2.zoom=1;c2.zoomBy(11);c2.yaw=0.785398;const u=document.getElementById('ui');if(u)u.style.display='none';return 'ok'+a.usersNow+' bathers:'+s.poolBathers.count+' found:'+found})()"
       }
+    },
+    {
+      "id": "powder-morning",
+      "alt": "A powder morning at the chairlift base: deep fresh snow on the roofs and trees, skiers and snowboarders queueing at the bottom station and walking along the paths, riders already on the chairs.",
+      "pages": [
+        "events"
+      ],
+      "kind": "harness",
+      "caption": "A powder morning after a heavy snowfall: deep snow and the first riders at the lift.",
+      "shot": {
+        "size": 64,
+        "seed": 61,
+        "start": "winter",
+        "hour": 10.5,
+        "extra": "starter=1&mode=career&hints=0",
+        "w": 1600,
+        "h": 1000,
+        "zoom": 9,
+        "target": "lodge",
+        "pre": "(async()=>{const s=__slope,sim=s.sim;s.loop.setSpeed(0);sim.progression.bypass++;\nconst adv=(k)=>{s.loop.setSpeed(1);const t=s.loop.tickCount+k;let g=0;while(s.loop.tickCount<t&&g++<1e6)s.loop.advance(1);s.loop.setSpeed(0)};\nconst day=(kind)=>{const d=sim.game.date;d.day+=1;d.minute=6*60;const c=sim.weather.current;c.kind=kind;c.intensity=kind==='heavySnow'?1:0;c.wind=0.1;c.fog=0;sim.weather.anomaly=0;sim.weather.lastDay=d.year*1000+d.day;sim.registry.get('weather').resync();adv(1)};\nsim.game.date.day=125;sim.game.date.minute=360;\nday('clear');day('heavySnow');\nconst g=s.grid;for(let i=0;i<g.snowDepth.length;i++)if(g.snowDepth[i]>0.05)g.snowDepth[i]=Math.max(g.snowDepth[i],1.2);\nday('clear');\nconst has=sim.weatherStories.has('powder');\nsim.game.date.minute=8.5*60;s.spawnGuests(300,'skiers');\ns.loop.setSpeed(1);for(let k=0;k<40;k++){s.loop.advance(1);const cc=sim.weather.current;cc.kind='clear';cc.intensity=0;cc.fog=0}\ns.setHour(10.5);s.loop.setSpeed(0);\nconst ft=sim.weatherStories.firstTracks();\nconst l=sim.lifts.all()[0];const n=sim.size;const x=l.bottom.x+(0),z=l.bottom.y+(0);\nconst c2=s.renderer.controls;c2.target.set(x,s.grid.getCorner(Math.round(x),Math.round(z))*0.5,z);c2.zoom=1;c2.zoomBy(7);c2.yaw=0.6;\nconst u=document.getElementById('ui');if(u)u.style.display='none';\nawait new Promise(r=>setTimeout(r,5000));\nconsole.log('powder: alive='+(()=>{const st=sim.guestSim.store;let n=0;for(let i=0;i<st.limit;i++)if(st.alive[i])n++;return n})()+' '+has+' riders:'+ft.riders+' lifts:'+sim.lifts.all().length+' bottom:'+l.bottom.x+','+l.bottom.y);return 'x'})()\n"
+      }
     }
   ]
 }
