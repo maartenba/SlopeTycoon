@@ -1,5 +1,6 @@
 import { DAYS_PER_YEAR, TILE_METRES } from '../../config/balance';
 import { STORY, type StoryId } from '../../config/weatherStories';
+import { FOG } from '../../config/night';
 import type { WeatherKind } from '../../core/events';
 
 /**
@@ -15,7 +16,7 @@ export interface StoryDeps {
   /** Absolute day (year x 180 + day). */
   today(): number;
   hour(): number;
-  weather: { current: { kind: WeatherKind; intensity: number; wind: number; snowline: number }; spell: number };
+  weather: { current: { kind: WeatherKind; intensity: number; wind: number; snowline: number; fog?: number }; spell: number };
   /** The persistent run id (`StoryRun.key`) of the piste run owning a tile. */
   keyOf(tile: number): number | undefined;
   /** Piste runs (the same list OpenStatus evaluates). */
@@ -39,6 +40,8 @@ export interface StoryDeps {
   clearClosures(reason: string): void;
   /** Lifts a wind hold would stop (chairs / gondolas whose top is high; the concert gondola excluded). */
   windLifts(): number;
+  /** Lifts a fog hold would stop (chairs / gondolas whose top is above the fog layer; the concert gondola excluded). Optional: absent = 0. */
+  fogLifts?(): number;
   news(msg: string): void;
   cheer(amount: number): void;
   earn(amount: number): void;
@@ -50,7 +53,7 @@ const doy = (abs: number): number => ((abs % DAYS_PER_YEAR) + DAYS_PER_YEAR) % D
 const isWinter = (abs: number): boolean => Math.floor(doy(abs) / 15) >= 8;
 const isSpring = (abs: number): boolean => Math.floor(doy(abs) / 15) < 2;
 
-interface Counts { thaw: number; wind: number; bluebird: number; powder: number; ava: Record<number, number> }
+interface Counts { thaw: number; wind: number; bluebird: number; powder: number; ava: Record<number, number>; /** Fog mornings this winter (0.12.0; absent = 0 so saves and hashes without fog are unchanged). */ fog?: number }
 const fresh = (): Counts => ({ thaw: 0, wind: 0, bluebird: 0, powder: 0, ava: {} });
 
 export class WeatherStories {
@@ -68,7 +71,7 @@ export class WeatherStories {
   /** Most early riders on one powder morning, lifetime (the *First tracks* achievement). */
   bestMorning = 0;
   /** Stories started, lifetime (stats / tests). */
-  readonly started: Record<StoryId, number> = { powder: 0, thaw: 0, avalanche: 0, wind: 0, bluebird: 0 };
+  readonly started: Record<StoryId, number> = { powder: 0, thaw: 0, avalanche: 0, wind: 0, bluebird: 0, fog: 0 };
   version = 0;
 
   constructor(private d: StoryDeps, private enabled = true) {}
@@ -86,6 +89,8 @@ export class WeatherStories {
   }
   /** A wind hold is on right now (10:00-14:00 of a held day). */
   windy(hour = this.d.hour()): boolean { return this.enabled && this.has('wind') && hour >= STORY.wind.from && hour < STORY.wind.to; }
+  /** A fog hold is on right now (08:00-11:00 of a fog morning). */
+  foggy(hour = this.d.hour()): boolean { return this.enabled && this.has('fog') && hour >= FOG.from && hour < FOG.to; }
   /** Is this run (any of these tiles) on an avalanche hold? */
   holdsTiles(tiles: readonly number[]): boolean {
     const a = this.get('avalanche');
@@ -110,6 +115,7 @@ export class WeatherStories {
       case 'avalanche': return 'Avalanche danger: uncovered runs on hold';
       case 'wind': return `Wind hold: top lifts ${STORY.wind.from}:00-${STORY.wind.to}:00`;
       case 'bluebird': return 'Bluebird day';
+      case 'fog': return `Fog: the upper lifts are closed ${FOG.from}:00-${FOG.to}:00`;
     }
   }
 
@@ -181,6 +187,11 @@ export class WeatherStories {
       this.counts.wind++;
       this.begin('wind', t, t + 1);
       this.d.news(`Strong wind: the top chairlifts and gondolas go on hold from ${STORY.wind.from}:00 until about ${STORY.wind.to}:00. Lower lifts keep running.`);
+    }
+    if (hour === FOG.from - 1 && !this.has('fog') && this.windToday !== t && (this.d.weather.current.fog ?? 0) >= FOG.closeAt && (this.counts.fog ?? 0) < FOG.perWinter && (this.d.fogLifts?.() ?? 0) > 0) {
+      this.counts.fog = (this.counts.fog ?? 0) + 1;
+      this.begin('fog', t, t + 1);
+      this.d.news(`Thick fog: the upper chairlifts and gondolas stay closed until about ${FOG.to}:00. Lower lifts keep running.`);
     }
     if (hour >= 5 && (this.d.loaded() || this.get('avalanche'))) this.reviewAvalanche(t);
   }
@@ -262,7 +273,7 @@ export class WeatherStories {
     return {
       v: 1, winter: this.winter, counts: { ...this.counts, ava: { ...this.counts.ava } }, prev: { ...this.prev }, warmDays: this.warmDays,
       pending: this.powderPending, lastPowder: this.lastPowder, due: this.bluebirdDue, windToday: this.windToday,
-      active: this.active.map((a) => ({ ...a, ...(a.keys ? { keys: [...a.keys] } : {}) })), ft: { ...this.ft }, best: this.bestMorning, started: { ...this.started },
+      active: this.active.map((a) => ({ ...a, ...(a.keys ? { keys: [...a.keys] } : {}) })), ft: { ...this.ft }, best: this.bestMorning, started: Object.fromEntries(Object.entries(this.started).filter(([k, v]) => k !== 'fog' || v > 0)),
     };
   }
   load(d: unknown): void {

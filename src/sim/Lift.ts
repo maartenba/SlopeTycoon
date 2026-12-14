@@ -126,7 +126,7 @@ export interface StationRef {
   board?: boolean; alight?: boolean;
 }
 
-export type LiftHold = 'manual' | 'hours' | 'season' | 'wind' | 'fault' | 'inspection' | 'service';
+export type LiftHold = 'manual' | 'hours' | 'season' | 'wind' | 'fog' | 'fault' | 'inspection' | 'service';
 export type LiftOpMode = 'auto' | 'open' | 'closed';
 export type InspectionLevel = 'none' | 'basic' | 'thorough';
 export interface LiftFault {
@@ -162,6 +162,8 @@ export interface LiftOpsData {
   from: number; to: number;
   /** 'Auto (daylight)': from/to are rewritten every tick to [sunrise + 45 min, sunset - 15 min] (sim/Daylight.ts). Absent on old saves = manual hours. */
   daylight?: boolean;
+  /** Night hours (0.12.0, docs/night-skiing.md): winter only, the lift keeps running after its day hours until this hour (19..21) while a lit run starts at its top. Absent = none. */
+  nightTo?: number;
   /** Eco mode: run at half speed while nobody queues. */
   eco: boolean;
   /** Operate in each season profile. */

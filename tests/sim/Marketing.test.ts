@@ -221,6 +221,7 @@ describe('campaigns in the full sim', () => {
         let arrivals = 0;
         sim.bus.on('guest:arrived', () => { arrivals++; });
         run(sim, { days: 6, scanEvery: 4000 }); arrivals = 0;
+        for (let g = 0; g < 3000 && !sim.lifts.all().some((l) => l.open); g++) sim.tick(1); // a fog morning (0.12.0) can hold every high lift at this instant: wait for an open lift, the same in both arms
         if (camp) { sim.marketing.start('brand'); sim.marketing.start('families'); }
         run(sim, { days: 14, scanEvery: 4000 });
         if (camp) { withC += arrivals; run(sim, { days: 40, scanEvery: 4000 }); upl += sim.marketing.records().reduce((a, r) => a + (r.uplift ?? 0), 0); expect(sim.marketing.records().length).toBe(2); } else without += arrivals;

@@ -47,4 +47,4 @@ export const STORY = {
   closureTicks: 480,
 } as const;
 
-export type StoryId = 'powder' | 'thaw' | 'avalanche' | 'wind' | 'bluebird';
+export type StoryId = 'powder' | 'thaw' | 'avalanche' | 'wind' | 'bluebird' | 'fog';

@@ -5,6 +5,7 @@ import { DAYS_PER_YEAR, EXPLORE, GUEST_CAP, LIFT_PATIENCE_TICKS } from '../../co
 import { hourOfDay, seasonOf } from '../Clock';
 import { dayGuestLeaveHour } from '../Daylight';
 import { apresEnd, eveningStart, isApres, sleepHour } from '../Evening';
+import { nightSkier } from '../night/NightSkiing';
 import { Exploration } from './Exploration';
 import { Excursions, EXC } from './Excursion';
 import type { LiftData } from '../Lift';
@@ -403,6 +404,8 @@ export class GuestSim {
 
   /** A wind hold is on (weather stories, 0.11.0): guests avoid the high trails and lean towards the spa (set by createSim each hour; derived, not saved). */
   windy = false;
+  /** Night skiing (0.12.0): the latest close among lifts running their night hours right now (0 = none). Wired by createSim; the default changes nothing. */
+  nightClose: () => number = () => 0;
 
   update(state: GameState, tick: number): void {
     const s = this.store, rng = state.rng, w = this.world;
@@ -421,6 +424,7 @@ export class GuestSim {
     this.absDay = absDay;
     const night = hour >= sleepHour(state.date.day) || hour < 6.5; // overnight guests are active in the evening (dinner, drinks) until bedtime
     const leaveHour = dayGuestLeaveHour(state.date.day); // day guests head home before sunset
+    const nightUntil = this.nightClose(); this.decider.nightUntil = nightUntil;
     const env = this.env;
     env.weatherPenalty = WEATHER_PENALTY[w.weather().kind] ?? 0;
     env.comfort = this.comfortNeed; this.decider.comfort = this.comfortNeed;
@@ -459,7 +463,7 @@ export class GuestSim {
         if (!s.overnight[i] && hour >= lh && this.exc.has(i) && hour < lh + 2) { if (!this.isPhotog(i) && this.exc.map.get(i)!.e < this.exc.map.get(i)!.tOut) this.exc.turnBack(i); } // a photographer on the way out keeps walking: the light is the point
         else if (!s.overnight[i] && hour >= lh) {
           // après-ski share of day guests stays for a drink until ~19:00-20:00 (winter) when a venue is serving
-          if (!(venuesOpen && hour < apresEnd(s.id[i]!, state.date.day) && isApres(s.id[i]!, s.type[i]!, state.date.day))) { this.startLeaving(i, Leave.Closing); st = GState.Leaving; }
+          if (!(venuesOpen && hour < apresEnd(s.id[i]!, state.date.day) && isApres(s.id[i]!, s.type[i]!, state.date.day)) && !(nightUntil > hour && nightSkier(s.id[i]!, state.date.day, false))) { this.startLeaving(i, Leave.Closing); st = GState.Leaving; }
         }
         else if (s.overnight[i]) {
           if (absDay >= s.leaveDay[i]! && hour >= 9 && !night) { this.startLeaving(i, Leave.Satisfied); st = GState.Leaving; }

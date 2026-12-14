@@ -74,6 +74,8 @@ export class Grooming {
   fuelMod: () => number = () => 1;
   /** Per-run orders (docs/runs.md): 0 = auto, 1 = groom this tile first, 2 = never groom it. */
   tileOrder: (i: number) => 0 | 1 | 2 = () => 0;
+  /** Night skiing (0.12.0): a tile the snowcats keep off for now (a lit run while its night lifts are still running). Default: nothing is held. */
+  tileHold: (i: number) => boolean = () => false;
 
   constructor(private env: GroomingEnv) {}
 
@@ -183,7 +185,14 @@ export class Grooming {
       while (budget > 1e-6) {
         let tx: number, ty: number;
         if (c.returning) { tx = c.sx; ty = c.sy; }
-        else { const t = c.route[c.k]!; tx = (t % N) + 0.5; ty = ((t / N) | 0) + 0.5; }
+        else {
+          if (this.tileHold(c.route[c.k]!)) { // a held (lit) tile goes to the back of the line; with nothing else left the cat waits where it is
+            let j = c.k + 1; while (j < c.route.length && this.tileHold(c.route[j]!)) j++;
+            if (j >= c.route.length) break;
+            const tmp = c.route[c.k]!; c.route[c.k] = c.route[j]!; c.route[j] = tmp; c.wp = undefined; c.hold = false;
+          }
+          const t = c.route[c.k]!; tx = (t % N) + 0.5; ty = ((t / N) | 0) + 0.5;
+        }
         if (!c.wp) { // the cats never drive through a building (the garage they start in excepted), and groom a tile under a building (cannon) from the free tile beside it
           this.owner ??= buildOwner(N, this.env.buildings()); const sp = c.returning ? null : standPoint(this.owner, N, tx, ty, c.x, c.y, c.station);
           c.wp = legWaypoints(this.owner, N, c.x, c.y, sp ? sp[0] : tx, sp ? sp[1] : ty, c.station); c.hold = !!sp; if (sp) c.wp.push(sp[0], sp[1]);

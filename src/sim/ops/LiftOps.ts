@@ -6,6 +6,7 @@ import type { GameState } from '../../core/GameState';
 import type { GameBus } from '../../core/events';
 import { Rng } from '../../core/Rng';
 import { hourOfDay, seasonOf } from '../Clock';
+import { NIGHT } from '../../config/night';
 import { autoLiftHours } from '../Daylight';
 import { liftStats, upkeepPerDay, samplePath, liftPath, type InspectionLevel, type LiftMaint, type LiftData, type LiftFault, type LiftHold, type LiftOpMode, type LiftOpsData } from '../Lift';
 import type { Incident } from './Incidents';
@@ -45,6 +46,12 @@ export interface LiftOpsDeps {
   today?: () => number;
   /** Weather stories (0.11.0): a derived wind hold on exposed chairs / gondolas (10:00-14:00 of a held day). */
   windHold?: (l: LiftData, hr: number) => boolean;
+  /** Night skiing (0.12.0): does a lit run start at this lift's top? A lift only runs its night hours with one. */
+  nightLit?: (l: LiftData) => boolean;
+  /** Fog closure (0.12.0): are this lift's top and the hour inside a fog hold? */
+  fogHold?: (l: LiftData, hr: number) => boolean;
+  /** Called every tick a lift runs inside its night hours (staff cost). */
+  nightRun?: (l: LiftData, hours: number) => void;
 }
 
 export type MaintPolicy = 'auto' | 'manual';
@@ -385,10 +392,26 @@ export class LiftOps {
     const def = LIFTS[normalizeLiftKind(l.kind)], w = this.d.weather();
     if (w.kind === 'storm' && 0.55 + 0.45 * Math.min(1, w.intensity) > def.windTolerance) return 'wind';
     if (this.d.windHold?.(l, hr)) return 'wind';
+    if (this.d.fogHold?.(l, hr)) return 'fog';
     if (o.mode === 'open') return null;
     if (!o.seasons[profile]) return 'season';
-    if (!inHours(hr, o.from, o.to)) return 'hours';
+    if (!inHours(hr, o.from, o.to)) return this.inNight(l, o, hr, profile) ? null : 'hours';
     return null;
+  }
+
+  /** Inside this lift's night hours: winter, a night close set, after the day hours and a lit run at the top. */
+  private inNight(l: LiftData, o: LiftOpsData, hr: number, profile: SeasonProfile): boolean {
+    return !!o.nightTo && profile === 'winter' && o.from <= o.to && hr >= o.to && hr < o.nightTo && this.d.nightLit?.(l) === true;
+  }
+  /** Is this lift running its night hours right now (open, past its day hours)? */
+  runningAtNight(l: LiftData, hr = this.hourNow): boolean { const o = this.ops(l); return l.open && !!o.nightTo && o.from <= o.to && hr >= o.to && hr < o.nightTo; }
+  /** The latest close among lifts running their night hours right now (0 = none). */
+  nightCloseNow(hr = this.hourNow): number { let c = 0; for (const l of this.d.lifts()) if (this.runningAtNight(l, hr)) c = Math.max(c, this.ops(l).nightTo!); return c; }
+  /** Set a lift's night close (0 / null = off). Quantised to the allowed choices. */
+  setNightHours(id: number, to: number): void {
+    const l = this.find(id); if (!l) return; const o = this.ops(l);
+    const t = Math.max(0, Math.min(NIGHT.maxClose, Math.round(to)));
+    if (t > 0) o.nightTo = t; else delete o.nightTo;
   }
 
   private applyHold(l: LiftData, hr: number, profile: SeasonProfile): void {
@@ -429,6 +452,7 @@ export class LiftOps {
       l.ecoActive = o.eco && l.open && !o.fault && this.d.queues.queueLength(l.id) === 0;
       if (l.open && !o.fault) {
         o.runHoursToday += HPT;
+        if (o.nightTo && this.runningAtNight(l, hr)) this.d.nightRun?.(l, HPT);
         const idle = this.d.queues.ridersOn(l.id) === 0 && this.d.queues.queueLength(l.id) === 0;
         o.energyToday += this.energyPerHour(l, !!l.ecoActive) * HPT * (idle ? LIFT_OPS.idleEnergyShare : 1);
         const wk = this.weatherKey(l), def = LIFTS[normalizeLiftKind(l.kind)];

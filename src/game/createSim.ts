@@ -99,6 +99,10 @@ import { StaffUpgrades } from '../sim/staff/Upgrades';
 import { EventCalendar } from '../sim/events/EventCalendar';
 import { WeatherStories } from '../sim/weather/WeatherStories';
 import { STORY } from '../config/weatherStories';
+import { isWaterType } from '../world/Grid';
+import { NIGHT, FOG } from '../config/night';
+import { NightSkiing, nightSkier, LIT_REASONS } from '../sim/night/NightSkiing';
+import { ENERGY } from '../config/energy';
 import { AVA, DANGER } from '../sim/ops/Avalanche';
 import { Stories } from '../sim/guests/Stories';
 import { STAFF } from '../config/staff';
@@ -388,6 +392,7 @@ export function createSim(opts: SimOptions) {
     runs: () => pisteIndex().list, runId: (r) => names.pisteId(r as Run), runClosed: (id) => runSettings.isClosed(id),
     runNodes: () => runIndex.network().nodes.map((n) => ({ tiles: n.tiles, runs: [...n.runsOut, ...n.runsIn] })),
   });
+  let nightBoardRef: ((liftId: number, id: number) => void) | null = null; // night skiing (0.12.0): the evening boarding hook, wired next to the lift ops
   let storiesRef: WeatherStories | null = null; // weather stories (0.11.0), built next to the events calendar
   const weatherSystem = createWeatherSystem(weather, snow, { bus, onDay: () => { flow.onDay(game.date.day, weather.current.valleyT); openStatus.evaluate(); storiesRef?.onDay(); hooks.onDay?.(); } });
   registry.replace(weatherSystem);
@@ -440,7 +445,7 @@ export function createSim(opts: SimOptions) {
     },
     weather: () => ({ kind: weather.current.kind, intensity: weather.current.intensity }),
     onEarn: (c, a) => economy.earn(c as LedgerCategory, a),
-    onLiftRide: (_liftId, id, foot) => { ticketing?.onBoard(id, foot); storiesRef?.onRide(!!foot); },
+    onLiftRide: (liftId, id, foot) => { ticketing?.onBoard(id, foot); storiesRef?.onRide(!!foot); if (!foot) nightBoardRef?.(liftId, id); },
     canRide: (id, foot) => ticketing?.canRide(id, foot) ?? true,
     ticketAtEntrance: () => ticketing?.ticketAtEntrance() ?? true,
     dayTicketPrice: () => pricing.effective('dayPass'),
@@ -862,7 +867,7 @@ export function createSim(opts: SimOptions) {
       qualityLike: (skill, q) => 0.5 + 0.5 * qualityPreference(skill, q),
       debt: () => finance.debtSeverity(),
       value: () => pricing.valueScore(),
-      eventBonus: () => raceDayRef?.ratingBonus() ?? 0,
+      eventBonus: () => (raceDayRef?.ratingBonus() ?? 0) + (seasonOf(game.date) === 'winter' ? night.ratingBonus() : 0),
       facilities: () => {
         if (!guestSim.comfortNeed) return undefined; // comfort need off: facet not measured (the other weights renormalise)
         const pt = (b: { x: number; y: number; w: number; h: number }): { x: number; y: number } => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
@@ -1154,7 +1159,37 @@ export function createSim(opts: SimOptions) {
     held: (p) => storiesRef?.holdsTiles(p.run.tiles) ?? false,
   });
   parkJamRef = parkJam;
+  // ---- Night skiing (0.12.0, docs/night-skiing.md): floodlit runs (a RUN setting, masts derived), lift night hours, evening skiers. Pure + hash based: no RNG draw; nothing exists until the player lights a run. ----
+  const night = new NightSkiing({
+    size, runs: () => runIndex.runs(), runId: (r) => names.pisteId(r), settings: runSettings,
+    blocked: (t) => (grid.occupancy.flags[t]! & (OccFlag.Building | OccFlag.Lift | OccFlag.Decor)) !== 0 || isWaterType(grid.tileType[t]!),
+    gate: () => (progression.open || progression.level >= NIGHT.level ? null : lockedReason(NIGHT.level)),
+    pay: (a) => economy.charge(a),
+    refund: (a) => { economy.refund(a, 'construction'); },
+  });
+  const setRunLit = (id: number, on: boolean): { ok: boolean; reason?: string; cost?: number } => {
+    const r = night.setLit(id, on);
+    if (r.ok) { openStatus.evaluate(); return r; }
+    return { ok: false, reason: r.reason ? LIT_REASONS[r.reason] : undefined };
+  };
+  /** Lit state of a run for the inspector / Runs list: the toggle, whether it can be switched, one line. */
+  const litOf = (e: Run): { on: boolean; can: boolean; text: string; cost: number; masts: number } => {
+    const id = names.pisteId(e), on = runSettings.isLit(id), lock = night.reasonFor(e), cost = night.costOf(e), masts = night.mastsOf(id).length || Math.round(cost / NIGHT.mastCost);
+    if (on) return { on, can: true, cost, masts, text: `Floodlit · ${masts} masts · lit until the night lifts stop` };
+    const gate = progression.open || progression.level >= NIGHT.level ? null : lockedReason(NIGHT.level);
+    if (gate) return { on, can: false, cost, masts, text: gate };
+    if (lock) return { on, can: false, cost, masts, text: LIT_REASONS[lock] };
+    const full = runSettings.litIds().length >= night.maxLit();
+    return { on, can: !full, cost, masts, text: full ? LIT_REASONS.tooMany : `Floodlight this run: ${masts} masts, $${cost.toLocaleString('en-US')}` };
+  };
   // ---- Weather stories (0.11.0, docs/weather-events.md): powder mornings, thaw, avalanche hold on uncovered pistes, wind hold, bluebird. Pure functions of the seeded weather: no RNG draw. ----
+  /** Fog hold (0.12.0): chairs / gondolas / cable cars whose top station is above the fog layer (base + 40 % of the relief). A running concert keeps its gondola. */
+  const fogExposed = (l: { kind: string; top: { ground: number } }): boolean => {
+    const fam = LIFTS[normalizeLiftKind(l.kind)]?.family;
+    if (fam !== 'chair' && fam !== 'gondola' && fam !== 'cablecar') return false;
+    if (fam !== 'chair' && eventsRef?.active().some((e) => e.def.needs?.includes('gondola'))) return false;
+    return l.top.ground > worldScale.baseWorld + FOG.layerShare * worldScale.reliefWorld;
+  };
   const wxStories = new WeatherStories({
     today: absDay, hour: () => Math.floor(hourOfDay(game.date)),
     weather: weather as unknown as ConstructorParameters<typeof WeatherStories>[0]['weather'],
@@ -1177,6 +1212,7 @@ export function createSim(opts: SimOptions) {
     closeTiles: (tiles, reason, ticks) => openStatus.closeTiles(tiles, reason, safety.incidents.nowTick ?? 0, ticks),
     clearClosures: (reason) => openStatus.clearClosures(reason),
     windLifts: () => lifts.all().filter((l) => windExposed(l)).length,
+    fogLifts: () => lifts.all().filter((l) => fogExposed(l)).length,
     news: (m) => toast(m, 'info', 'building'),
     cheer: (amt) => { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i]) st.happiness[i] = Math.min(1, st.happiness[i]! + amt); },
     earn: (amt) => economy.earn('other', amt),
@@ -1241,7 +1277,40 @@ export function createSim(opts: SimOptions) {
     // planned service: lift-mechanics training and crew morale (careful crew < 1 < sloppy crew) shorten it and cut the bill; untouched = exactly 1
     today: () => game.date.year * DAYS_PER_YEAR + game.date.day,
     windHold: (l, hr) => storiesRef?.windy(hr) === true && windExposed(l),
+    fogHold: (l, hr) => storiesRef?.foggy(hr) === true && fogExposed(l),
+    nightLit: (l) => night.litAtTop(l.top),
+    nightRun: (_l, hours) => { night.addStaff(NIGHT.staffPerLiftHour * hours); },
     serviceFactor: () => { const m = 0.6 + 0.4 * staff.breakdownFactor(); return { time: staffUpgrades.mod('liftRepairTime') * m, cost: (0.5 + 0.5 * staffUpgrades.mod('liftBreakdown')) * m }; },
+  });
+  // Night skiing wiring (0.12.0): who skis the evening, the evening ticket, mast energy, the dark runs, the groomers' hold.
+  guestSim.nightClose = () => liftOps.nightCloseNow(hourOfDay(game.date));
+  ops.grooming.tileHold = (i) => {
+    if (!night.litCount()) return false;
+    const h = hourOfDay(game.date), c = liftOps.nightCloseNow(h);
+    return c > 0 && h < c + NIGHT.groomAfterH && night.tileLit(i);
+  };
+  nightBoardRef = (liftId, id) => {
+    const l = lifts.all().find((x) => x.id === liftId); if (!l || !liftOps.runningAtNight(l)) return;
+    const day = absDay(), st = guestSim.store, sl = st.slotOf(id);
+    night.noteRide(day);
+    if (sl < 0) return;
+    st.happiness[sl] = Math.min(1, st.happiness[sl]! + NIGHT.cheer);
+    if (!st.overnight[sl] && !ticketing.isHolder(id) && nightSkier(id, game.date.day, false) && !night.hasPaid(id)) {
+      const c = night.ticketFor(pricing.effective('dayPass'), day, economy.dayBuckets().income.lifts ?? 0);
+      if (c > 0 && guestBudget(id) >= c) { night.markPaid(id); guestSim.store.budget[sl] = guestSim.store.budget[sl]! - c; economy.earn('lifts', c); }
+    }
+  };
+  bus.on('day:changed', () => night.newDay(absDay()));
+  const NIGHT_DARK = NIGHT.darkReason;
+  bus.on('time:hour', (e) => {
+    const h = e?.hour ?? Math.floor(hourOfDay(game.date)), close = liftOps.nightCloseNow(h);
+    if (close > 0) {
+      const masts = night.masts().length;
+      if (masts) night.addEnergy(masts * NIGHT.kwPerMast * ENERGY.gridPricePerKwh);
+      const lit = new Set(runSettings.litIds());
+      openStatus.clearClosures(NIGHT_DARK);
+      for (const r of runIndex.runs()) if (!lit.has(names.pisteId(r))) openStatus.closeTiles([...r.tiles], NIGHT_DARK, safety.incidents.nowTick ?? 0, 12);
+    } else if (openStatus.activeClosures(0).some((c) => c.reason === NIGHT_DARK)) openStatus.clearClosures(NIGHT_DARK);
   });
   /** Off-season relief bookkeeping (derived, not saved): consecutive idle days per venue + dollars saved this game session. */
   const closedDays = new Map<number, { sig: number; idle: number }>();
@@ -1288,9 +1357,9 @@ export function createSim(opts: SimOptions) {
       for (const id of [...closedDays.keys()]) if (!seen.has(id)) closedDays.delete(id);
       // green power: the generators' capped offset comes off the lift energy line (nothing changes without generators)
       // heated pools (Luxury Hotel, docs/hotels.md): booked on the energy line AND counted as demand, so solar / wind / hydro offset them like the lifts (exactly 0 without a hotel)
-      const pool = poolHeatToday();
+      const nt = night.settle(), pool = poolHeatToday() + nt.energy;
       const offset = energy.settleDay(lo.energy + pool + (economy.dayBuckets().expense.snowmaking ?? 0), lo.energy + pool);
-      return { buildings: b, lifts: l, staff: (st + staff.extraWagesPerDay()) * staff.wageMult() + staffUpgrades.upkeepPerDay(), energy: offset > 0 ? lo.energy + pool - offset : lo.energy + pool };
+      return { buildings: b, lifts: l, staff: (st + nt.staff + staff.extraWagesPerDay()) * staff.wageMult() + staffUpgrades.upkeepPerDay(), energy: offset > 0 ? lo.energy + pool - offset : lo.energy + pool };
     },
     guests: () => ({ count: guestSim.store.count, happiness: avgHappiness() }),
     credit: creditCtx,
@@ -1344,14 +1413,14 @@ export function createSim(opts: SimOptions) {
     return { on, can: on || why === null, text: on ? (why ? `Race course, inactive: ${RACE.reasons[why]}` : `Race course · ${race.racersToday()} ${race.racersToday() === 1 ? 'racer' : 'racers'} today${race.bestMs(names.pisteId(e)) === null ? '' : ` · best ${fmtTime(race.bestMs(names.pisteId(e))!)}`}`) : why ? RACE.reasons[why] : 'Can be a race course' };
   };
   /** Everything the inspector / Runs list shows about one run. */
-  type RunInfo = PisteReport & { tileIdx: number[]; x: number; y: number; closedByPlayer: boolean; groomMode: GroomMode; passesToday: number; passesWeek: number; groomedDaysAgo: number | null; nodeFrom: number; nodeTo: number; course: { on: boolean; can: boolean; text: string }; park: { on: boolean; can: boolean; text: string; shape: number } };
+  type RunInfo = PisteReport & { tileIdx: number[]; x: number; y: number; closedByPlayer: boolean; groomMode: GroomMode; passesToday: number; passesWeek: number; groomedDaysAgo: number | null; nodeFrom: number; nodeTo: number; course: { on: boolean; can: boolean; text: string }; park: { on: boolean; can: boolean; text: string; shape: number }; lit: { on: boolean; can: boolean; text: string; cost: number; masts: number } };
   const reportOf = (e: Run): RunInfo => {
     const r = pisteReport(e, { difficulty: networks.difficulty, quality: ops.quality, status: (c) => openStatus.pisteAt(c.tiles[0]! % size, (c.tiles[0]! / size) | 0), runsAt: (tiles) => guestSim.exploration.runsAt(tiles) });
     const id = names.pisteId(e), t = e.poly[e.poly.length >> 1] ?? e.tiles[0]!, lg = runSettings.lastGroomedDay(id);
     return {
       ...r, id, name: names.pisteName(e), autoName: names.pisteAutoName(e), tileIdx: e.tiles, x: (t % size) + 0.5, y: ((t / size) | 0) + 0.5,
       closedByPlayer: runSettings.isClosed(id), groomMode: runSettings.groomMode(id), passesToday: runPasses(e), passesWeek: runSettings.passesWeek(id) + runPasses(e),
-      groomedDaysAgo: lg === undefined ? null : Math.max(0, absDayNow() - lg), nodeFrom: e.from, nodeTo: e.to, course: courseOf(e), park: parkOf(e),
+      groomedDaysAgo: lg === undefined ? null : Math.max(0, absDayNow() - lg), nodeFrom: e.from, nodeTo: e.to, course: courseOf(e), park: parkOf(e), lit: litOf(e),
     };
   };
   const pisteReportAt = (x: number, y: number): RunInfo | null => {
@@ -1580,7 +1649,7 @@ export function createSim(opts: SimOptions) {
     backcountry, tours, waterEnv, fishStock, anglingPlanner, waterBodies, achievements, rivals, sustain, energy, eco, landscape, landscapeEnv, rivers, riverEnv, flow,
     crossings,
     scenario: scenarioRef as ScenarioRunner | null,
-    jumpToDay, trailRows, get mtbRuns() { return mtbRunIndex.runs(); }, courseName, pisteReportAt, renamePisteAt, runIndex, mtbRunIndex, runLabels, runSettings, race, raceDay, parkJam, parkName: parkNameOf, bookParkJam, bookRaceDay, setRunCourse, park, setRunPark, runList, setRunClosed, setRunGroomMode, renameRun,
+    jumpToDay, trailRows, get mtbRuns() { return mtbRunIndex.runs(); }, courseName, pisteReportAt, renamePisteAt, runIndex, mtbRunIndex, runLabels, runSettings, night, setRunLit, race, raceDay, parkJam, parkName: parkNameOf, bookParkJam, bookRaceDay, setRunCourse, park, setRunPark, runList, setRunClosed, setRunGroomMode, renameRun,
     size, seed, grid, terrainInfo, props, genMs, game, bus, eventLog, registry, loop,
     pricing, priceApi, marketing, economy, buildings, env, coverage, refreshCoverage, networks, networkProvider, lifts,
     weather, cond, reservoirs, snow, openStatus, navWorld, guestWorld, guestSim, ops, safety, attractions,

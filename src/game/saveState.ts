@@ -117,7 +117,7 @@ export const SAVE_MODULES: SaveModule[] = [
     load: (sim, d) => { const s = d as Obj; sim.buildings.restore(s.items, s.nextId); sim.buildings.reevaluate(); /* networks load first: never trust a saved status */ },
   },
   {
-    key: 'lifts', version: 3, // v3: optional `stations` (N-station lifts; absent = 2 stations). v2: ops.maint (planned maintenance). v1 lifts get it lazily: commissioning = the day they are first ticked after loading, policy Auto
+    key: 'lifts', version: 4, // v4 (0.12.0): optional ops.nightTo (night hours; absent = none). v3: optional `stations` (N-station lifts; absent = 2 stations). v2: ops.maint (planned maintenance). v1 lifts get it lazily: commissioning = the day they are first ticked after loading, policy Auto
     serialize: (sim) => ({ items: sim.lifts.serialize(), nextId: sim.lifts.nextIdValue() }),
     load: (sim, d) => { const s = d as Obj; sim.lifts.restore(s.items, s.nextId); },
   },
@@ -128,7 +128,7 @@ export const SAVE_MODULES: SaveModule[] = [
   },
   { key: 'names', version: 1, serialize: (sim) => sim.names.serialize(), load: (sim, d) => sim.names.load(d as Parameters<Sim['names']['load']>[0]) },
   // Per-run player settings (manual close, grooming order) keyed by persistent run id; weekly traffic / last groomed are observer-only (`runStats`). Old saves: nothing closed, all Auto.
-  { key: 'runs', version: 3, // v2 (0.8.0): optional `course` (race course run ids); v3 (0.9.0): optional `park` (snow park run ids); older saves have none
+  { key: 'runs', version: 4, // v2 (0.8.0): optional `course` (race course run ids); v3 (0.9.0): optional `park` (snow park run ids); v4 (0.12.0): optional `lit` (floodlit run ids); older saves have none
      serialize: (sim) => sim.runSettings.serialize(), load: (sim, d) => { sim.runSettings.load(d as Parameters<Sim['runSettings']['load']>[0]); }, reset: (sim) => sim.runSettings.load(undefined) },
   // Race courses (0.8.0): racer lap records + the board (null while nothing has happened: hashes of resorts without a course are unchanged). The course flags live in `runs`.
   // v2 (0.8.1): race days (bookings, the running race, results, sponsors, the rating bonus) next to the lap records; v1 saves have only the laps and load with no race day.
@@ -157,7 +157,10 @@ export const SAVE_MODULES: SaveModule[] = [
   // Events calendar: booked festivals, critic schedule / review effect, powder day (M5.4 Task 21). Additive: old saves have none -> nothing booked.
   { key: 'events', version: 1, serialize: (sim) => sim.events.serialize(), load: (sim, d) => sim.events.load(d), reset: (sim) => sim.events.reset() },
   // Weather stories (0.11.0): active stories, per-winter counts, the powder / bluebird bookkeeping. `null` (left out of stateHash) until the first weather day has rolled. Additive: old saves have none.
-  { key: 'weatherStories', version: 1, omitWhenNull: true, serialize: (sim) => sim.weatherStories.serialize(), load: (sim, d) => sim.weatherStories.load(d), reset: (sim) => sim.weatherStories.reset() },
+  { key: 'weatherStories', version: 2, // v2 (0.12.0): optional counts.fog + started.fog (fog mornings; absent = 0)
+    omitWhenNull: true, serialize: (sim) => sim.weatherStories.serialize(), load: (sim, d) => sim.weatherStories.load(d), reset: (sim) => sim.weatherStories.reset() },
+  // Night skiing (0.12.0, docs/night-skiing.md): the evening-ticket cap bookkeeping, mast energy / night staff accruals, lifetime evening boardings. `null` (left out of stateHash) until a run is lit. The lit flags live in `runs` (v4).
+  { key: 'night', version: 1, omitWhenNull: true, serialize: (sim) => sim.night.serialize(), load: (sim, d) => sim.night.load(d), reset: (sim) => sim.night.reset() },
   // Story guests: active wishes, counters, own RNG, pin (M5.4 Task 22). Additive: old saves have none -> no stories yet.
   { key: 'stories', version: 1, serialize: (sim) => sim.stories.serialize(), load: (sim, d) => sim.stories.load(d), reset: (sim) => sim.stories.reset() },
   // Rival resorts + yearly accumulators + sustainability tracker + tree counters (M5.4 Task 23). Additive: old saves have none -> fresh rivals from the seed, counters 0.
