@@ -784,6 +784,8 @@ renderer.scene.add(parkView.group);
 const floodlights = new Floodlights(grid);
 renderer.scene.add(floodlights.group);
 let floodKey = '';
+let simFogForced = false;
+let atmosDebugForcing = false;
 // The visitor's call (audio/visitorCall.ts): a global quiet call at the sighting (pending until the audio is unlocked), a spatial one when the camera is near, again on 'Show me'. Pan = where it is on screen.
 const visitorCalls = new VisitorCalls((o) => audioRef?.sfx.play('distantCall', o) ?? false, () => performance.now() / 1000);
 const visitorAudioFacts = (): { active: boolean; dist: number; pan: number } => {
@@ -1171,6 +1173,7 @@ renderer.onFrame = (dt): void => {
   updateRiverView(dt, cam, vh);
   flushSnow(dt);
   updatePrecip(dt);
+  { const fogHold = sim.weatherStories.foggy(hour); if (fogHold !== simFogForced) { simFogForced = fogHold; if (fogHold) atmos.force({ fog: 0.9 }); else if (!atmosDebugForcing) atmos.force(null); } } // a fog hold (0.12.0): the render fog follows the sim on those mornings
   { const fc = viewCentre(); atmos.update(dt, atmosNow, { x: fc.x, z: fc.z }, vh, lighting.last, lighting.horizonAt ?? 0.7); }
   trees.update(cam, vh);
   liftToolsRef?.view.updateNear(cam);
@@ -3221,6 +3224,7 @@ window.addEventListener('keydown', (e) => {
 /** Visual-QA handle: `__slope.atmos.force({fog:1, hour:8, special:1, frost:1, rainbow:1, mist:1, moonPhase:0.5, stars:1, inversion:true})`, `.level('off'|'low'|'high')`, `.state()`. Render-only. */
 const atmosDebug = {
   force: (o: (AtmosForce & { hour?: number | null; day?: number; leaves?: number }) | null): unknown => {
+    atmosDebugForcing = !!o;
     if (o && o.hour !== undefined) { timeOverride = o.hour; lastHour = -1; }
     if (o && o.day !== undefined) jumpSimToDay(o.day, o.hour ?? undefined);
     leavesForce = o && (o as { leaves?: number }).leaves !== undefined ? (o as { leaves?: number }).leaves : undefined;

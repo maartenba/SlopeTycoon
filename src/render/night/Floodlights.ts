@@ -17,7 +17,7 @@ export const tierOf = (q: GraphicsQuality): FloodTier => (q === 'low' ? 'low' : 
 export const MAST_TRIS: Record<FloodTier, number> = { low: 24, med: 44, high: 52 };
 /** Hard cap on masts (one in three runs lit, ~every 4 tiles). */
 export const MAST_CAP = 160;
-const POOL_R = 2.3, POLE_H = 1.5;
+const POOL_R = 2.6, POLE_H = 2.1;
 
 /** One sim -> view mapping: every lamp faces the centre-line point its mast stands beside. */
 export function floodlightViews(masts: readonly MastLike[]): FloodlightView[] {
@@ -29,7 +29,7 @@ function radialTexture(): THREE.Texture {
   const g = c.getContext('2d');
   if (g) {
     const gr = g.createRadialGradient(32, 32, 1, 32, 32, 31);
-    gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.45, 'rgba(255,214,140,0.55)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    gr.addColorStop(0, 'rgba(255,214,150,0.9)'); gr.addColorStop(0.45, 'rgba(255,200,120,0.45)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -76,7 +76,7 @@ export class Floodlights {
     const empty = (): THREE.BufferGeometry => new THREE.BufferGeometry();
     this.wood = new THREE.Mesh(empty(), new THREE.MeshLambertMaterial({ vertexColors: true }));
     this.glass = new THREE.Mesh(empty(), this.glassMat);
-    this.lightMat = new THREE.MeshBasicMaterial({ map: typeof document !== 'undefined' ? radialTexture() : null, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+    this.lightMat = new THREE.MeshBasicMaterial({ map: typeof document !== 'undefined' ? radialTexture() : null, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
     this.light = new THREE.Mesh(empty(), this.lightMat);
     for (const m of [this.wood, this.glass, this.light]) { m.frustumCulled = false; this.group.add(m); }
     this.light.renderOrder = 3;
@@ -85,8 +85,8 @@ export class Floodlights {
 
   setNight(n: number): void {
     this.night = Math.min(1, Math.max(0, n));
-    this.glassMat.emissiveIntensity = 1.6 * this.night;
-    this.lightMat.opacity = 0.85 * this.night;
+    this.glassMat.emissiveIntensity = 2.2 * this.night;
+    this.lightMat.opacity = 0.42 * this.night;
     this.light.visible = this.tier !== 'low' && this.night > 0.02;
   }
   setQuality(q: GraphicsQuality): void { const t = tierOf(q); if (t !== this.tier) { this.tier = t; this.build(); } }
@@ -101,15 +101,15 @@ export class Floodlights {
     const tier = this.tier;
     for (const v of this.views) {
       const y0 = this.h(v.x, v.y), ry = Math.atan2(v.dx, v.dy);
-      wood.push(colorBox(0.07, POLE_H, 0.07, v.x, y0 + POLE_H / 2, v.y, 0x6b6e75));
+      wood.push(colorBox(0.09, POLE_H, 0.09, v.x, y0 + POLE_H / 2, v.y, 0x6b6e75));
       const hx = v.x + v.dx * 0.28, hz = v.y + v.dy * 0.28;
       if (tier !== 'low') wood.push(colorBox(0.05, 0.05, 0.34, v.x + v.dx * 0.14, y0 + POLE_H - 0.02, v.y + v.dy * 0.14, 0x6b6e75, ry));
-      glass.push(colorBox(0.2, 0.08, 0.26, hx, y0 + POLE_H + 0.03, hz, 0xffe6a8, ry));
+      glass.push(colorBox(0.34, 0.12, 0.42, hx, y0 + POLE_H + 0.03, hz, 0xffe6a8, ry));
       if (tier === 'low') continue;
       // the pool of light on the snow: a 2 x 2 patch (8 triangles) draped on the surface, offset a little towards the piste
       const cx = v.x + v.dx * 1.3, cz = v.y + v.dy * 1.3, pos: number[] = [], uvs: number[] = [];
       const grid2: Array<[number, number, number, number]> = [];
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const u = i / 2, w = j / 2, px = cx + (u - 0.5) * 2 * POOL_R, pz = cz + (w - 0.5) * 2 * POOL_R; grid2.push([px, this.h(px, pz) + 0.05, pz, 0]); uvs.push(u, w); }
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const u = i / 2, w = j / 2, px = cx + (u - 0.5) * 2 * POOL_R, pz = cz + (w - 0.5) * 2 * POOL_R; grid2.push([px, this.h(px, pz) + 0.14, pz, 0]); uvs.push(u, w); }
       const idx = (i: number, j: number): number => j * 3 + i;
       const tri: number[] = [];
       for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) tri.push(idx(i, j), idx(i + 1, j), idx(i, j + 1), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1));
@@ -123,7 +123,7 @@ export class Floodlights {
         for (let k = 0; k < n; k++) {
           const a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2;
           const x0 = cx + Math.cos(a0) * 1.1, z0 = cz + Math.sin(a0) * 1.1, x1 = cx + Math.cos(a1) * 1.1, z1 = cz + Math.sin(a1) * 1.1;
-          cp.push(ax, ay, az, x0, this.h(x0, z0) + 0.05, z0, x1, this.h(x1, z1) + 0.05, z1, ax, ay, az, x1, this.h(x1, z1) + 0.05, z1, x0, this.h(x0, z0) + 0.05, z0);
+          cp.push(ax, ay, az, x0, this.h(x0, z0) + 0.14, z0, x1, this.h(x1, z1) + 0.14, z1, ax, ay, az, x1, this.h(x1, z1) + 0.14, z1, x0, this.h(x0, z0) + 0.14, z0);
           for (let q = 0; q < 2; q++) cu.push(0.5, 0.5, 0.5, 0.02, 0.5, 0.02);
         }
         const cg = new THREE.BufferGeometry();

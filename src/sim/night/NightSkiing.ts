@@ -67,6 +67,8 @@ export class NightSkiing {
   costTotal = 0;
   /** Guests who paid today's evening ticket (cleared on the day roll). */
   private paid = new Set<number>();
+  /** Evening-ticket dollars taken on the day the cap last looked at. */
+  dayTickets(): number { return this.todayTickets; }
   hasPaid(id: number): boolean { return this.paid.has(id); }
   markPaid(id: number): void { this.paid.add(id); }
   /** Mast energy ($) and night-shift staff ($) booked since the last settlement. */
