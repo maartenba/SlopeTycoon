@@ -2212,6 +2212,27 @@
         "target": "lodge",
         "pre": "(async()=>{const s=__slope,sim=s.sim;s.loop.setSpeed(0);sim.progression.bypass++;\nconst adv=(k)=>{s.loop.setSpeed(1);const t=s.loop.tickCount+k;let g=0;while(s.loop.tickCount<t&&g++<1e6)s.loop.advance(1);s.loop.setSpeed(0)};\nconst day=(kind)=>{const d=sim.game.date;d.day+=1;d.minute=6*60;const c=sim.weather.current;c.kind=kind;c.intensity=kind==='heavySnow'?1:0;c.wind=0.1;c.fog=0;sim.weather.anomaly=0;sim.weather.lastDay=d.year*1000+d.day;sim.registry.get('weather').resync();adv(1)};\nsim.game.date.day=125;sim.game.date.minute=360;\nday('clear');day('heavySnow');\nconst g=s.grid;for(let i=0;i<g.snowDepth.length;i++)if(g.snowDepth[i]>0.05)g.snowDepth[i]=Math.max(g.snowDepth[i],1.2);\nday('clear');\nconst has=sim.weatherStories.has('powder');\nsim.game.date.minute=8.5*60;s.spawnGuests(300,'skiers');\ns.loop.setSpeed(1);for(let k=0;k<40;k++){s.loop.advance(1);const cc=sim.weather.current;cc.kind='clear';cc.intensity=0;cc.fog=0}\ns.setHour(10.5);s.loop.setSpeed(0);\nconst ft=sim.weatherStories.firstTracks();\nconst l=sim.lifts.all()[0];const n=sim.size;const x=l.bottom.x+(0),z=l.bottom.y+(0);\nconst c2=s.renderer.controls;c2.target.set(x,s.grid.getCorner(Math.round(x),Math.round(z))*0.5,z);c2.zoom=1;c2.zoomBy(7);c2.yaw=0.6;\nconst u=document.getElementById('ui');if(u)u.style.display='none';\nawait new Promise(r=>setTimeout(r,5000));\nconsole.log('powder: alive='+(()=>{const st=sim.guestSim.store;let n=0;for(let i=0;i<st.limit;i++)if(st.alive[i])n++;return n})()+' '+has+' riders:'+ft.riders+' lifts:'+sim.lifts.all().length+' bottom:'+l.bottom.x+','+l.bottom.y);return 'x'})()\n"
       }
+    },
+    {
+      "id": "night-skiing",
+      "alt": "A floodlit ski run at dusk on a snowy slope: floodlight masts with warm pools of light on the snow beside the chairlift, a few skiers at the bottom station and lit windows in the village.",
+      "pages": [
+        "lifts-pistes"
+      ],
+      "kind": "harness",
+      "caption": "A floodlit run at dusk: the masts and their pools of light beside the lift, with the village below. The run lies under the trees, so the light shows best near the lift.",
+      "shot": {
+        "size": 64,
+        "seed": 23,
+        "start": "winter",
+        "hour": 18.5,
+        "extra": "starter=1&mode=career&hints=0",
+        "w": 1600,
+        "h": 1000,
+        "zoom": 3,
+        "target": "lodge",
+        "pre": "(async()=>{const s=__slope,sim=s.sim;s.view.setQuality('high');s.loop.setSpeed(0);sim.progression.unlockAll=true;sim.game.money=500000;\nconst adv=(k)=>{s.loop.setSpeed(1);const t=s.loop.tickCount+k;let g=0;while(s.loop.tickCount<t&&g++<1e6)s.loop.advance(1);s.loop.setSpeed(0)};\nconst d=sim.game.date;d.day=125;d.minute=14*60;const c=sim.weather.current;c.kind='clear';c.intensity=0;c.fog=0;c.wind=0.1;sim.weather.anomaly=0;sim.weather.lastDay=d.year*1000+d.day;sim.registry.get('weather').resync();\nconst run=[...sim.runIndex.runs()].sort((a,b)=>b.dropM-a.dropM)[0];const r=sim.setRunLit(sim.names.pisteId(run),true);\nfor(const l of sim.lifts.all())if(sim.night.litAtTop(l.top))sim.liftOps.setNightHours(l.id,21);\ns.spawnGuests(160,'skiers');adv(150);let g=0;while(sim.game.date.minute<18.3*60&&g++<400)adv(1);\nconst n=sim.size,t=run.tiles[Math.floor(run.tiles.length*0.3)];const c2=s.renderer.controls;c2.target.set(t%n,s.grid.getCorner(t%n,(t/n)|0)*0.5,(t/n)|0);c2.zoom=1;c2.zoomBy(2.2);c2.yaw=0.5;\ns.setHour(18.3);const u=document.getElementById('ui');if(u)u.style.display='none';\nawait new Promise(r=>setTimeout(r,3000));console.log('lit:'+JSON.stringify(r)+' masts:'+sim.night.masts().length+' rides:'+sim.night.boardings);return 'x'})()"
+      }
     }
   ]
 }

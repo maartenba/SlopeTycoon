@@ -4,7 +4,7 @@ seo: "Ski lift types and pistes – Slope Tycoon guide"
 order: 4
 summary: "The twelve lift types, mid-stations, towers and clearance, planned lift maintenance, pistes and runs, grooming and snowmaking."
 description: "Slope Tycoon lifts and pistes: twelve lift types, mid-stations, towers and clearance, planned maintenance, pistes and runs, grooming and snowmaking."
-screenshots: [ui-lifts-drawer, lift-midstation, runs-overlay, ui-runs-tab, snow-park, race-course]
+screenshots: [ui-lifts-drawer, lift-midstation, runs-overlay, ui-runs-tab, snow-park, race-course, night-skiing]
 ---
 ## Lifts
 
@@ -123,6 +123,8 @@ From resort level 2 you can **floodlight a run**: select it and press **Floodlit
 - It is not free: the masts use power (green generators help), the evening shift costs staff, and the lit run is **groomed last** because the snowcats wait until the lift has stopped. While a lift runs its evening hours, runs that are not lit are closed as **Dark: not floodlit**.
 - Only one run in three can be lit. A lift with evening hours but no lit run at its top stays closed in the evening and says so in its inspector.
 - Time runs fast at night as always; it does not change for night skiing.
+
+{{fig:night-skiing}}
 
 ### Slope profile and *Suggest a run*
 

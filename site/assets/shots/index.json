@@ -1710,5 +1710,21 @@
     "bytes": 52944
    }
   ]
+ },
+ "night-skiing": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   {
+    "w": 640,
+    "file": "night-skiing-640.webp",
+    "bytes": 29256
+   },
+   {
+    "w": 1280,
+    "file": "night-skiing-1280.webp",
+    "bytes": 58646
+   }
+  ]
  }
 }
