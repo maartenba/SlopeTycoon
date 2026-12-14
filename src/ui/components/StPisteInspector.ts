@@ -16,6 +16,8 @@ export interface PisteInspectorInfo {
   course?: { on: boolean; can: boolean; text: string };
   /** Snow park (0.9.0): marked or not, can it be marked now, the one line to show (the reason / lock when it cannot), the shape 0..1. */
   park?: { on: boolean; can: boolean; text: string; shape: number };
+  /** Floodlit (0.12.0, docs/night-skiing.md): on or off, can it be switched now, the one line (the reason / lock when it cannot), mast count and install cost. */
+  lit?: { on: boolean; can: boolean; text: string; cost: number; masts: number };
 }
 export interface PisteInspectorApi {
   /** Commit a name (already trimmed/clamped by the component; empty = reset to the automatic name). */
@@ -28,6 +30,8 @@ export interface PisteInspectorApi {
   setCourse?(on: boolean): void;
   /** Mark / unmark the run as a snow park (docs/snow-park.md). */
   setPark?(on: boolean): void;
+  /** Floodlight the run (docs/night-skiing.md). */
+  setLit?(on: boolean): void;
 }
 
 export const PISTE_NAME_MAX = 24;
@@ -110,6 +114,14 @@ export class StPisteInspector extends StElement {
       row.append(tog);
       kids.push(row, line(i.park.text, i.park.can ? 'small' : 'warn'));
       if (i.park.on) { const bar = el('div', { className: 'run-park-shape' }); bar.dataset.role = 'run-park-shape'; bar.style.cssText = `height:6px;border-radius:3px;background:linear-gradient(90deg,#2f9e6a ${Math.round(i.park.shape * 100)}%,#555 ${Math.round(i.park.shape * 100)}%);margin:2px 0 6px`; bar.title = `Shape ${Math.round(i.park.shape * 100)} %: a snowcat pass on the park restores it`; kids.push(bar); }
+    }
+    if (i.lit && a?.setLit) {
+      const row = el('div', { className: 'row' });
+      const tog = el('button', { type: 'button', className: 'run-lit', textContent: i.lit.on ? 'Switch the floodlights off' : `Floodlit: $${i.lit.cost.toLocaleString('en-US')}`, title: i.lit.text });
+      tog.dataset.role = 'run-lit'; tog.style.minHeight = '44px'; tog.disabled = !i.lit.can;
+      tog.addEventListener('click', () => a.setLit?.(!i.lit!.on));
+      row.append(tog);
+      kids.push(row, line(i.lit.text, i.lit.can ? 'small' : 'warn'));
     }
     for (const w of i.warnings) kids.push(line(`⚠ ${w}`, 'warn'));
     const hl = el('input', { type: 'checkbox', checked: i.highlighted });

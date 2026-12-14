@@ -26,6 +26,8 @@ export interface LiftOpsInfo {
   lastInspectionDaysAgo: number | null; nextInspectionDays: number | null;
   riskPerDay: number; hasWorkshop: boolean; energyPerHour: number; queue: number;
   service?: LiftServiceInfo;
+  /** Night hours (0.12.0): the close hour (0 = off) and whether a lit run starts at the top. */
+  nightTo?: number; nightLit?: boolean;
 }
 export interface LiftInfo {
   id: number; kind: keyof typeof LIFTS; /** Display name ('Chairlift 1'); editable when `api.rename` is bound. */ name?: string; open: boolean; speed: number;
@@ -49,6 +51,8 @@ export interface LiftInspectorApi {
   setMode?(id: number, mode: 'auto' | 'open' | 'closed'): void;
   setHours?(id: number, from: number, to: number): void;
   setDaylight?(id: number, on: boolean): void;
+  /** Night hours: keep running until this hour while a lit run starts at the top (0 = off; winter only). */
+  setNightHours?(id: number, to: number): void;
   setEco?(id: number, eco: boolean): void;
   setSeason?(id: number, profile: 'winter' | 'shoulder' | 'summer', on: boolean): void;
   setInspection?(id: number, level: 'none' | 'basic' | 'thorough'): void;
@@ -103,7 +107,7 @@ export class StLiftInspector extends StElement {
     }
     const status = o?.fault
       ? (o.fault.kind === 'breakdown' ? `BROKEN DOWN. Repair in ~${o.repairEtaHours.toFixed(1)} h${o.stranded ? ` · ${o.stranded} guests stranded` : ''}` : o.fault.kind === 'inspection' ? `Inspection (${o.repairEtaHours.toFixed(1)} h left)` : o.fault.kind === 'service' ? `Closed for annual service (${(o.repairEtaHours / 24).toFixed(1)} d left)` : `Overhaul (${o.repairEtaHours.toFixed(1)} h left)`)
-      : i.open ? `Open${i.activeMode ? ` (${i.activeMode})` : ''}` : (o?.hold === 'hours' ? 'Closed: outside opening hours' : o?.hold === 'season' ? 'Closed: off-season schedule' : o?.hold === 'wind' ? 'Closed: high winds' : o?.hold === 'manual' ? 'Closed by you' : (i.closedReason ?? 'Closed'));
+      : i.open ? `Open${i.activeMode ? ` (${i.activeMode})` : ''}` : (o?.hold === 'hours' ? 'Closed: outside opening hours' : o?.hold === 'season' ? 'Closed: off-season schedule' : o?.hold === 'wind' ? 'Closed: high winds' : o?.hold === 'fog' ? 'Closed: fog, no visibility' : o?.hold === 'manual' ? 'Closed by you' : (i.closedReason ?? 'Closed'));
     kids.push(line(`Status: ${status}`, o?.fault?.kind === 'breakdown' ? 'warn' : ''));
     kids.push(line(`${d.capacityPerCarrier}/carrier · ${Math.round(i.lengthM)} m · ${Math.round(i.rideTimeS)} s ride · ${Math.round(i.throughputPerHour)}/h`));
     if (o) {
@@ -154,6 +158,11 @@ export class StLiftInspector extends StElement {
       if (o.daylight) kids.push(line(`Open ${fmtClock(o.from)} – ${fmtClock(o.to)} (follows sunrise/sunset)`, 'small'));
       else kids.push(hrs('Open from', o.from, (x) => a?.setHours?.(i.id, x, o.to)), hrs('Open to', o.to, (x) => a?.setHours?.(i.id, o.from, x)));
       kids.push(ecoL, line('Operate in:', 'small'), seasons, insp);
+      if (a?.setNightHours) {
+        const night = makeSelect([{ value: '0', label: 'Night hours: off' }, ...[19, 20, 21].map((h) => ({ value: String(h), label: `Night hours: until ${h}:00` }))], String(o.nightTo ?? 0), 'Night hours', (v) => a.setNightHours?.(i.id, Number(v)));
+        const nl = el('label', { textContent: 'Evening ' }); nl.append(night); kids.push(nl);
+        if (o.nightTo) kids.push(line(o.nightLit === false ? 'No lit run from the top: the lift stays closed in the evening' : 'Winter evenings only, with a floodlit run from the top', o.nightLit === false ? 'warn small' : 'small'));
+      }
       const btns = el('div', { className: 'row' });
       const inspect = el('button', { textContent: 'Inspect now', disabled: !!o.fault });
       inspect.addEventListener('click', () => a?.inspectNow?.(i.id));
