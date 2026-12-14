@@ -29,7 +29,7 @@ export const NIGHT = {
   /** Share (%) of OVERNIGHT guests who ski the evening before their venue visits. */
   overnightShare: 35,
   /** Evening ticket: a share of the day ticket, charged at the first evening boarding of a staying day guest. Overnight guests' passes already cover it. */
-  ticketShare: 0.55,
+  ticketShare: 0.78,
   /** Evening-ticket income is capped at this share of the day's lift income. */
   capShare: 0.12,
   /** Score bonus of the ski option for an evening skier after the day guests' leave hour (offsets the fatigue term, x (1 + fatigue)). */
@@ -51,7 +51,11 @@ export const FOG = {
   from: 8, to: 11,
   /** The fog layer's top = base height + this share of the relief (base = lowest ground, relief = highest minus lowest). */
   layerShare: 0.4,
-  /** Fog mornings per winter at most. */
-  perWinter: 5,
+  /** Fog mornings per winter at most (owner 2026-12-14: milder, max 3). */
+  perWinter: 3,
+  /** Share (%) of fog days that really become a fog morning: a hash of the absolute day, no RNG (owner 2026-12-14: about one a winter). */
+  share: 55,
+  /** 'Fog lifts': from the end of the closure the arrivals of the day are x this (guests who would have come arrive late; the arrival window is shorter, so it only recovers part of it). */
+  lateMult: 1.3,
   reason: 'Fog: no visibility',
 } as const;

@@ -903,10 +903,10 @@ let runLabelKey = '';
 const updateRunLabels = (): void => {
   if (overlayMode !== 'runs') { if (runLabelHost.childElementCount) { runLabelHost.replaceChildren(); runLabelKey = ''; } return; }
   const labels = sim.runLabels().slice(0, 60), cam = renderer.controls.camera, dom = renderer.webgl.domElement, r = dom.getBoundingClientRect();
-  const key = labels.map((l) => `${l.id}:${l.name}`).join('|');
+  const key = labels.map((l) => `${l.id}:${l.name}:${l.lit ? 1 : 0}`).join('|');
   if (key !== runLabelKey) {
     runLabelKey = key;
-    runLabelHost.replaceChildren(...labels.map((l) => { const e = document.createElement('div'); e.textContent = l.name; e.style.cssText = 'position:absolute;transform:translate(-50%,-50%);font:700 11px Nunito,sans-serif;color:#fff;background:#000a;padding:1px 6px;border-radius:8px;white-space:nowrap'; return e; }));
+    runLabelHost.replaceChildren(...labels.map((l) => { const e = document.createElement('div'); e.textContent = l.lit ? `💡 ${l.name}` : l.name; if (l.lit) e.title = 'Floodlit'; e.style.cssText = 'position:absolute;transform:translate(-50%,-50%);font:700 11px Nunito,sans-serif;color:#fff;background:#000a;padding:1px 6px;border-radius:8px;white-space:nowrap'; return e; }));
   }
   labels.forEach((l, i) => {
     const e = runLabelHost.children[i] as HTMLElement | undefined;

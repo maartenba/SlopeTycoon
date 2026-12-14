@@ -553,6 +553,24 @@ const SCENARIOS: Scenario[] = [
     fixes: [{ name: 'the wind drops', apply: wxEnd }, { name: 'the day ends', apply: wxEnd }, { name: 'the hold is over', apply: wxEnd }],
   },
   {
+    id: 'night.lit', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; guests(s, 40); s.game.date.day = seasonStartDay('winter') + 5; },
+    fixes: [
+      { name: 'a run is lit', apply: (s) => { s.game.money = 1e6; s.setRunLit(s.names.pisteId(mainRun(s)), true); } },
+      { name: 'the resort is quiet', apply: (s) => { guests(s, 5); } },
+      { name: 'summer comes', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
+    ],
+  },
+  {
+    id: 'night.nolift', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.game.date.day = seasonStartDay('winter') + 5; s.setRunLit(s.names.pisteId(mainRun(s)), true); },
+    fixes: [
+      { name: 'the lift gets evening hours', apply: (s) => { for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 21); } },
+      { name: 'the lights go off', apply: (s) => { s.setRunLit(s.names.pisteId(mainRun(s)), false); } },
+      { name: 'summer comes', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
+    ],
+  },
+  {
     id: 'tour.quad', daily: true,
     setup: (s) => { s.progression.unlockAll = true; guests(s, 40); s.game.date.day = seasonStartDay('summer') + 5; },
     fixes: [

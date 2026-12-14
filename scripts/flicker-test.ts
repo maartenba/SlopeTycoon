@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, startServer } from './lib/harness';
 
-interface Scenario { id: string; size: number; start: 'winter' | 'summer'; hour: number; seed: number; /** Phase 6: `river` digs a river from the best natural spring, `mid` rebuilds the first lift with a mid-station, `autumn` jumps to 1 Nov and forces the falling-leaves layer to its full pool (the worst case of the leaves), `summer` adds the M6.3 buildings (campground, petting zoo, viewpoint, treehouse, quad base, crag, tackle hut, pier); the camera then looks at it. */ extra?: 'river' | 'mid' | 'summer' | 'autumn' | 'autumn0' }
+interface Scenario { id: string; size: number; start: 'winter' | 'summer'; hour: number; seed: number; /** Phase 6: `river` digs a river from the best natural spring, `mid` rebuilds the first lift with a mid-station, `autumn` jumps to 1 Nov and forces the falling-leaves layer to its full pool (the worst case of the leaves), `summer` adds the M6.3 buildings (campground, petting zoo, viewpoint, treehouse, quad base, crag, tackle hut, pier); the camera then looks at it. */ extra?: 'river' | 'mid' | 'summer' | 'autumn' | 'autumn0' | 'lit' }
 const SCENARIOS: Scenario[] = [
   { id: '64-winter-day', size: 64, start: 'winter', hour: 12, seed: 61 },
   { id: '64-summer-day', size: 64, start: 'summer', hour: 12, seed: 61 },
@@ -17,6 +17,7 @@ const SCENARIOS: Scenario[] = [
   { id: '256-winter-day', size: 256, start: 'winter', hour: 12, seed: 5 },
   { id: '256-summer-day', size: 256, start: 'summer', hour: 14, seed: 5 },
   { id: '64-summer-river', size: 64, start: 'summer', hour: 12, seed: 61, extra: 'river' },
+  { id: '64-winter-evening', size: 64, start: 'winter', hour: 19, seed: 61, extra: 'lit' }, // 0.12.0: a floodlit run at 19:00 (masts + light pools; `--only 64-winter-evening` for the evening flicker check)
   { id: '64-winter-mid', size: 64, start: 'winter', hour: 12, seed: 5, extra: 'mid' },
   { id: '64-autumn-leaves', size: 64, start: 'summer', hour: 12, seed: 61, extra: 'autumn' },
   { id: '64-autumn-bare', size: 64, start: 'summer', hour: 12, seed: 61, extra: 'autumn0' }, // the same scene with the leaves forced to 0: the baseline for 64-autumn-leaves
@@ -206,6 +207,11 @@ try {
         const camp = sim.buildings.all().find((q: any) => q.type === 'campground'); if (camp) focus = { x: camp.x + 2, y: camp.y + 2 };
         sim.progression.bypass--;
         console.log(`SCENE summer built ${done.join(',')}`);
+      }
+      if (o.extra === 'lit') { // 0.12.0 night skiing: floodlight the longest run (the career gate is bypassed), the camera looks at its middle
+        const sim = s.sim; sim.progression.unlockAll = true; sim.game.money = 1_000_000;
+        const r = [...sim.runIndex.runs()].sort((x: any, y: any) => y.lengthM - x.lengthM)[0];
+        if (r) { const res = sim.setRunLit(sim.names.pisteId(r), true); const m = r.poly[r.poly.length >> 1]; focus = { x: (m % sim.size) + 0.5, y: Math.floor(m / sim.size) + 0.5 }; console.log(`SCENE lit ${JSON.stringify(res)} masts ${sim.night.masts().length}`); }
       }
       if (o.extra === 'mid') { // the first lift rebuilt with a mid-station (same terminals), like the sanity script
         const sim = s.sim, g = sim.grid, Lift = await (new Function('u', 'return import(u)') as any)('/src/sim/Lift.ts'), lt = s.liftTools.tool.o;

@@ -21,13 +21,14 @@ Plan: `.weave/plans/night-skiing.md` (owner answers 2026-12-14, "go with default
 
 ## Evening skiers and money
 - A staying day guest with `nightSkier(id, day, false)` does not head home at the day guests' leave hour while a night lift is running; an overnight guest with `nightSkier(id, day, true)` skips the evening venue loop until the lift stops. The ski option gets `NIGHT.skiPull` x (1 + fatigue) so the evening is not lost to fatigue. After the close the normal evening (or the trip home) follows: venue demand is shifted, not created.
-- Evening ticket: the first night boarding of a staying day guest without a season pass pays `NIGHT.ticketShare` (0.55) x the day ticket, booked under "lifts"; income is capped at **12 % of that day's lift income** (`NIGHT.capShare`). Overnight guests' passes already cover them: they only get +0.03 happiness.
+- Evening ticket: the first night boarding of a staying day guest without a season pass pays `NIGHT.ticketShare` (0.78; 0.55 before the 2026-12-14 owner tuning) x the day ticket, booked under "lifts"; income is capped at **12 % of that day's lift income** (`NIGHT.capShare`). Overnight guests' passes already cover them: they only get +0.03 happiness.
 - Costs: masts draw `NIGHT.kwPerMast` (1.2 kW) from dusk while a night lift runs, billed as energy dollars at the grid price **and counted as demand**, so solar / wind / hydro offset them (`docs/energy.md`); night staff $3 / lift hour goes onto the staff line. Rating: +0.02 per lit run, capped at +0.04, winter only (through the `eventBonus` input).
 - Grooming: the snowcats keep off a lit run while its night lifts run plus half an hour (`Grooming.tileHold`: a held tile goes to the back of the route, the cat waits when nothing else is left), so a run that closes at 21:00 is groomed last.
 
 ## Fog lift closures
-- Trigger (`WeatherStories.onHour`, 07:00 of a winter day): sim `Weather.current.fog >= 0.5` (only the 0.6 fog days, about 12 % of dry cold days), no wind story derived that day, fewer than 5 fog mornings this winter, and at least one lift would be held.
+- Trigger (`WeatherStories.onHour`, 07:00 of a winter day): sim `Weather.current.fog >= 0.5` (only the 0.6 fog days, about 12 % of dry cold days), **`FOG.share` (55 %) of those days by a hash of the day (no RNG)**, no wind story derived that day, fewer than **3** fog mornings this winter (`FOG.perWinter`), and at least one lift would be held. About one fog morning a winter on average (measured).
 - Effect (`LiftOps.fogHold`, like the wind hold): 08:00-11:00 chairs / gondolas / cable cars whose top ground is above `baseWorld + 0.4 x reliefWorld` close with the reason **fog** ("Closed: fog, no visibility"). T-bars, funiculars and lower lifts keep running; a running concert keeps its gondola. One news line, one "On now" line, a Rudi tip is **not** added (the closure explains itself).
+- **Fog lifts**: at 11:00 one news line, and for the rest of the arrival window the day's arrivals are x `FOG.lateMult` (guests who would have come arrive late; deterministic, via `WeatherStories.arrivalMult()`), so a fog morning costs little.
 - The render fog is forced on in the same window (`atmos.force({ fog: 0.9 })` from `main.ts`, released afterwards, never over a debug force), so what you see matches what closed.
 - Save: `weatherStories` v2, optional `counts.fog` / `started.fog` (absent = 0, so a resort that never had a fog morning hashes as before).
 
@@ -36,3 +37,9 @@ Three meshes (wood: pole + arm, glass: the emissive lamp heads, light: additive 
 
 ## Numbers (analysis)
 See `docs/balance.md` "0.12.0 night skiing + fog closures" for `analysis:night` (tickets vs lighting cost, share of income) and `analysis:fog` (income delta per seed-year, fog mornings per winter).
+
+## Added after the playtest-free review (2026-12-14)
+- Rudi tips `night.lit` (winter, level 2+, 25+ guests, a lightable run and none lit: opens the Pistes drawer) and `night.nolift` (a lit run with no lift that has evening hours at its top: opens Operations).
+- Achievement **Under the lights**: 500 evening rides on lit runs (fact `nightRides`, `NightSkiing.boardings`).
+- The **Runs overlay** tags lit runs with a lamp; the run inspector's Floodlit line says **Groomed late** when a lift with evening hours serves the run (the snowcats wait for it, see Grooming above).
+- Flicker: `npm run flicker -- --only 64-winter-evening` (a floodlit run at 19:00; scenario added to `scripts/flicker-test.ts`).

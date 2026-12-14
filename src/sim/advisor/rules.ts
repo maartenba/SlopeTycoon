@@ -1,3 +1,4 @@
+import { NIGHT } from '../../config/night';
 /**
  * Advisor rules (M5.1 Task 4). Each rule reads the live `Sim` (read-only) and returns one `Advice` or null. Thresholds come in pairs
  * (enter / keep): when the advice is already `shown` the looser `keep` threshold applies, so values hovering around a limit do not flicker.
@@ -563,6 +564,19 @@ export const RULES: readonly Rule[] = [
     return { id: 'weather.avalanche.patrol', severity: 'warn', ...TEXT.weatherAvalanchePatrol(r?.name ?? 'A run'), ...(t0 !== undefined ? { target: { x: t0 % n, y: (t0 / n) | 0 } } : {}), panel: { drawer: 'buildings', item: 'patrolHub' } };
   }),
   rule('weather.wind.lowlift', 1, (c) => (c.sim.weatherStories.has('wind') ? { id: 'weather.wind.lowlift', severity: 'info', ...TEXT.weatherWindLowLift(), panel: { drawer: 'ops' } } : null)),
+  // Night skiing (0.12.0, docs/night-skiing.md): suggest lighting a run once there are guests to ski the evening, and warn about a lit run no lift serves in the evening.
+  rule('night.lit', 1, (c) => {
+    const sim = c.sim;
+    if (seasonProgress(sim.game.date).season !== 'winter' || !(sim.progression.open || sim.progression.level >= NIGHT.level) || sim.night.litCount() > 0 || sim.guestSim.store.count < 25) return null;
+    if (!sim.runIndex.runs().some((r) => sim.night.reasonFor(r) === null)) return null;
+    return { id: 'night.lit', severity: 'info', ...TEXT.nightLit(), panel: { drawer: 'pistes' } };
+  }),
+  rule('night.nolift', 1, (c) => {
+    const sim = c.sim;
+    if (seasonProgress(sim.game.date).season !== 'winter' || sim.night.litCount() === 0) return null;
+    if (sim.lifts.all().some((l) => !!sim.liftOps.ops(l).nightTo && sim.night.litAtTop(l.top))) return null;
+    return { id: 'night.nolift', severity: 'info', ...TEXT.nightNoLift(), panel: { drawer: 'ops' } };
+  }),
   // Quad tours (docs/quads.md): a summer extra for a resort with a village and some roads. Optional, never urgent; the text says what it costs (noise, a little sustainability).
   rule('tour.quad', 1, (c) => {
     const sim = c.sim;

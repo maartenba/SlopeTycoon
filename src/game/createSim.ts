@@ -1175,7 +1175,7 @@ export function createSim(opts: SimOptions) {
   /** Lit state of a run for the inspector / Runs list: the toggle, whether it can be switched, one line. */
   const litOf = (e: Run): { on: boolean; can: boolean; text: string; cost: number; masts: number } => {
     const id = names.pisteId(e), on = runSettings.isLit(id), lock = night.reasonFor(e), cost = night.costOf(e), masts = night.mastsOf(id).length || Math.round(cost / NIGHT.mastCost);
-    if (on) return { on, can: true, cost, masts, text: `Floodlit · ${masts} masts · lit until the night lifts stop` };
+    if (on) { const late = lifts.all().some((l) => !!liftOps.ops(l).nightTo && night.litAtTop(l.top)); return { on, can: true, cost, masts, text: `Floodlit · ${masts} masts${late ? ' · Groomed late: the snowcats wait until the evening lift has stopped' : ' · no lift has evening hours at its top'}` }; }
     const gate = progression.open || progression.level >= NIGHT.level ? null : lockedReason(NIGHT.level);
     if (gate) return { on, can: false, cost, masts, text: gate };
     if (lock) return { on, can: false, cost, masts, text: LIT_REASONS[lock] };
@@ -1452,9 +1452,9 @@ export function createSim(opts: SimOptions) {
   const renameRun = (id: number, name: string): boolean => { const r = runById(id); if (r) names.renamePiste(r, name); return !!r; };
 
   /** One label anchor per run (mid centre-line tile) for the 'Runs' overlay and the Runs list. */
-  const runLabels = (): Array<{ id: number; name: string; x: number; y: number; difficulty: number }> => pisteIndex().list.map((r) => {
+  const runLabels = (): Array<{ id: number; name: string; x: number; y: number; difficulty: number; lit: boolean }> => pisteIndex().list.map((r) => {
     const t = r.poly[r.poly.length >> 1] ?? r.tiles[0]!;
-    return { id: names.pisteId(r), name: names.pisteName(r), x: (t % size) + 0.5, y: ((t / size) | 0) + 0.5, difficulty: r.difficulty };
+    return { id: names.pisteId(r), name: names.pisteName(r), x: (t % size) + 0.5, y: ((t / size) | 0) + 0.5, difficulty: r.difficulty, lit: runSettings.isLit(names.pisteId(r)) };
   });
 
   // ---- Resort goal chain (M5.1): hourly evaluation off the bus, read-only world adapter, grants via the `grant` ledger category ----
@@ -1600,6 +1600,8 @@ export function createSim(opts: SimOptions) {
         get raftRides(): number { let n = 0; for (const a of attractions.all()) if (a.b.type === 'raftingBase') n += a.stats.served; return n; },
         /** Early riders on the best powder morning (weather stories, 0.11.0). */
         get firstTracks(): number { return wxStories.bestMorning; },
+        /** Lifetime evening rides on lit runs (night skiing, 0.12.0). */
+        get nightRides(): number { return night.boardings; },
         get powderHounds(): number { return events.active().some((e) => e.id === 'powder') && marketing.running().some((m) => m.id === 'powder') ? 1 : 0; },
         get concert(): number { return events.active().some((e) => e.id === 'mountainConcertSummer' || e.id === 'mountainConcertWinter') ? 1 : 0; },
         get racerLaps(): number { return race.total; },

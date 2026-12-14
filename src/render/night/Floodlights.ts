@@ -124,7 +124,7 @@ export class Floodlights {
           const a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2;
           const x0 = cx + Math.cos(a0) * 1.1, z0 = cz + Math.sin(a0) * 1.1, x1 = cx + Math.cos(a1) * 1.1, z1 = cz + Math.sin(a1) * 1.1;
           cp.push(ax, ay, az, x0, this.h(x0, z0) + 0.14, z0, x1, this.h(x1, z1) + 0.14, z1, ax, ay, az, x1, this.h(x1, z1) + 0.14, z1, x0, this.h(x0, z0) + 0.14, z0);
-          for (let q = 0; q < 2; q++) cu.push(0.5, 0.5, 0.5, 0.02, 0.5, 0.02);
+          for (let q = 0; q < 2; q++) cu.push(0.5, 0.2, 0.5, 0.02, 0.5, 0.02);
         }
         const cg = new THREE.BufferGeometry();
         cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cp), 3)); cg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(cu), 2));

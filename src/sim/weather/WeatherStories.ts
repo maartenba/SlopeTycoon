@@ -85,7 +85,7 @@ export class WeatherStories {
   /** Arrival multiplier (exactly 1 with nothing on). */
   arrivalMult(): number {
     if (!this.enabled) return 1;
-    return (this.has('powder') ? STORY.powder.arrivalMult : 1) * (this.has('bluebird') ? STORY.bluebird.arrivalMult : 1);
+    return (this.has('powder') ? STORY.powder.arrivalMult : 1) * (this.has('bluebird') ? STORY.bluebird.arrivalMult : 1) * (this.has('fog') && this.d.hour() >= FOG.to ? FOG.lateMult : 1);
   }
   /** A wind hold is on right now (10:00-14:00 of a held day). */
   windy(hour = this.d.hour()): boolean { return this.enabled && this.has('wind') && hour >= STORY.wind.from && hour < STORY.wind.to; }
@@ -188,11 +188,12 @@ export class WeatherStories {
       this.begin('wind', t, t + 1);
       this.d.news(`Strong wind: the top chairlifts and gondolas go on hold from ${STORY.wind.from}:00 until about ${STORY.wind.to}:00. Lower lifts keep running.`);
     }
-    if (hour === FOG.from - 1 && !this.has('fog') && this.windToday !== t && (this.d.weather.current.fog ?? 0) >= FOG.closeAt && (this.counts.fog ?? 0) < FOG.perWinter && (this.d.fogLifts?.() ?? 0) > 0) {
+    if (hour === FOG.from - 1 && !this.has('fog') && this.windToday !== t && (this.d.weather.current.fog ?? 0) >= FOG.closeAt && (Math.imul(t + 7919, 2654435761) >>> 0) % 100 < FOG.share && (this.counts.fog ?? 0) < FOG.perWinter && (this.d.fogLifts?.() ?? 0) > 0) {
       this.counts.fog = (this.counts.fog ?? 0) + 1;
       this.begin('fog', t, t + 1);
       this.d.news(`Thick fog: the upper chairlifts and gondolas stay closed until about ${FOG.to}:00. Lower lifts keep running.`);
     }
+    if (hour === FOG.to && this.has('fog')) this.d.news('The fog has lifted: clear skies and the upper lifts are running again. Late arrivals are heading up the mountain.');
     if (hour >= 5 && (this.d.loaded() || this.get('avalanche'))) this.reviewAvalanche(t);
   }
 

@@ -112,6 +112,7 @@ try {
     const s = (window as any).__slope, sim = s.sim, wx = (window as any).wx;
     const N = await (new Function('u', 'return import(u)') as any)('/src/config/night.ts');
     if (sim.lifts.all().every((l: any) => !(l.top.ground > sim.worldScaleForTest?.() ))) { /* layer decided below */ }
+    N.FOG.share = 100; // every thick-fog day counts in this story (the 55 % share hash has its own unit test)
     N.FOG.layerShare = 0; // the starter lift is low on this map: the fog layer is lowered for the story so its chair counts as 'high' (only this page)
     wx.day('clear', { fog: 0.6 }); sim.weather.current.fog = 0.6; sim.game.date.minute = 6.9 * 60; wx.adv(1); wx.hour(7);
     const out: any = { story: sim.weatherStories.has('fog'), lines: sim.weatherStories.lines().map((l: any) => l.text) };
