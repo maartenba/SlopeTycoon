@@ -2,6 +2,17 @@
 
 All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Highlights
+
+- **Night skiing**: light a run for the evening (it costs a few masts, and you get half back when you switch it off) and keep a lift open until 19:00, 20:00 or 21:00. Some of the guests who stay on ride under the lights and pay a small evening ticket.
+- **It costs something**: the masts draw power, the evening shift costs staff, and the snowcats wait for the lit run, so it is groomed last. The other runs close at dusk as "Dark: not floodlit".
+- **Fog closes the high lifts**: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 to about 11:00 while the lower lifts keep running. The fog on screen matches.
+- **Real lamps on the snow**: the masts glow at dusk with soft pools of light on the piste, three draw calls for all of them.
+
+Added: floodlit runs (`RunSettings.lit`, `runs` module v4), lift night hours (`LiftOpsData.nightTo`, `lifts` module v4), evening skiers (hash based, no RNG), the evening ticket under a 12 % daily cap, the fog story (`weatherStories` v2, the `fog` lift hold), the `night` save module, `npm run night:sanity`, `npm run analysis:night`, `npm run analysis:fog`, `docs/night-skiing.md`. Fixed: rating tips wrap inside the card. Balance: night skiing moves no golden (the plain bot lights nothing); fog closures are measured in `docs/balance.md` "0.12.0 night skiing + fog closures".
+
 ## [0.11.0] - 2026-12-09 (pre-release)
 
 ### Highlights

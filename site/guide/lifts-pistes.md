@@ -44,7 +44,7 @@ A **gondola**, a **cable car** or a **detachable chair** (the quad, the six-seat
 - **Gondolas and chairs** slow down in the station and keep their cadence; the **cable car** stops at every station, so a mid-station lowers its capacity. In walk mode you can board at any station except the top and get off at a mid-station with <kbd>E</kbd>.
 - T-bars, fixed-grip chairs and the funicular cannot have mid-stations.
 
-### Breakdowns and wind
+### Breakdowns, wind and fog
 
 Lifts wear out and eventually break down, and a stormy wind closes lifts that are not wind-tolerant. A **Lift Maintenance Workshop** keeps them in shape. Closed lifts show up in the news and in Ranger Rudi's advice.
 
@@ -114,6 +114,15 @@ With a race course you can book a **Club Race**: open **Marketing**, find **Race
 **Spectators** are your own guests: some walk to the Timing Hut, stand around the finish until 14:00 and are hungry afterwards, so the lodges, cafés and kiosks near the finish sell more. Up to 18 come to a club race on a red course and 28 on a black one. A race day brings a few more guests that day, and it earns clearly less than it costs: think of it as a show for the guests, not a money machine.
 
 Every course gets one **sponsor**, a made-up Alpine company such as a cheese dairy, a ski-wax maker or a mountain bakery. It pays a little for each race, its name is on the board and in the news, and it gives the resort a very small rating boost (at most 0.05 stars) that fades over two weeks. The **World Cup** now needs a race course on a red or black run and is raced on it every day; a **black** course draws a bigger crowd.
+
+### Night skiing
+
+From resort level 2 you can **floodlight a run**: select it and press **Floodlit** (the masts, about $120 each, go up by themselves along the run; switching the lights off gives half back). Then open a lift that starts at the top of that run and set its **Evening** hours to 19:00, 20:00 or 21:00. Winter only.
+
+- Some of the guests who stay on, and some of the overnight guests, ride under the lights. The ones who came for the day pay a small **evening ticket** (it is capped, so it never beats the day's takings by much).
+- It is not free: the masts use power (green generators help), the evening shift costs staff, and the lit run is **groomed last** because the snowcats wait until the lift has stopped. While a lift runs its evening hours, runs that are not lit are closed as **Dark: not floodlit**.
+- Only one run in three can be lit. A lift with evening hours but no lit run at its top stays closed in the evening and says so in its inspector.
+- Time runs fast at night as always; it does not change for night skiing.
 
 ### Slope profile and *Suggest a run*
 

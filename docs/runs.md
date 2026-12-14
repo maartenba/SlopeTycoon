@@ -30,3 +30,6 @@ At a lift top the skier already picks a *via* tile (`Exploration.pickVia`: top -
 A run can also be marked as a **snow park** (`RunSettings.park`, `runs` module v3, `docs/snow-park.md`).
 
 A run can be marked as a **race course** (`RunSettings.course`, the `runs` module v2 gets an optional `course` id list; nothing changes for runs that are not courses). A course is still a normal run for other skiers; racers are routed onto it through `Exploration.racerTiles`. Validity, gates, the Racer guest type and the saves are in `docs/race-course.md`.
+
+## Floodlit (0.12.0)
+`RunSettings.lit` (persistent run ids, saved as optional `lit` in the `runs` module v4) marks a run as floodlit; the masts are derived. One lit run in three at most, level 2. See `docs/night-skiing.md`.

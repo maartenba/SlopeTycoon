@@ -38,14 +38,14 @@ function play(seed: number, lit: boolean): Result {
   return { years, ticket: sim.night.ticketsIncome, cost: sim.night.costTotal, lit: litDone, rides: sim.night.boardings, lifts: sim.lifts.all().filter((l) => !!sim.liftOps.ops(l).nightTo).length };
 }
 
-let fail = 0, n = 0;
+let fail = 0;
 let tSum = 0, cSum = 0, ySum = 0;
 console.log(`night skiing guard: ${SIZE} map, ${YEARS} years, content bot, lit vs unlit`);
 for (const seed of SEEDS) {
   const off = play(seed, false), on = play(seed, true);
   const delta = on.years.map((v, i) => `${((v / off.years[i]! - 1) * 100).toFixed(1)}%`).join('  ');
   const income = on.years.reduce((a, b) => a + b, 0), share = on.ticket / Math.max(1, income);
-  tSum += on.ticket; cSum += on.cost; ySum += income; n++;
+  tSum += on.ticket; cSum += on.cost; ySum += income;
   const flags: string[] = [];
   if (on.lit > 0) {
     if (share > 0.06) flags.push('share>6%');

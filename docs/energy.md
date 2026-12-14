@@ -79,3 +79,6 @@ Procedural, within the budget (<3000 triangles for <= 6 tiles, else <9000). Tria
 ## Eco Centre (bigger measures)
 
 The Eco Centre (level 4) opens an Eco programme worth up to +29 facet points (a bounded `eco` term, weights unchanged, total clamped to 100): see docs/eco.md.
+
+## Floodlights (0.12.0)
+The masts of lit runs draw `NIGHT.kwPerMast` (1.2 kW each) from dusk while a night lift runs. The dollars go onto the lift energy line AND into the grid demand (like the heated pools), so green generators offset them under the same capped share. See `docs/night-skiing.md`.

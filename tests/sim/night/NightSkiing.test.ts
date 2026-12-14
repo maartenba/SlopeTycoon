@@ -46,7 +46,7 @@ describe('night skiing', () => {
     expect(lift.open).toBe(false); // nothing lit: closes with the day
     s.setRunLit(id, true);
     expect(s.night.litAtTop(lift.top)).toBe(true);
-    let rides0 = s.night.boardings, sawOpen = false;
+    const rides0 = s.night.boardings; let sawOpen = false;
     for (let d = 0; d < 6; d++) { for (let t = 0; t < 240; t++) { s.tick(1); const h = hourOfDay(s.game.date); if (h >= 18 && h < 20.9 && lift.open) sawOpen = true; } }
     expect(sawOpen).toBe(true);
     expect(s.night.boardings).toBeGreaterThan(rides0);

@@ -167,3 +167,6 @@ Iso tree / rock LOD levels now cross-fade (outgoing + incoming level both drawn 
 ## 0.10.1 numbers
 
 Cars cost up to 1,276 triangles each (was 852); the air-shadow disc adds one instanced draw only while a freestyler is airborne; Render scale > 1x multiplies the framebuffer pixels by scale^2 (auto-back to 1x under 22 fps for 6 s). Final gate numbers are in `docs/release.md`.
+
+## 0.12.0 floodlight masts
+Three meshes (wood, emissive lamp heads, additive pools + cone) = **3 draw calls for every mast of every lit run** (hidden with nothing lit). Triangles per mast: Low 24, Med 44, High 52 (plan budget <= 60); at most 160 masts, so <= 8,320 triangles on High in the worst case. Rebuilt only when the lit set or the tier changes. `tests/render/floodlights.test.ts`.

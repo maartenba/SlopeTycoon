@@ -88,6 +88,7 @@
     "analysis:roi": "vite-node scripts/analysis/buildingRoi.ts",
     "analysis:weather": "vite-node scripts/analysis/weather.ts",
     "analysis:night": "vite-node scripts/analysis/night.ts",
+    "analysis:fog": "vite-node scripts/analysis/fog.ts",
     "analysis:race": "vite-node scripts/analysis/raceRoi.ts",
     "analysis:park": "vite-node scripts/analysis/parkRoi.ts",
     "analysis:food": "vite-node scripts/analysis/foodSaturation.ts",

@@ -73,6 +73,7 @@ The winter weather now tells small stories. Each one shows as a line under **On 
 - **Avalanche danger**: an uncovered piste at high danger is closed until it settles, and **cannot be opened anyway**. A [Patrol Hub](page:operations) covering the run means it is never held, and its slopes are blasted at night. A race or Park Jam that this keeps closed moves one day later, or the fee is refunded.
 - **Wind hold**: on some stormy-snow days the high chairs and gondolas stop from 10:00 to about 14:00. Lower lifts and T-bars keep running and guests fill the lodge and the spa.
 
+- **Fog**: on a thick fog morning (a few a winter at most) the chairs and gondolas that reach above the fog stay closed from 08:00 to about 11:00. Lower lifts and T-bars keep running, and a wind hold wins if both would happen.
 - **Bluebird**: the first clear day after a wind hold or an avalanche closure is a little busier.
 
 {{fig:powder-morning}}
