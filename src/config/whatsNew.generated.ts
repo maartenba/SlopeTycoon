@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.12.0",
+    "date": "2026-12-14",
+    "highlights": [
+      "Floodlit runs and evening lift hours: from resort level 2, light a run (the masts go up along it by themselves, and you get half the cost back when…",
+      "Evening skiers and tickets: some of the guests who stay on ride under the lights and pay a small evening ticket. It is not free: the masts use…",
+      "Fog mornings: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 until about 11:00, then it clears and the…",
+      "Tips and a trophy: Rudi has two new tips (light a run, and a lit run no lift serves), the trophy Under the lights is for 500 evening rides, lit runs…"
+    ]
+  },
+  {
     "version": "0.11.0",
     "date": "2026-12-09",
     "highlights": [
@@ -19,15 +29,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "The tutorial knows the speed keys: the \"Control time\" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus.",
       "It says when they do not work: the same step tells you the number keys only work while no drawer is open.",
       "Nothing else clashed: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2…"
-    ]
-  },
-  {
-    "version": "0.10.2",
-    "date": "2026-12-07",
-    "highlights": [
-      "Speed keys: press 0 to pause and 1, 2 or 3 for 1x, 3x or 10x speed (the number row or the numpad). While the Buildings drawer is open, or the…",
-      "Rounder buses and trains: the coaches, minibuses and the train get a softer roof shoulder and a rounder nose and tail, so they read less like boxes.",
-      "Two guide pictures retaken: the race course and the snow park pictures now show the action closer up (the race one with the timing hut and its board)."
     ]
   }
 ];

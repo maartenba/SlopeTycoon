@@ -4,12 +4,14 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-14 (pre-release)
+
 ### Highlights
 
-- **Night skiing**: light a run for the evening (it costs a few masts, and you get half back when you switch it off) and keep a lift open until 19:00, 20:00 or 21:00. Some of the guests who stay on ride under the lights and pay a small evening ticket.
-- **It costs something**: the masts draw power, the evening shift costs staff, and the snowcats wait for the lit run, so it is groomed last. The other runs close at dusk as "Dark: not floodlit".
-- **Fog closes the high lifts**: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 to about 11:00 while the lower lifts keep running. The fog on screen matches.
-- **Real lamps on the snow**: the masts glow at dusk with soft pools of light on the piste, three draw calls for all of them.
+- **Floodlit runs and evening lift hours**: from resort level 2, light a run (the masts go up along it by themselves, and you get half the cost back when you switch it off) and keep a lift that starts at its top open until 19:00, 20:00 or 21:00. The other runs close at dusk as "Dark: not floodlit".
+- **Evening skiers and tickets**: some of the guests who stay on ride under the lights and pay a small evening ticket. It is not free: the masts use power, the evening shift costs staff, and the snowcats groom the lit run last.
+- **Fog mornings**: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 until about 11:00, then it clears and the late guests arrive. The lower lifts keep running, and the fog on screen matches. It happens about once a winter.
+- **Tips and a trophy**: Rudi has two new tips (light a run, and a lit run no lift serves), the trophy *Under the lights* is for 500 evening rides, lit runs show a lamp in the Runs overlay, and the run inspector says when a run was groomed late.
 
 Added: floodlit runs (`RunSettings.lit`, `runs` module v4), lift night hours (`LiftOpsData.nightTo`, `lifts` module v4), evening skiers (hash based, no RNG), the evening ticket under a 12 % daily cap, the fog story (`weatherStories` v2, the `fog` lift hold), the `night` save module, `npm run night:sanity`, `npm run analysis:night`, `npm run analysis:fog`, `docs/night-skiing.md`. Also: fog is milder (about one fog morning a winter, three at most; when it lifts at 11:00 there is a news line and the late arrivals come), two Rudi tips (light a run; a lit run no lift serves), the trophy *Under the lights*, a lamp on lit runs in the Runs overlay and a Groomed late note in the run inspector. Fixed: rating tips wrap inside the card. Balance: no golden moved (verified by the full gate); night skiing and fog are measured in `docs/balance.md` "0.12.0 night skiing + fog closures" (evening tickets about 1.47x the lighting cost; fog about -0.3 % of yearly income).
 

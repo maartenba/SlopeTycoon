@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.11.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.12.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.12.0 (2026-12-14, macOS, Node v24.22.3)
+
+Night skiing and fog mornings: floodlit runs (level 2, one run in three), lift night hours to 21:00, evening skiers under a capped evening ticket, mast energy and night staff, grooming that waits for the lit run, and fog holds on the high chairs and gondolas 08:00-11:00 (`docs/night-skiing.md`). Saves: `night` v1, `runs` v4, `lifts` v4, `weatherStories` v2 (older saves load). No golden moved (`docs/balance.md` "0.12.0 night skiing + fog closures"; fog about -0.3 % of yearly income, evening tickets about 1.47x the lighting cost). New guide shot `night-skiing` (29 + 57 kB) on the Lifts & pistes page. Owner playtest of 0.12.0: done (2026-12-14, "we good").
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3367.4 kB raw / 1191.2 kB gzip (0.11.0: 1185.0 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK (82 pages, 312 URLs crawled per base, screenshots 8.8 MB of 10) |
+| Gate | `npm run gate:full` | 45 of 45 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 28.0 min, run on the 0.12.0 tree |
 
 ## 0.11.0 (2026-12-09, macOS, Node v24.22.3)
 
