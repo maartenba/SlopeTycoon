@@ -7,14 +7,14 @@ import type { GraphicsQuality } from '@/config/balance';
  * Floodlight masts of the lit runs (0.12.0, docs/night-skiing.md). `floodlightViews()` is the one sim -> view mapping (main.ts and the tests):
  * a plain list of masts. THREE merged meshes = 3 draw calls for every mast of every lit run: wood (pole + arm), glass (lamp heads, emissive with the night uniform)
  * and light (the additive pools on the snow + a faint cone on High). Rebuilt only when the lit set or the quality tier changes. World-space only (the pool's falloff is a
- * small radial texture on its own UVs): no gl_FragCoord noise, no PointLights. Tiers: Low = pole + head (24 tris a mast, no pools), Med = + arm + pool (44), High = + cone (52).
+ * small radial texture on its own UVs): no gl_FragCoord noise, no PointLights. Tiers: Low = pole + rounded head (30 tris a mast, no pools), Med = + arm + pool (50), High = + cone (58).
  */
 export interface FloodlightView { x: number; y: number; /** unit direction towards the run centre line (the lamp leans over the piste) */ dx: number; dy: number }
 export interface MastLike { x: number; y: number; cx: number; cy: number }
 export type FloodTier = 'low' | 'med' | 'high';
 export const tierOf = (q: GraphicsQuality): FloodTier => (q === 'low' ? 'low' : q === 'high' ? 'high' : 'med');
 /** Triangles per mast by tier (the budget numbers in docs/perf.md; a test pins them). */
-export const MAST_TRIS: Record<FloodTier, number> = { low: 24, med: 44, high: 52 };
+export const MAST_TRIS: Record<FloodTier, number> = { low: 30, med: 50, high: 58 };
 /** Hard cap on masts (one in three runs lit, ~every 4 tiles). */
 export const MAST_CAP = 160;
 const POOL_R = 2.6, POLE_H = 2.1;
@@ -43,6 +43,22 @@ const colorBox = (w: number, h: number, d: number, x: number, y: number, z: numb
   g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
   return g;
 };
+/** 0.12.2 rounded lamp housing: a squashed six-sided dome (a flat lit face below, a rounded shoulder, a small cap on top) = 18 triangles, instead of a square 12-triangle box. */
+const lampHead = (x: number, y: number, z: number, ry: number, hex: number): THREE.BufferGeometry => {
+  const seg = 6, rx = 0.17, rz = 0.22, pos: number[] = [];
+  const ring = (a: number, r: number, h: number): [number, number, number] => { const c = Math.cos(a) * rx * r, d = Math.sin(a) * rz * r; return [x + c * Math.cos(ry) + d * Math.sin(ry), y + h, z - c * Math.sin(ry) + d * Math.cos(ry)]; };
+  for (let k = 0; k < seg; k++) {
+    const a0 = (k / seg) * Math.PI * 2, a1 = ((k + 1) / seg) * Math.PI * 2;
+    const b0 = ring(a0, 1, -0.05), b1 = ring(a1, 1, -0.05), t0 = ring(a0, 0.62, 0.05), t1 = ring(a1, 0.62, 0.05), c = ring(0, 0, 0.09);
+    pos.push(...b0, ...t0, ...b1, ...b1, ...t0, ...t1); // shoulder
+    pos.push(...t0, ...c, ...t1); // cap
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals();
+  const col = new THREE.Color(hex), n = pos.length / 3, arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return g;
+};
 function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); let n = 0;
   for (const p of parts) n += p.getAttribute('position').count;
@@ -64,7 +80,7 @@ function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 export class Floodlights {
   readonly group = new THREE.Group();
   readonly wood: THREE.Mesh; readonly glass: THREE.Mesh; readonly light: THREE.Mesh;
-  private glassMat = new THREE.MeshLambertMaterial({ color: 0xf0d89a, emissive: 0xffb347, emissiveIntensity: 0 });
+  private glassMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, emissive: 0xff9f3a, emissiveIntensity: 0 });
   private lightMat: THREE.MeshBasicMaterial;
   private tier: FloodTier = 'med';
   private views: FloodlightView[] = [];
@@ -85,7 +101,7 @@ export class Floodlights {
 
   setNight(n: number): void {
     this.night = Math.min(1, Math.max(0, n));
-    this.glassMat.emissiveIntensity = 2.2 * this.night;
+    this.glassMat.emissiveIntensity = 1.1 * this.night; // 0.12.2: was 2.2, a softer glow
     this.lightMat.opacity = 0.42 * this.night;
     this.light.visible = this.tier !== 'low' && this.night > 0.02;
   }
@@ -104,7 +120,7 @@ export class Floodlights {
       wood.push(colorBox(0.09, POLE_H, 0.09, v.x, y0 + POLE_H / 2, v.y, 0x6b6e75));
       const hx = v.x + v.dx * 0.28, hz = v.y + v.dy * 0.28;
       if (tier !== 'low') wood.push(colorBox(0.05, 0.05, 0.34, v.x + v.dx * 0.14, y0 + POLE_H - 0.02, v.y + v.dy * 0.14, 0x6b6e75, ry));
-      glass.push(colorBox(0.34, 0.12, 0.42, hx, y0 + POLE_H + 0.03, hz, 0xffe6a8, ry));
+      glass.push(lampHead(hx, y0 + POLE_H + 0.03, hz, ry, 0xf0d596));
       if (tier === 'low') continue;
       // the pool of light on the snow: a 2 x 2 patch (8 triangles) draped on the surface, offset a little towards the piste
       const cx = v.x + v.dx * 1.3, cz = v.y + v.dy * 1.3, pos: number[] = [], uvs: number[] = [];
