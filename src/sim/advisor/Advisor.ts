@@ -14,9 +14,10 @@ import { seasonOf } from '../Clock';
 import { validatePlacement } from '../PlaceBuilding';
 import { autoFlattenDefault } from '../PlacementRules';
 import type { Site } from '../../tutorial/suggest';
-import { RULES, computePisteFacts, type Advice, type PisteFacts, type Rule, type RuleCtx } from './rules';
+import { RULES, SUGGESTION_IDS, computePisteFacts, type Advice, type PisteFacts, type Rule, type RuleCtx } from './rules';
 
 export type { Advice, AdviceAction, AdviceTarget, Severity, Rule } from './rules';
+import type { Severity } from './rules';
 
 export const SHOWN = 3;
 export const SNOOZE_DAYS = 30;
@@ -25,6 +26,14 @@ const SEVERITY_W = { info: 1, warn: 2, urgent: 3 } as const;
 const STICKY = 1.15;
 /** Cached "no site" verdicts are retried after this many in-game days. */
 const NO_SITE_RETRY_DAYS = 5;
+
+/**
+ * Quiet rules (0.12.1, owner report 'Rudi is very busy'): the same advice must not come back over and over.
+ *  - A rule that stops firing and fires again within REFIRE_DAYS[severity] (money / guest counts hovering around a threshold, a bear walking in and out) stays quiet,
+ *    unless the player just changed the resort (then the new state is news). Urgent advice is never delayed.
+ *  - Only ONE optional suggestion (SUGGESTION_IDS: a chapel, a tour, a campaign, an event...) is on Rudi's card at a time (`visible()`): the best one, then the next when it is done or dismissed.
+ */
+export const REFIRE_DAYS = { info: 3, warn: 1.5, urgent: 0 } as const;
 
 interface Live { advice: Advice; since: number; miss: number }
 export interface AdvisorSave { snooze: Array<[string, number]>; dismissed: number }
@@ -41,6 +50,7 @@ export class Advisor {
   private listeners: Array<() => void> = [];
   private lastSig = '';
   private dirty = false;
+  private lastDrop = new Map<string, number>();
 
   private simRef: Sim | null = null;
   private get sim(): () => Sim { return () => this.simRef!; }
@@ -77,18 +87,34 @@ export class Advisor {
     for (const r of this.rules) {
       if (!full && !r.cheap) continue;
       ctx.shown = this.live.has(r.id);
-      const a = r.eval(ctx);
+      let a = r.eval(ctx);
       const cur = this.live.get(r.id);
+      if (a && !cur && !this.mayEnter(r, a.severity, now, changed)) a = null;
       if (a) {
         const checked = this.sanitise(a);
         this.live.set(r.id, { advice: checked, since: cur?.since ?? now, miss: 0 });
-      } else if (cur && (r.instant || changed || ++cur.miss >= HOLD)) this.live.delete(r.id);
+      } else if (cur && (r.instant || changed || ++cur.miss >= HOLD)) { this.live.delete(r.id); this.lastDrop.set(r.id, now); }
     }
     this.publish();
   }
 
+  /** May a rule that is not live yet come live now? (re-fire cooldown) */
+  private mayEnter(r: Rule, severity: Severity, now: number, changed: boolean): boolean {
+    if (severity === 'urgent') return true;
+    if (!changed) {
+      const d = this.lastDrop.get(r.id);
+      if (d !== undefined && now - d < (r.refireDays ?? REFIRE_DAYS[severity])) return false;
+    }
+    return true;
+  }
+
   /** A proposed site must still pass the placement rules; otherwise only the building type is named. */
-  private sanitise(a: Advice): Advice {
+  private sanitise(a0: Advice): Advice {
+    let a = a0;
+    // 'Show me' must always have somewhere to go: clamp a target to the map (a bear at the edge), and an advice that only proposes a building (no site found) opens its drawer card.
+    const n = this.sim().size;
+    if (a.target && (a.target.x < 0 || a.target.y < 0 || a.target.x > n - 1 || a.target.y > n - 1)) a = { ...a, target: { ...a.target, x: Math.min(n - 1, Math.max(0, a.target.x)), y: Math.min(n - 1, Math.max(0, a.target.y)) } };
+    if (!a.target && !a.panel && a.action) a = { ...a, panel: { drawer: 'buildings', item: a.action.building } };
     const act = a.action;
     if (!act?.site) return a;
     if (this.valid(act.building, act.site)) return a;
@@ -125,10 +151,17 @@ export class Advisor {
     rows.sort((a, b) => b.s - a.s || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return rows.map((r) => r.l.advice);
   }
+  /** What Rudi's card may list: every advice, but only the best ONE optional suggestion (SUGGESTION_IDS) at a time. */
+  visible(): Advice[] {
+    const all = this.ranked();
+    // the suggestion already on the card keeps its place (a newer one must not push it out); otherwise the best one
+    const keep = all.find((a) => SUGGESTION_IDS.has(a.id) && this.shownIds.includes(a.id))?.id ?? all.find((a) => SUGGESTION_IDS.has(a.id))?.id;
+    return all.filter((a) => !SUGGESTION_IDS.has(a.id) || a.id === keep);
+  }
   /** The advice shown in Ranger Rudi's card (top 3). Empty while paused. */
-  top(): Advice[] { return this.paused ? [] : this.ranked().slice(0, SHOWN); }
+  top(): Advice[] { return this.paused ? [] : this.visible().slice(0, SHOWN); }
   /** How many pieces of advice are waiting (badge). */
-  count(): number { return this.paused ? 0 : this.ranked().length; }
+  count(): number { return this.paused ? 0 : this.visible().length; }
   isSnoozed(id: string): boolean { return (this.snooze.get(id) ?? -1) > this.today(); }
 
   dismiss(id: string): void {
@@ -138,7 +171,7 @@ export class Advisor {
   }
 
   private publish(): void {
-    this.shownIds = this.ranked().slice(0, SHOWN).map((a) => a.id);
+    this.shownIds = this.visible().slice(0, SHOWN).map((a) => a.id);
     const sig = `${this.paused}|${this.count()}|${JSON.stringify(this.top())}`;
     if (sig === this.lastSig) return;
     this.lastSig = sig;
@@ -153,7 +186,7 @@ export class Advisor {
     const o = (d ?? {}) as Partial<AdvisorSave>;
     this.snooze = new Map((o.snooze ?? []).filter((e) => Array.isArray(e) && typeof e[0] === 'string' && Number.isFinite(e[1])));
     this.dismissed = o.dismissed ?? 0;
-    this.live.clear(); this.sites.clear(); this.shownIds = [];
+    this.live.clear(); this.sites.clear(); this.shownIds = []; this.lastDrop.clear();
     this.refresh();
   }
   reset(): void { this.load({}); }

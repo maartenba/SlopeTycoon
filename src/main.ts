@@ -2231,6 +2231,8 @@ const showPanel = (p: PanelRef | null | undefined): void => {
   dockRef?.showPanel(p.drawer, p.item);
 };
 const goTo = (f: FocusTarget): void => {
+  if (!renderer.controls.active) { toast(ADVISOR_UI.leaveView, 'info'); return; } // ride-along / walk / photo view: the map camera is frozen, a focus would silently do nothing
+  if (f.entityKind !== 'guest') guestFollow = false; // an explicit 'go there' wins over 'Follow' (which re-centres on the guest every refresh)
   if (f.quiet) renderer.controls.target.y = heightAt(grid, f.x + 0.5, f.y + 0.5); // high ground: look at the ground there, not at sea level
   renderer.controls.focusOn(f.x + 0.5, f.y + 0.5);
   if (f.quiet && f.label === 'Show me' && sim.visitor.active()) visitorCalls.showMe(visitorAudioFacts().pan);

@@ -17,6 +17,7 @@ export const ADVISOR_UI = {
   more: 'More advice is waiting. Deal with these first.',
   close: 'Close',
   noTarget: 'Nothing to look at yet.',
+  leaveView: 'Leave the ride, walk or photo view to look at the map.',
 } as const;
 
 /** Short friendly lines for positive notes only (never on warnings). */

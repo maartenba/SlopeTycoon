@@ -4,6 +4,13 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- **Bulldozer**: clicking a tile under a lift's cable no longer demolishes the lift. Only a station or tower tile removes a lift with the bulldozer; the cable still selects the lift in Select mode (`pickLift`).
+- **Rudi**: quieter and 'Show me' always has somewhere to go. A rule that stops and starts again stays quiet for a few days (info 3, warn 1.5, the bear 6; urgent advice is never delayed), only ONE optional suggestion (chapel, tours, campaigns, events...) is on the card at a time, targets at the map edge (a bear) are clamped, a build tip with no free site opens its drawer card, 'Show me' wins over 'Follow' on a guest, and in the ride / walk / photo views it says so instead of doing nothing. Messages entering the card: 2.8 per winter day before, 0.6 after (`npm run analysis:rudi`).
+
+### Changed
+- **Ski Patrol Hub** can stand next to a footpath or a hiking trail as well as a road (access `road`, `path`, `trail`).
+
 ## [0.12.0] - 2026-12-14 (pre-release)
 
 ### Highlights

@@ -60,9 +60,9 @@ export interface RuleCtx {
   site(key: string, type: string, find: () => Site | null): Site | null;
 }
 
-export interface Rule { id: string; /** Re-evaluated every in-game hour (cheap) instead of daily. */ cheap?: boolean; /** Dropped at once when it stops firing (state-based 'missing building' rules: no hysteresis). */ instant?: boolean; /** Player impact weight 1..3 (ranking). */ impact: 1 | 2 | 3; eval(c: RuleCtx): Advice | null }
+export interface Rule { id: string; /** Re-evaluated every in-game hour (cheap) instead of daily. */ cheap?: boolean; /** Dropped at once when it stops firing (state-based 'missing building' rules: no hysteresis). */ instant?: boolean; /** Player impact weight 1..3 (ranking). */ impact: 1 | 2 | 3; /** Days a rule that stopped firing stays quiet before it may come back (Advisor.mayEnter); default by severity. */ refireDays?: number; eval(c: RuleCtx): Advice | null }
 
-const rule = (id: string, impact: 1 | 2 | 3, ev: Rule['eval'], cheap = false, instant = true): Rule => ({ id, impact, eval: ev, cheap, instant });
+const rule = (id: string, impact: 1 | 2 | 3, ev: Rule['eval'], cheap = false, instant = true, refireDays?: number): Rule => ({ id, impact, eval: ev, cheap, instant, ...(refireDays !== undefined ? { refireDays } : {}) });
 const has = (sim: Sim, ...types: string[]): boolean => sim.buildings.all().some((b) => b.active && types.includes(b.type));
 const pct = (n: number): number => Math.round(n * 100);
 const liftTarget = (l: { id: number; bottom: Pt }): AdviceTarget => ({ x: l.bottom.x, y: l.bottom.y, kind: 'lift', id: l.id });
@@ -105,6 +105,17 @@ const centroid = (pts: Pt[]): Pt => ({ x: pts.reduce((a, p) => a + p.x, 0) / pts
 const familyCount = (sim: Sim): number => { const st = sim.guestSim.store; let n = 0; for (let i = 0; i < st.limit; i++) if (st.alive[i] && st.type[i] === GuestType.Family) n++; return n; };
 /** Daily upkeep estimate (dollars): buildings' upkeep x difficulty plus a flat figure per lift. */
 export const estimatedUpkeep = (sim: Sim): number => sim.buildings.all().reduce((a, b) => a + (BUILDINGS[b.type]?.upkeep ?? 0), 0) * sim.difficulty.upkeep + sim.lifts.all().length * 120;
+
+/**
+ * Optional suggestions (a building, tour, campaign, event or eco extra the player may want; never a problem). Rudi lists ONE of these at a time
+ * (Advisor.ranked), so a growing resort gets one gentle idea, not five.
+ */
+export const SUGGESTION_IDS: ReadonlySet<string> = new Set([
+  'chapel.suggest', 'schirmbar.suggest', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
+  'carnival.available', 'concert.available', 'park.available', 'race.course.available', 'race.day.book',
+  'marketing.ready', 'marketing.parkJam', 'marketing.summerCamp', 'marketing.anglers', 'marketing.wellness', 'marketing.school', 'marketing.powder', 'marketing.trainIdle',
+  'eco.centre', 'trees.nursery', 'eco.recycling', 'photo.viewpoint',
+]);
 
 /** Does another rule fire right now? (de-duplication: one root cause, one piece of advice). */
 const firing = (c: RuleCtx, id: string): boolean => RULES.find((r) => r.id === id)?.eval(c) != null;
@@ -193,7 +204,7 @@ export const RULES: readonly Rule[] = [
     if (nw) return nw;
     const s = near(c, 'bear.threat', 'rangerStation', anchors(c.sim).lodge, 20);
     return { id: 'bear.threat', severity: 'warn', ...TEXT.bear(), action: build('rangerStation', s), target: { x: Math.round(bear.x), y: Math.round(bear.y), kind: 'animal' } };
-  }),
+  }, false, true, 6), // a bear wanders in and out every day or two: one warning per week, not one per visit
   // Comfort need (docs/comfort.md): no toilet at all, or a share of the guests currently in the resort is desperate (urge > 0.8)
   rule('toilets.none', 2, (c) => {
     const gs = c.sim.guestSim, st = gs.store;
