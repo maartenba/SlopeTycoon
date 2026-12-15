@@ -12,6 +12,17 @@ A looks pass (water mouth tear, softer floodlights, glowing red crosses, jump sh
 | Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
 | Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 25.7 min, run on the final 0.12.2 tree (an earlier run failed `tests/render/airShadow.test.ts`; fixed and re-run in full) |
 
+## 0.12.2 (2026-12-15, macOS, Node v24.24.0)
+
+A looks pass and a steadier hash: the river-mouth tear (shared fringe set + flat lake wedges), 4 x 4 water contour cells, a faint bank tint, softly glowing red crosses, rounder / softer floodlight lamp heads, a bigger jump shadow, smaller leaves, autumn street trees, and `stateHash` rounding the `nature` part (the CI-only `nature` exemption is gone; goldens `nature` re-recorded, `docs/balance.md` '0.11.0 CI note'). Render only apart from the hash.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3381.8 kB raw / 1195.9 kB gzip (0.12.1: 1194.1 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all pass |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 25.7 min, run on the final code tree (an earlier run failed `tests/render/airShadow.test.ts`: a comment had swallowed a line; fixed and the whole gate re-run) |
+| Flicker | `npm run flicker` (in the gate) | 64-winter-day rotfine 0.6604 % (0.12.0: 0.659 %), 0 pops |
+
 ## 0.12.1 (2026-12-15, macOS, Node v24.24.0)
 
 Small release: the bulldozer no longer demolishes a lift when you click under its cable, the Ski Patrol Hub accepts a footpath or hiking trail, the **Medical Centre** (level 5, 45-tile first-aid radius, treats minor and major on site; `docs/medical-centre.md`), the Helipad counts for Rudi's `aid.gap` only, and a quieter Rudi with a working Show me (`docs/advisor.md` "0.12.1": messages per winter day 2.8 -> 0.6). No golden moved (`docs/balance.md` "0.12.1 Medical Centre"). Saves: the `patrol` part gains an optional on-site count (older saves load). New guide shot `medical-centre`. Owner playtest of 0.12.1: pending.
