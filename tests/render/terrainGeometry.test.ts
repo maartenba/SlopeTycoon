@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Grid, CHUNK_SIZE, TileType } from '@/world/Grid';
 import { generateTerrain } from '@/world/TerrainGen';
-import { buildTerrainGeometry, diagonalNS, fillSnow, waterShare } from '@/render/TerrainGeometry';
+import { buildTerrainGeometry, diagonalNS, drawnSnow, fillSnow, waterShare } from '@/render/TerrainGeometry';
 import { generateTexturePixels, TERRAIN_TEX_KINDS } from '@/render/textures';
 import { budget } from '../perfMode';
 
@@ -155,5 +155,20 @@ describe('far LOD never rises above the fine surface (roads/buildings stay visib
     expect(r).toBeGreaterThan(0.6); expect(r).toBeLessThanOrEqual(1); expect(r2).toBeCloseTo(r, 5); // river edge corners equal: continuous ribbon
     const a = buildTerrainGeometry(g, 0, 0, 16, 16, 1), b = buildTerrainGeometry(g, 8, 0, 16, 16, 1);
     for (const d of [a, b]) for (let i = 0; i < d.tileVertexCount * 2; i++) expect(Number.isFinite(d.wet[i])).toBe(true);
+  });
+  it('waterShare kernel is radial (0.12.3): a lone water tile gives the same share at the same distance in every direction, so the sand band is round, not a diamond / square', () => {
+    const g = new G2(64); g.tileType[20 * 64 + 20] = TileType.Water;
+    // corners at +-(1,1) and +-(1,0)... compare symmetric pairs around the tile: (x, y) and the rotated corner (y, x) about the tile centre
+    expect(waterShare(g, 21, 21)[0]).toBeCloseTo(waterShare(g, 20, 21)[0], 9); // diagonal-adjacent corners all equal (4 corners of the tile)
+    expect(waterShare(g, 22, 21)[0]).toBeCloseTo(waterShare(g, 21, 22)[0], 9);
+    expect(waterShare(g, 22, 22)[0]).toBeLessThan(waterShare(g, 22, 21)[0]);
+    expect(waterShare(g, 21, 21)[0]).toBeGreaterThan(waterShare(g, 22, 21)[0]);
+  });
+  it('drawnSnow: a water / stream tile draws the mean of its land neighbours (no bare tile diamond at a pond corner); land is untouched', () => {
+    const g = new G2(64); g.tileType[20 * 64 + 20] = TileType.Water;
+    for (let y = 19; y <= 21; y++) for (let x = 19; x <= 21; x++) if (!(x === 20 && y === 20)) g.snowDepth[y * 64 + x] = 0.4;
+    expect(drawnSnow(g, 20 * 64 + 20)).toBeCloseTo(0.4, 6);
+    expect(drawnSnow(g, 20 * 64 + 21)).toBeCloseTo(0.4, 6);
+    g.tileType[10 * 64 + 10] = TileType.Stream; expect(drawnSnow(g, 10 * 64 + 10)).toBe(0); // no snow around: stays 0
   });
 });

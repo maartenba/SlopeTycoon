@@ -234,7 +234,7 @@ void main() {
   base = mix(base, mix(dirt, base, 0.15) * vec3(0.55, 0.75, 0.8), bedM);
   if (vKind > 3.5 && vKind < 4.5) base *= 0.82; // forest floor
   // sandy / pebble ring around lakes (shore tiles + lake rim)
-  float shoreAmt = smoothstep(0.03, 0.4, vWet.x) * (1.0 - bedM) * 0.95;
+  float shoreAmt = smoothstep(0.1, 0.42, vWet.x) * (1.0 - bedM) * 0.95;
   vec3 sand = mix(vec3(0.80, 0.72, 0.52), vec3(0.70, 0.64, 0.52), smoothstep(0.45, 0.85, vnoise(vWorld.xz * 1.6 + 4.0)) * 0.7); // soft pebble patches (were hard grey blobs)
   sand *= 0.92 + 0.16 * vnoise(vWorld.xz * 5.0);
   base = mix(base, sand, shoreAmt * 0.9);
@@ -269,6 +269,7 @@ void main() {
   snowAmt *= 1.0 - 0.45 * shed;
   if (vKind > 4.5 && vKind < 5.5) snowAmt = 1.0;
   snowAmt *= 1.0 - 0.7 * smoothstep(0.1, 0.5, vWet.y);
+  snowAmt *= 1.0 - 0.85 * smoothstep(0.1, 0.42, vWet.x); // 0.12.3: the shore ring / bed is a smooth function of the blurred lake share, never of the tile (water tiles draw neighbour snow, see drawnSnow)
   col = mix(col, snow, clamp(snowAmt, 0.0, 1.0));
   { // winter groomed run: corduroy stripes along the fall line, slightly brighter / cooler, soft edge; trails = packed tracks
     float groom = pisteW * snowAmt;

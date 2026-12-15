@@ -39,7 +39,16 @@ export const SKIRT_KIND = 7;
 /** World units the far-LOD surface is lowered below the sampled minimum, so full-res draped things (roads, decals, protected chunks) stay on top. */
 export const LOD_BIAS = 0.3;
 
-const BLUR_W = [1, 3, 3, 1] as const;
+/**
+ * Radial (isotropic) 4 x 4 kernel weight of the tile centre at offset (i - 1.5, j - 1.5) from the corner: exp(-r^2 / (2 * 1.1)), normalised.
+ * 0.12.3: the old separable [1 3 3 1] kernel has a SQUARE support, so the low iso-lines of the blurred share (where the sand band ended) were diamonds / squares
+ * with sharp points around a pond or a bend; a radial kernel makes them round. Symmetric, so 0.5 still sits on a straight shoreline.
+ */
+const KERNEL: number[] = (() => {
+  const k: number[] = []; let sum = 0;
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const dx = i - 1.5, dy = j - 1.5, w = Math.exp(-(dx * dx + dy * dy) / 2.2); k.push(w); sum += w; }
+  return k.map((w) => w / sum);
+})();
 const _ws: [number, number] = [0, 0];
 /**
  * Smooth water share at a terrain corner (vx, vy) for the DRAWN bed / shore tone only (sim tiles untouched): the lake and stream masks blurred with a
@@ -54,7 +63,7 @@ export function waterShare(grid: Grid, vx: number, vy: number): [number, number]
     const ty = vy - 2 + j; if (ty < 0 || ty >= N) continue;
     for (let i = 0; i < 4; i++) {
       const tx = vx - 2 + i; if (tx < 0 || tx >= N) continue;
-      const tt = grid.tileType[ty * N + tx], w = BLUR_W[i]! * BLUR_W[j]! / 64;
+      const tt = grid.tileType[ty * N + tx], w = KERNEL[j * 4 + i]!;
       if (tt === TileType.Water) lk += w; else if (tt === TileType.Stream) st += w;
     }
   }
@@ -188,7 +197,7 @@ export function buildTerrainGeometry(
       const x = x0 + tx * step;
       const hn = H[y * V + x]!, he = H[y * V + x + step]!, hs = H[(y + step) * V + x + step]!, hw = H[(y + step) * V + x]!;
       const ti = (y + half) * N + (x + half);
-      const sn = grid.snowDepth[ti]!, kd = grid.tileType[ti]!;
+      const sn = drawnSnow(grid, ti), kd = grid.tileType[ti]!;
       const yn = lowered ? hQ(x, y) : hn * HEIGHT_UNIT, ye = lowered ? hQ(x + step, y) : he * HEIGHT_UNIT;
       const ys = lowered ? hQ(x + step, y + step) : hs * HEIGHT_UNIT, yw = lowered ? hQ(x, y + step) : hw * HEIGHT_UNIT;
       const X1 = x + step, Y1 = y + step;
@@ -225,6 +234,25 @@ export function buildTerrainGeometry(
 }
 
 /** Rewrite only the snow attribute for the tile vertices of a (step 1 or macro) region; returns count written. */
+/**
+ * Snow depth the terrain draws for tile `ti`. A water / stream tile carries no snow in the sim, so its drawn snow used to be 0: the (per-tile) bare diamond of the tile
+ * showed beyond the smooth water contour at a pond's convex corners as sharp tan patches (0.12.3). It now takes the mean of its land neighbours, so the snow is continuous
+ * across the shore; the shader removes it again where the drawn water share is high (bed) and keeps the sand ring by the blurred share. Pure.
+ */
+export function drawnSnow(grid: Grid, ti: number): number {
+  const t = grid.tileType[ti], own = grid.snowDepth[ti]!;
+  if (t !== TileType.Water && t !== TileType.Stream) return own;
+  const N = grid.size, x = ti % N, y = (ti - x) / N;
+  let sum = 0, n = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const ax = x + dx, ay = y + dy; if ((dx === 0 && dy === 0) || ax < 0 || ay < 0 || ax >= N || ay >= N) continue;
+    const k = ay * N + ax, tt = grid.tileType[k];
+    if (tt === TileType.Water || tt === TileType.Stream) continue;
+    sum += grid.snowDepth[k]!; n++;
+  }
+  return n > 0 ? Math.max(own, sum / n) : own;
+}
+
 export function fillSnow(
   grid: Grid, x0: number, y0: number, tilesX: number, tilesY: number, step: number, out: Float32Array,
 ): number {
@@ -232,7 +260,7 @@ export function fillSnow(
   let i = 0;
   for (let ty = 0; ty < qy; ty++)
     for (let tx = 0; tx < qx; tx++) {
-      const s = grid.snowDepth[(y0 + ty * step + half) * grid.size + x0 + tx * step + half]!;
+      const s = drawnSnow(grid, (y0 + ty * step + half) * grid.size + x0 + tx * step + half);
       for (let k = 0; k < 6; k++) out[i++] = s;
     }
   return i;
