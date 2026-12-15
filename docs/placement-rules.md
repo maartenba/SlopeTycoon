@@ -43,7 +43,7 @@ Generated from `src/config/buildings.ts` by `npm run docs:rules` (`scripts/analy
 | Magic Carpet | footpath, road or piste | Needs a footpath, road or piste next to it | allow | gentle slope | never | never | no | – | winter | needs Ski School HQ |
 | Kids Ground | footpath or road | Needs a footpath or road next to it | forbid | ≤2 | optional | never | no | – | winter | needs Ski School HQ |
 | Playground | footpath or road | Needs a footpath or road next to it | forbid | flat | default | never | no | – | shoulder | needs Ski School HQ |
-| Ski Patrol Hub | road | Needs a road next to it | forbid | flat | default | never | no | – | all | – |
+| Ski Patrol Hub | footpath, road or hiking trail | Needs a footpath, road or hiking trail next to it | forbid | flat | default | never | no | – | all | – |
 | First-Aid Hut | - | – | edge | ≤2 | optional | never | yes | – | all | needs Ski Patrol Hub |
 | Helipad | - | – | forbid | flat | default | never | no | – | all | needs Ski Patrol Hub |
 | Ranger Station | footpath, road or hiking trail | Needs a footpath, road or hiking trail next to it | forbid | ≤2 | default | never | no | – | all | – |

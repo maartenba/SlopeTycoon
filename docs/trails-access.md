@@ -18,6 +18,7 @@ It is on by default (`createSim({ remoteSupply: false })` opts out; only the tit
 | Mountain Hut | pisteEdge, path, **trail** |
 | Café | path, pisteEdge |
 | Ranger Station (stays ungated) | road, path, **trail** |
+| Ski Patrol Hub (0.12.1) | road, **path**, **trail** (the patrol sleds start on the pistes, so nothing else changes) |
 | Stunt Park | path, pisteEdge |
 | Adventure Park | path, **trail** |
 | Alpine Farm | path, road, **trail** |

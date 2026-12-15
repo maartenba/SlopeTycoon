@@ -153,7 +153,7 @@ export const BUILDINGS: Record<string, BuildingDef> = Object.fromEntries([
   b('magicCarpet', 'Magic Carpet', 'kids', 1, 6, 3000, 10, { access: 'path', altAccess: ['pisteEdge'], pisteRule: 'allow', site: { maxSlope: 2, slopeKind: 'gentleSlope', autoFlatten: 'never' } }, { requires: ['skiSchoolHQ'], needs: ['snow'], capacity: 10 }),
   b('kidsGround', 'Kids Ground', 'kids', 4, 4, 2500, 8, { access: 'path', site: { maxSlope: 2, slopeKind: 'any', autoFlatten: 'optional' } }, { requires: ['skiSchoolHQ'], needs: ['snow'], capacity: 25 }),
   b('playground', 'Playground', 'kids', 3, 3, 1800, 6, { access: 'path' }, { requires: ['skiSchoolHQ'], needs: ['snowFree'], capacity: 25 }),
-  b('patrolHub', 'Ski Patrol Hub', 'safety', 3, 2, 4000, 20, { access: 'road' }, { staff: 2, serviceRadius: 30, coverageKind: 'patrol' }),
+  b('patrolHub', 'Ski Patrol Hub', 'safety', 3, 2, 4000, 20, { access: 'road', altAccess: ['path', 'trail'] }, { staff: 2, serviceRadius: 30, coverageKind: 'patrol' }),
   b('firstAid', 'First-Aid Hut', 'safety', 2, 2, 1800, 8, { access: 'none', pisteRule: 'edge', site: HUT }, { requires: ['patrolHub'], staff: 1, serviceRadius: 18, coverageKind: 'firstAid' }),
   b('helipad', 'Helipad', 'safety', 3, 3, 7000, 30, { access: 'none' }, { requires: ['patrolHub'], staff: 1, serviceRadius: 64, coverageKind: 'heli' }),
   // Ranger Station: wildlife management (hazing, relocation, bear-proof bins). Works alone; better inside Ski Patrol coverage (shared dispatch, not required).

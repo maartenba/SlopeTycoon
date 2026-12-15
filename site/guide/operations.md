@@ -16,7 +16,7 @@ Guests can get injured, stuck or buried, or meet a bear. An incident progresses 
 
 ## Your safety team
 
-- **Ski Patrol Hub**: sends patrol sleds out onto the pistes (you can add or remove staff, up to six per hub).
+- **Ski Patrol Hub**: sends patrol sleds out onto the pistes (you can add or remove staff, up to six per hub). It can stand next to a road, a footpath or a hiking trail, so a hub high on the mountain works too.
 - **First-Aid Hut**: treats minor injuries on site; its medic walks to the guest.
 - **Helipad**: a rescue helicopter flies serious cases to hospital off the edge of the map. It costs more per mission and unlocks at resort level 4 in Career. Rudi suggests it when serious cases keep being reached late (he never builds it for you).
 - **Warning signs** reduce storm trouble on the slopes.

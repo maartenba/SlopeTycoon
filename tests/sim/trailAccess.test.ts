@@ -57,6 +57,19 @@ describe('trail access kind', () => {
   });
 });
 
+describe('Ski Patrol Hub access (0.12.1)', () => {
+  it('works beside a road, a footpath or an attached hiking trail; a loose spot stays unserved', () => {
+    const { net } = mk();
+    net.buildSegment(NetKind.Path, lineTiles({ x: 0, y: 40 }, { x: 20, y: 40 }));
+    net.paint(Layer.Hike, lineTiles({ x: 20, y: 39 }, { x: 20, y: 20 }));
+    const hub = BUILDINGS.patrolHub!;
+    expect(accessReason(hub)).toBe('Needs a footpath, road or hiking trail next to it');
+    expect(accessSatisfied(hub, net.access, rect(10, 41))).toBe(true); // footpath (road is the same network)
+    expect(accessSatisfied(hub, net.access, rect(21, 25))).toBe(true); // hiking trail
+    expect(accessSatisfied(hub, net.access, rect(40, 5))).toBe(false);
+  });
+});
+
 describe('remote-supply upkeep', () => {
   const place = (remoteSupply: boolean, withPath: boolean) => {
     const sim = createSim({ size: 64, seed: 61, now: () => 0, remoteSupply });
