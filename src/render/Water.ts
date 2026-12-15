@@ -7,7 +7,7 @@ import { HEIGHT_UNIT, TEXTURE_SEED } from '@/config/balance';
 import { diagonalNS } from './TerrainGeometry';
 import { riverEdges } from '@/world/RiverPlanner';
 import { createWaterNormalTexture } from './textures';
-import { treeNear, treeReflectTint, FRINGE_MIN, STREAM_FRINGE_MIN, junctionWeight, lakeFieldAt, makeField, tileCells, triangleHeight } from './waterContour';
+import { CONTOUR_SUB, treeNear, treeReflectTint, FRINGE_MIN, STREAM_FRINGE_MIN, junctionWeight, lakeFieldAt, makeField, tileCells, triangleHeight } from './waterContour';
 
 const LIFT = 0.04;
 
@@ -141,14 +141,17 @@ export function buildWaterData(grid: Grid, lakes: Lake[], streams: Stream[], dug
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const ax = tx + dx, ay = ty + dy, k = ay * N + ax;
         if (!grid.inBounds(ax, ay) || isW(ax, ay) || seen.has(k)) continue;
-        seen.add(k);
+        // claimed only when emitted: a tile that fails the lake threshold must stay open for the stream pass (0.12.2: at a river mouth the lake pass used to
+        // mark it seen first, so a tile between the two thresholds was never drawn = the tear / notch at the mouth)
         if (Math.max(fld.corner(ax, ay), fld.corner(ax + 1, ay), fld.corner(ax, ay + 1), fld.corner(ax + 1, ay + 1)) < FRINGE_MIN) continue;
-        emit(ax, ay, [lake.level, lake.level, lake.level, lake.level], 0, 0, true, [0, 0, 0, 0]);
+        seen.add(k);
+        // the patch follows the bank (never below the lake level): flat at the lake level it sank under the rising terrain at a concave / river-mouth corner and the contour tore there (0.12.2)
+        emit(ax, ay, grid.getCorners(ax, ay).map((h) => Math.max(lake.level, h)) as [number, number, number, number], 0, 0, true, [0, 0, 0, 0]);
       }
     }
   }
   const emitWay = (id: string, isDug: boolean, path: Array<{ x: number; y: number }>): void => {
-    ranges.push({ id, dug: isDug, first: pos.length / 3, tiles: path.length, vpt: contour ? 24 : 6, fringe: [] });
+    ranges.push({ id, dug: isDug, first: pos.length / 3, tiles: path.length, vpt: contour ? CONTOUR_SUB * CONTOUR_SUB * 6 : 6, fringe: [] });
     const range = ranges[ranges.length - 1]!;
     const edges = isDug ? riverEdges(path, grid.vsize) : [];
     for (let i = 0; i < path.length; i++) {
@@ -164,8 +167,8 @@ export function buildWaterData(grid: Grid, lakes: Lake[], streams: Stream[], dug
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const ax = p.x + dx, ay = p.y + dy, k = ay * N + ax;
           if (!grid.inBounds(ax, ay) || isW(ax, ay) || seen.has(k)) continue;
-          seen.add(k);
           if (Math.max(fld.corner(ax, ay), fld.corner(ax + 1, ay), fld.corner(ax, ay + 1), fld.corner(ax + 1, ay + 1)) < STREAM_FRINGE_MIN) continue;
+          seen.add(k);
           const [fx, fz] = wayFlowDir(path, i);
           emit(ax, ay, grid.getCorners(ax, ay), fx, fz, false);
           range.fringe.push(i);
@@ -327,6 +330,13 @@ void main() {
   vec3 sandy = vec3(0.74, 0.70, 0.52) * (0.65 + 0.35 * diff);
   col = mix(col, sandy, (1.0 - smoothstep(0.0, 0.42 * vary, d)) * 0.5 * (1.0 - uFreezeL));
   col = mix(col, col * vec3(0.78, 0.9, 1.0), smoothstep(0.2, 0.6, d) * 0.5 * (1.0 - fl));
+#ifdef CONTOUR
+  { // 0.12.2: the bank mirrored in still water: a soft dark land tint that hugs the shore and fades by ~0.9 tile, broken by ripple-stretched world-space noise (lakes / ponds, weak in rivers)
+    float bn = vnoise(vWorld.xz * 2.2 + nt * 5.0) * 0.6 + 0.4;
+    float bank = (1.0 - smoothstep(0.08, 0.95, d)) * smoothstep(-0.02, 0.1, d) * bn * (1.0 - fl * 0.7) * (1.0 - uFreezeL);
+    col = mix(col, uTreeTint * (0.5 + 0.4 * diff) + vec3(0.02, 0.04, 0.03), bank * 0.32);
+  }
+#endif
   float aaD = 1.0 - smoothstep(0.1, 0.35, fwidth(d) * 6.0);
   float line = (1.0 - smoothstep(0.0, 0.07, abs(d - 0.07))) * aaD * step(dm, 8.0);
   col = mix(col, vec3(0.95, 0.98, 1.0), (line * 0.45 + foam * 0.3) * (1.0 - uFreezeL * 0.5));

@@ -65,11 +65,11 @@ describe('contour water geometry', () => {
     for (const v of a.field) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
     const legacy = buildWaterData(grid, [lake], []);
     expect(legacy.vertexCount).toBe(idx.length * 6);
-    expect(a.vertexCount % 24).toBe(0);
-    expect(a.vertexCount / 24).toBeGreaterThanOrEqual(idx.length);
-    expect(a.vertexCount / 24).toBeLessThanOrEqual(idx.length + 4); // the L has a single concave wedge
+    expect(a.vertexCount % (CONTOUR_SUB * CONTOUR_SUB * 6)).toBe(0);
+    expect(a.vertexCount / (CONTOUR_SUB * CONTOUR_SUB * 6)).toBeGreaterThanOrEqual(idx.length);
+    expect(a.vertexCount / (CONTOUR_SUB * CONTOUR_SUB * 6)).toBeLessThanOrEqual(idx.length + 4); // the L has a single concave wedge
     // triangle budget: a water-only layer; +300 % of a ~tiny layer is <= 5 % of any real scene (docs/graphics-m8.md)
-    expect(a.vertexCount / 3).toBe((a.vertexCount / 24) * 8);
+    expect(a.vertexCount / 3).toBe((a.vertexCount / (CONTOUR_SUB * CONTOUR_SUB * 6)) * CONTOUR_SUB * CONTOUR_SUB * 2);
   });
   it('water-free grids build nothing in either mode', () => {
     const g = new Grid(64);
@@ -94,7 +94,7 @@ describe('river / lake junction (seam fix)', () => {
     const d = buildWaterData(g, lakes as never, streams as never, [], { contour: true });
     for (const v of d.positions) expect(Number.isFinite(v)).toBe(true);
     const tiles = new Map<string, number>();
-    for (let i = 0; i < d.vertexCount; i += 24) { const k = `${Math.floor(d.positions[i * 3]! - d.local[i * 2]!)},${Math.floor(d.positions[i * 3 + 2]! - d.local[i * 2 + 1]!)}`; tiles.set(k, (tiles.get(k) ?? 0) + 1); }
+    for (let i = 0; i < d.vertexCount; i += CONTOUR_SUB * CONTOUR_SUB * 6) { const k = `${Math.floor(d.positions[i * 3]! - d.local[i * 2]!)},${Math.floor(d.positions[i * 3 + 2]! - d.local[i * 2 + 1]!)}`; tiles.set(k, (tiles.get(k) ?? 0) + 1); }
     for (const [k, n] of tiles) expect(n, k).toBe(1);
   });
   it('river vertices next to the lake follow the lake surface and bed depth (no step at the join)', () => {

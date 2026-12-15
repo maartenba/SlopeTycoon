@@ -11,7 +11,7 @@ import { diagonalNS } from './TerrainGeometry';
  */
 
 /** Cells per tile edge in the contour mesh (2 => 8 triangles per tile). */
-export const CONTOUR_SUB = 2;
+export const CONTOUR_SUB = 4;
 /** Field value of the drawn waterline (0.5 = a straight shore sits on the tile edge). */
 export const CONTOUR_LEVEL = 0.5;
 /** Field slope across a straight shore, per tile (the shader turns the field into a distance with it). */
