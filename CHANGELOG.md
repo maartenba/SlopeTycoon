@@ -4,11 +4,26 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-15 (pre-release)
+
+### Highlights
+
+- **Lifts no longer vanish when you bulldoze under them**: clicking a tile under a lift's cable with the bulldozer now removes only what is on that tile (piste paint, a path, a tree). A lift goes only when you click a station or a tower.
+- **Patrol huts by a path or a trail**: the Ski Patrol Hub can now stand next to a footpath or a hiking trail, not only a road, so you can put one high on the mountain.
+- **The Medical Centre**: a big first-aid post for resort level 5, with a big red cross and a rounded ambulance whose blue light flashes on a call (the Patrol Hub got the same ambulance). It reaches 45 tiles, drives out to minor and major injuries and treats them on the spot, so far fewer guests end up in hospital. On a large map one centre covers more piste than several huts.
+- **Rudi is calmer and Show me works**: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me no longer fails for tips at the edge of the map or tips about a building you have not placed yet.
+- **First aid and the helicopter**: Rudi's first-aid check now counts the helipad's reach too.
+
 ### Fixed
 - **Bulldozer**: clicking a tile under a lift's cable no longer demolishes the lift. Only a station or tower tile removes a lift with the bulldozer; the cable still selects the lift in Select mode (`pickLift`).
 - **Rudi**: quieter and 'Show me' always has somewhere to go. A rule that stops and starts again stays quiet for a few days (info 3, warn 1.5, the bear 6; urgent advice is never delayed), only ONE optional suggestion (chapel, tours, campaigns, events...) is on the card at a time, targets at the map edge (a bear) are clamped, a build tip with no free site opens its drawer card, 'Show me' wins over 'Follow' on a guest, and in the ride / walk / photo views it says so instead of doing nothing. Messages entering the card: 2.8 per winter day before, 0.6 after (`npm run analysis:rudi`).
 
+### Added
+- **Medical Centre** (`docs/medical-centre.md`): level 5, $16,000, needs a Patrol Hub, road or footpath access, 45-tile first-aid radius, treats minor and major injuries on site (major patients recover 85 % instead of 50 %), critical cases still go by sled or helicopter; Rudi tip `medical.centre`; `npm run medical:sanity`, `npm run analysis:medical`.
+
 ### Changed
+- The parked ambulance at the Ski Patrol Hub is now the same rounded van as the Medical Centre's (one instanced mesh, light bar flashes while a sled is out; steady at 10x, dark with reduced motion).
+- The Helipad's reach counts for Rudi's `aid.gap` check (not as patrol cover).
 - **Ski Patrol Hub** can stand next to a footpath or a hiking trail as well as a road (access `road`, `path`, `trail`).
 
 ## [0.12.0] - 2026-12-14 (pre-release)

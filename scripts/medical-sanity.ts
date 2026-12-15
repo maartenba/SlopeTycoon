@@ -74,6 +74,16 @@ try {
   console.log(JSON.stringify(treat));
   check('a major injury outside the hub is answered by the centre (first aid) and treated on site, no helicopter', !!treat.skip || (treat.responder === 'firstAid' && treat.state === 'resolved' && treat.treated === 1 && treat.heli === 0), treat);
 
+  const calls = await page.evaluate(async () => {
+    const s = (window as any).__slope, r = s.renderer.webgl, amb = s.ambulances;
+    const frame = async (): Promise<number> => { await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))); return r.info.render.calls; };
+    amb.body.visible = false; amb.glow.visible = false; const hidden = await frame();
+    amb.body.visible = true; const shown = await frame();
+    return { hidden, shown, vans: amb.count };
+  });
+  console.log('draw calls', JSON.stringify(calls));
+  check('the parked ambulances cost one draw call (one InstancedMesh for every van)', calls.vans === 3 && calls.shown - calls.hidden <= 1, calls);
+
   const info = await page.evaluate(() => {
     const s = (window as any).__slope, b = s.sim.buildings.all().find((q: any) => q.type === 'medicalCentre');
     s.select?.(b.id); const insp = document.querySelector('st-inspector') as any;
@@ -84,8 +94,21 @@ try {
   if (shots) {
     const focus = (zoom: number, yaw: number, dx = 0, dy = 0): Promise<any> => page.evaluate((zoom, yaw, dx, dy) => { const s = (window as any).__slope, c2 = s.renderer.controls; const b = s.sim.buildings.all().find((q: any) => q.type === 'medicalCentre'); c2.target.set(b.x + b.w / 2 + dx, s.grid.getCorner(Math.round(b.x), Math.round(b.y)) * 0.5, b.y + b.h / 2 + dy); c2.zoom = 1; c2.zoomBy(zoom); c2.yaw = yaw; const u = document.getElementById('ui'); if (u) u.style.display = 'none'; s.select?.(null); return 'ok'; }, zoom, yaw, dx, dy);
     const shot = async (name: string): Promise<void> => { await sleep(1800); await page.screenshot({ path: `.weave/shots/${out}-${name}.png` }); };
-    await page.evaluate(() => { (window as any).__slope.setHour(12); }); await focus(10, 0.785398); await shot('day');
-    await page.evaluate(() => { (window as any).__slope.setHour(21.5); }); await focus(10, 0.9); await shot('night');
+    await page.evaluate(() => { (window as any).__slope.setHour(12); }); await focus(6, 0.785398); await shot('day');
+    await focus(14, 0.785398); await shot('close');
+    for (let k = 0; k < 4; k++) { await focus(8, 0.785398 + (k * Math.PI) / 2); await shot(`rot${k}`); } // every iso rotation: the crosses must read as a '+' from all four
+    // a call: report a Major injury in the centre's reach and step the sim until the pulse is ON (the light is a pure function of the tick), then freeze
+    const call = await page.evaluate(() => {
+      const s = (window as any).__slope, sim = s.sim, loop = s.loop, b = sim.buildings.all().find((q: any) => q.type === 'medicalCentre');
+      s.ambulances.reduced = false;
+      const inc = sim.ops.safety.incidents.report('injury', b.x + 25, b.y + 5, 1, 0);
+      let g = 0, on = 0, off = 0; loop.setSpeed(1);
+      while (g++ < 40) { loop.advance(1); s.ambulances.update(loop.tickCount); if (s.ambulances.flashing > 0) on++; else off++; if (on >= 1 && g > 3 && s.ambulances.flashing > 0) break; }
+      loop.setSpeed(0); s.ambulances.update(sim.game.date.tick);
+      return { inc: !!inc, flashing: s.ambulances.flashing, bodies: s.ambulances.count, on, off };
+    });
+    console.log('call', JSON.stringify(call));
+    await page.evaluate(() => { (window as any).__slope.setHour(21.5); }); await focus(9, 0.9); await shot('night');
     await page.evaluate(() => { const s = (window as any).__slope; s.setHour(12); s.setOverlay?.('firstAid'); }); await focus(2.2, 0.785398); await shot('coverage');
     await page.evaluate(() => { const s = (window as any).__slope; s.setOverlay?.('off'); const u = document.getElementById('ui'); if (u) u.style.display = ''; s.setHour(null); });
   }

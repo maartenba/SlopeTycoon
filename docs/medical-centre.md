@@ -18,6 +18,9 @@ Owner decisions 2026-12-15 (after the first-aid coverage investigation): the hel
 - A Major case a centre can reach within the 18-tick escalation window is not sent to the helicopter.
 - Save: `patrol` module gains `medic` (patients treated) only when > 0; older saves load with 0.
 
+## Look (render only)
+A white clinic with a vaulted roof, a big white-and-red cross panel on the front of the vault and a rooftop sign above the east wing made of two crossed double-faced plates (one face points at the camera from each of the four iso rotations), every face a symmetric plus from `plusPanel` (a unit test checks the arms are centred and equal; the first version put the arms at the panel bottom and read as an L / a T), about 1,200 triangles. The **ambulances** are `AmbulanceView` (`src/render/AmbulanceView.ts`), shared with the Ski Patrol Hub (which lost its boxy van): the rounded van of the 0.10.1 vehicle style (`buildAmbulance`, lofted body and cabin, wheel arches, red side band, side and roof crosses, a light bar), 1,276 triangles, ONE InstancedMesh for every parked van on the map (1 draw call; no shadow-map casting) plus a small glow mesh of the two blue lenses that is only drawn while some responder of a building is out, treating or carrying (`sitesFrom`): a slow 2-tick on / 2-tick off pulse (`flashOn`, a pure function of the sim tick; steady at 10x so it never strobes; dark under reduced motion). Hub: one van, centre: two.
+
 ## Rudi
 `medical.centre` (impact 2, warn, drawer hint only: the item is gated, an advisor rule may not `build()` it): a large resort (piste >= 120 tiles, >= 30 guests, a Patrol Hub, centre unlocked and none built) with < 60 % of piste tiles in patrol / first-aid / **helicopter** reach and cash for it. `aid.gap` yields to it in that case (one root cause).
 `aid.gap` counts helicopter cover (`computePisteFacts`); the helipad does NOT count as patrol cover (blasting, bear sweeps, backcountry danger).

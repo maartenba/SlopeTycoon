@@ -3,6 +3,17 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.12.1",
+    "date": "2026-12-15",
+    "highlights": [
+      "Lifts no longer vanish when you bulldoze under them: clicking a tile under a lift's cable with the bulldozer now removes only what is on that tile…",
+      "Patrol huts by a path or a trail: the Ski Patrol Hub can now stand next to a footpath or a hiking trail, not only a road, so you can put one high on…",
+      "The Medical Centre: a big first-aid post for resort level 5, with a big red cross and a rounded ambulance whose blue light flashes on a call (the…",
+      "Rudi is calmer and Show me works: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me no…",
+      "First aid and the helicopter: Rudi's first-aid check now counts the helipad's reach too."
+    ]
+  },
+  {
     "version": "0.12.0",
     "date": "2026-12-14",
     "highlights": [
@@ -20,15 +31,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "A thaw has a reason: in a warm spell the thin low parts of runs close as \"Thaw\" and reopen when it cools. Snowmaking that has built a base keeps a…",
       "Avalanche danger on pistes: an uncovered run at high danger is closed until it settles. A Patrol Hub covering the run means it is never held, and…",
       "Wind holds: on a stormy-snow day the high chairs and gondolas stop for a few hours around midday while the lower lifts and T-bars run. Guests head…"
-    ]
-  },
-  {
-    "version": "0.10.3",
-    "date": "2026-12-08",
-    "highlights": [
-      "The tutorial knows the speed keys: the \"Control time\" step now mentions the 0 to 3 keys next to the speed buttons, Space, plus and minus.",
-      "It says when they do not work: the same step tells you the number keys only work while no drawer is open.",
-      "Nothing else clashed: I went through every tutorial step, hint and message for number keys. None of them told you to press a digit, so the 0.10.2…"
     ]
   }
 ];

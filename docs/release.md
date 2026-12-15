@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.12.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.12.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.12.1 (2026-12-15, macOS, Node v24.24.0)
+
+Small release: the bulldozer no longer demolishes a lift when you click under its cable, the Ski Patrol Hub accepts a footpath or hiking trail, the **Medical Centre** (level 5, 45-tile first-aid radius, treats minor and major on site; `docs/medical-centre.md`), the Helipad counts for Rudi's `aid.gap` only, and a quieter Rudi with a working Show me (`docs/advisor.md` "0.12.1": messages per winter day 2.8 -> 0.6). No golden moved (`docs/balance.md` "0.12.1 Medical Centre"). Saves: the `patrol` part gains an optional on-site count (older saves load). New guide shot `medical-centre`. Owner playtest of 0.12.1: pending.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3376.2 kB raw / 1194.1 kB gzip (0.12.0: 1191.2 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | see the gate result below |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 23.8 min, run on the final 0.12.1 tree |
 
 ## 0.12.0 (2026-12-14, macOS, Node v24.22.3)
 

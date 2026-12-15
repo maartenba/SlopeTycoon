@@ -203,5 +203,10 @@
     "tagline": "night skiing and fog mornings",
     "lead": "You can now light a run and ski it in the evening. Pick a run, press Floodlit, and masts go up along it. Then set a lift at the top of it to stay open until 19:00, 20:00 or 21:00. Some of the guests who stay on ride under the lights and pay a small evening ticket, but it costs power and staff, and the snowcats groom the lit run last. The runs you did not light close at dusk. The other new thing is fog: on a thick fog morning the high chairs and gondolas stay shut until about 11:00 while the lower lifts run, and then the late guests arrive. It happens about once a winter. In my picture the run lies under the trees, so the light shows best near the lift. I played a winter evening and a fog morning and I was happy with both. I have only looked at it on a software renderer.",
     "shot": "night-skiing"
+  },
+  "0.12.1": {
+    "tagline": "a Medical Centre and some fixes",
+    "lead": "A small release with one new building and a few things I got wrong. Bulldozing a tile under a lift used to remove the whole lift, which is silly, so now it only removes what is on that tile. The Ski Patrol Hub can stand beside a footpath or a hiking trail as well as a road. Rudi said too much and the Show me button sometimes went nowhere: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me now works for the tips it failed on. The new building is the Medical Centre, from resort level 5, with a big red cross and an ambulance whose blue light flashes when it goes out. It reaches far more of the mountain than a first-aid hut, drives out to minor and major injuries and treats them on the spot. On a big map one of them covers about as much piste as a hub and several huts. I played it on large maps and it did what I wanted. I have only looked at it on a software renderer.",
+    "shot": "medical-centre"
   }
 }

@@ -202,7 +202,7 @@ function roundEnds(secs: Sec[]): Sec[] {
 }
 
 /** Options of `buildCar`: `roof` = a two-tone roof colour (hex), `low` = the simpler Low-quality variant (no pillars, arches, seams or mirrors: fewer triangles than the full car). */
-export interface CarOpts { roof?: number; low?: boolean }
+export interface CarOpts { roof?: number; low?: boolean; /** 0.12.1: an ambulance finish (red side band, side crosses, a roof light bar with dark blue lenses, a roof cross plate); the van style is the body. */ ambulance?: boolean }
 /** Local y of the soft contact shadow quad (`vehicleFx.ts`): the vehicle group floats 0.05 above the ground (VehicleRenderer). */
 export const GROUND_BLOB_Y = -0.046;
 
@@ -232,6 +232,16 @@ export function buildCar(style: number, colorHex: number, rack: number, opts: Ca
   } else if (style === 7 && !low) { // camper: roof AC pod + a stripe band along the habitat
     parts.push(box(0.14, 0.03, 0.2, rgb(0xe9edf0), 0, st.roofY + 0.003, -0.18));
     for (const sx of [1, -1]) parts.push(box(0.006, 0.03, 0.5, rgb(0x3a78c2), sx * (st.body[2]!.w + 0.003), 0.26, -0.18));
+  }
+  if (opts.ambulance) {
+    const red = rgb(0xd9453a), wht = rgb(0xf7f7f7), bw2 = st.body[2]!.w, sy = st.body[2]!.y0 + 0.13;
+    for (const sx of [1, -1]) {
+      parts.push(box(0.008, 0.032, st.len * 0.84, red, sx * (bw2 + 0.004), sy, 0.0)); // the long red band along both sides
+      parts.push(box(0.008, 0.085, 0.085, wht, sx * (bw2 + 0.005), sy + 0.085, -0.14), box(0.012, 0.018, 0.06, red, sx * (bw2 + 0.008), sy + 0.085, -0.14), box(0.012, 0.06, 0.018, red, sx * (bw2 + 0.008), sy + 0.085, -0.14)); // side cross
+    }
+    parts.push(box(0.2, 0.004, 0.2, wht, 0, st.roofY + 0.003, -0.08), box(0.15, 0.005, 0.04, red, 0, st.roofY + 0.006, -0.08), box(0.04, 0.005, 0.15, red, 0, st.roofY + 0.006, -0.08)); // roof cross plate
+    parts.push(box(0.19, 0.02, 0.06, rgb(0x2c2f34), 0, st.roofY + 0.012, 0.1)); // light bar housing
+    for (const sx of [1, -1]) parts.push(box(0.08, 0.028, 0.05, rgb(0x1d3f8f), sx * 0.046, st.roofY + 0.034, 0.1)); // the two lenses (dark blue; the flash is a separate glow mesh)
   }
   const rail = rgb(0x2c2f34), y = st.roofY + 0.012;
   if (rack === 1) {
@@ -360,4 +370,12 @@ export function buildPlane(): ModelParts {
   const pv = new THREE.Matrix4().makeTranslation(-a.propPivot[0], -a.propPivot[1], -a.propPivot[2]);
   const lights = lightGeo(a.lights.map((l) => [l.s[0], l.s[1], l.s[2], l.c[0], l.c[1], l.c[2], l.rgb] as [number, number, number, number, number, number, Rgb]));
   return { body: mergeParts(a.body), lights, prop: mergeParts([...xformParts(a.spinner, pv), ...a.blades]), propPivot: a.propPivot };
+}
+
+/** Ambulance (0.12.1): the van body in the 0.10.1 rounded-vehicle style plus its flash glow geometry (the two blue lenses, slightly proud of the baked dark ones; a separate InstancedMesh switched on while a medic is out). */
+export function buildAmbulance(): { parts: ModelParts; lens: THREE.BufferGeometry; roofY: number } {
+  const parts = buildCar(3, 0xf4f4f4, 0, { ambulance: true });
+  const roofY = STYLES[3]!.roofY;
+  const lens = merge([-1, 1].map((sx) => box(0.11, 0.044, 0.075, rgb(0x66a8ff), sx * 0.046, roofY + 0.036, 0.1)));
+  return { parts, lens, roofY };
 }

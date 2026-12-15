@@ -72,7 +72,22 @@ export function playground(b: PartBuilder, w: number, h: number): void {
   railing(b, -w / 2 + 0.2, h / 2 - 0.1, w / 2 - 0.2, h / 2 - 0.1, 0, 0.25, C.green, 8);
 }
 
-/** Ski Patrol Hub (3x2): red station with a white roof, red cross, flag, sled rack and an ambulance garage with a parked ambulance. */
+/**
+ * A white square panel with a symmetric red plus (four equal arms, centred, a small margin to the panel edge) facing +z (or turned by `ry` about its own centre). `y0` is the BOTTOM of the panel
+ * (PartBuilder.box takes the bottom y: the 0.12.1 first version put the arms at the panel's bottom, which read as an 'L' / an upside-down 'T').
+ */
+export function plusPanel(b: PartBuilder, cx: number, y0: number, cz: number, size: number, ry = 0, layer: 'wood' | 'roof' = 'wood', bothSides = false): void {
+  const t = size * 0.27, len = size * 0.82, m = (size - len) / 2, th = 0.035;
+  const rot = ry === 0 ? undefined : { ry };
+  b.box(cx, y0, cz, size, size, 0.05, C.white, layer, rot);
+  for (const side of bothSides ? [1, -1] : [1]) {
+    const ox = side * th * Math.sin(ry), oz = side * th * Math.cos(ry);
+    b.box(cx + ox, y0 + (size - t) / 2, cz + oz, len, t, 0.03, C.red, layer, rot); // horizontal arm
+    b.box(cx + ox, y0 + m, cz + oz, t, len, 0.03, C.red, layer, rot); // vertical arm
+  }
+}
+
+/** Ski Patrol Hub (3x2): red station with a white roof, red cross, flag, sled rack and an ambulance garage (the parked van is `AmbulanceView`). */
 export function patrolHub(b: PartBuilder, w: number, h: number): void {
   b.box(-0.3, 0, 0, w - 1.2, 0.8, h - 0.4, C.red);
   b.box(-0.3, 0.8, 0, w - 1.0, 0.1, h - 0.2, C.white, 'roof');
@@ -87,12 +102,7 @@ export function patrolHub(b: PartBuilder, w: number, h: number): void {
   b.box(1.0, 0, h / 2 - 0.19, 0.9, 0.55, 0.05, C.grey, 'stone');
   for (let i = 0; i < 4; i++) b.box(1.0, 0.08 + i * 0.13, h / 2 - 0.16, 0.9, 0.02, 0.03, C.dark);
   b.box(1.0, 0.58, h / 2 - 0.16, 1.0, 0.04, 0.05, C.red);
-  // ambulance parked outside, turned sideways
-  b.box(1.0, 0.04, h / 2 + 0.3, 0.85, 0.2, 0.42, C.white, 'wood');
-  b.box(1.25, 0.2, h / 2 + 0.3, 0.3, 0.14, 0.38, C.glass);
-  b.box(1.0, 0.24, h / 2 + 0.3, 0.45, 0.1, 0.4, C.white);
-  b.box(1.0, 0.14, h / 2 + 0.51, 0.5, 0.05, 0.02, C.red); b.box(1.0, 0.31, h / 2 + 0.3, 0.1, 0.04, 0.2, C.red, 'roof');
-  for (const wx of [0.7, 1.3]) for (const wz of [h / 2 + 0.09, h / 2 + 0.51]) b.cyl(wx, 0, wz, 0.06, 0.05, C.black, 'wood', 6, { rx: Math.PI / 2 });
+  // (the ambulance parked outside is the rounded AmbulanceView van, drawn by src/render/AmbulanceView.ts)
   // flag + sled rack (rescue toboggans)
   flagPole(b, -w / 2 + 0.3, -0.2, 0.9, C.red, C.white, 0.9);
   for (const z of [-0.4, 0.0, 0.4]) b.box(-w / 2 - 0.1, 0.02, z, 0.1, 0.04, 0.6, C.red, 'wood', { rz: 0.1 });
@@ -117,7 +127,7 @@ export function firstAid(b: PartBuilder, w: number, h: number): void {
 
 /**
  * Medical Centre (4x3, 0.12.1): a white two-storey clinic with a barrel-vaulted central block (lofted roof), two lower wings with warm windows (night glow),
- * a glazed entrance canopy on slim round posts, a red cross on the pediment, an ambulance bay with two parked ambulances and a flagpole. About 1,000 triangles.
+ * a glazed entrance canopy on slim round posts, a big red cross on the pediment and a second on a rooftop sign above the east wing, an ambulance bay (the vans are `AmbulanceView`) and a flagpole.
  */
 export function medicalCentre(b: PartBuilder, w: number, h: number): void {
   const fz = h / 2 - 0.45; // front face of the main block
@@ -131,7 +141,14 @@ export function medicalCentre(b: PartBuilder, w: number, h: number): void {
     b.box(sx * 1.35, 0.76, -0.25, 1.2, 0.03, h - 1.0, C.white, 'roof');
   }
   // red cross on the pediment and a plinth line
-  redCross(b, 0, 0.62, fz - 0.25 + 0.43, 0.42, 's');
+  // a big white panel with a red plus on the front of the vault (readable at iso zoom 5-6), and the same lying flat on the west wing roof
+  const pz = fz - 0.25 + 0.45;
+  plusPanel(b, 0, 0.55, pz, 0.7);
+  // a freestanding rooftop sign: TWO crossed double-faced plates (+45 and -45 degrees) so one of its four faces points at the camera from each of the four iso rotations; every face carries the symmetric plus
+  const ex = 1.5, rz = 0.35;
+  for (const dx of [-0.2, 0.2]) b.box(ex + dx, 0.76, rz, 0.05, 0.34, 0.05, C.grey, 'stone');
+  plusPanel(b, ex, 1.1, rz, 0.8, Math.PI / 4, 'wood', true);
+  plusPanel(b, ex, 1.1, rz, 0.8, -Math.PI / 4, 'wood', true);
   b.box(0, 0.0, -0.25, 1.78, 0.08, h - 0.92, C.stone, 'stone');
   // windows: upper row on the block, one per wing front, side windows
   for (const x of [-0.5, 0.5]) frameWin(b, x, 0.7, fz - 0.25 + 0.47 - 0.05, 's', 0.2, 0, C.white);
@@ -142,16 +159,8 @@ export function medicalCentre(b: PartBuilder, w: number, h: number): void {
   b.box(0, 0.5, ez, 0.9, 0.04, 0.6, C.red, 'roof');
   for (const x of [-0.38, 0.38]) b.cyl(x, 0, ez + 0.22, 0.03, 0.5, C.grey, 'stone', 8);
   doorway(b, 0, fz - 0.25 + 0.47 + 0.02, 's', 0.34, 0.42, C.glass, C.white);
-  b.sign('MEDICAL', 0, 0.9, fz - 0.25 + 0.47 + 0.05, 0.9, 0.2, 0, '#ffffff', '#c0392b');
-  // ambulance bay (east wing front) with two ambulances
-  for (const x of [-1.45, 1.45]) {
-    b.box(x, 0.04, h / 2 - 0.1, 0.62, 0.22, 0.34, C.white, 'wood');
-    b.box(x + (x > 0 ? 0.14 : -0.14), 0.22, h / 2 - 0.1, 0.26, 0.13, 0.3, C.glass);
-    b.box(x, 0.26, h / 2 - 0.1, 0.36, 0.1, 0.32, C.white);
-    b.box(x, 0.35, h / 2 - 0.1, 0.1, 0.04, 0.18, C.red, 'roof');
-    b.box(x, 0.13, h / 2 + 0.07, 0.4, 0.04, 0.02, C.red);
-    for (const wx of [x - 0.2, x + 0.2]) for (const wz of [h / 2 - 0.26, h / 2 + 0.06]) b.cyl(wx, 0, wz, 0.055, 0.05, C.black, 'wood', 6, { rx: Math.PI / 2 });
-  }
+  // ambulance bay: two parking pads (the vans are the rounded AmbulanceView, drawn by src/render/AmbulanceView.ts)
+  for (const x of [-1.45, 1.45]) b.box(x, 0.0, h / 2 - 0.1, 0.95, 0.02, 0.6, C.grey, 'stone');
   b.box(-1.35, 0, fz - 0.25 + 0.2, 0.9, 0.0, 0.01, C.grey, 'stone');
   flagPole(b, w / 2 - 0.15, -h / 2 + 0.25, 1.05, C.red, C.white, 0.9);
 }
