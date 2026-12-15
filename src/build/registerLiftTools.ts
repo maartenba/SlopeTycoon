@@ -3,7 +3,7 @@ import { LIFTS, type LiftKind } from '../config/lifts';
 import type { Grid } from '../world/Grid';
 import type { PropStore } from '../world/Props';
 import type { Economy } from '../sim/Economy';
-import { LiftStore, type LiftEnv, demolishLift, liftStats, midCount, rayDistanceToLift, upkeepPerDay, type LiftData, type LiftPlaceOutcome } from '../sim/Lift';
+import { LiftStore, type LiftEnv, demolishLift, liftStats, midCount, pickLift, upkeepPerDay, type LiftData, type LiftPlaceOutcome } from '../sim/Lift';
 import { LIFT_MAX_STATIONS } from '../config/balance';
 import { LiftView } from '../render/meshes/lifts';
 import { pickHeightfield } from '../render/Picking';
@@ -86,7 +86,6 @@ export interface LiftTools {
   syncView(): void;
 }
 
-const PICK_RADIUS = 0.5;
 
 /** Wires lift store, view, tool, menu and inspector. Single entry point used by main.ts. */
 export function registerLiftTools(d: LiftToolsDeps): LiftTools {
@@ -177,14 +176,7 @@ export function registerLiftTools(d: LiftToolsDeps): LiftTools {
     const r = d.dom.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), d.camera);
     const p = pickHeightfield(d.grid, ray.ray.origin, ray.ray.direction);
-    let hit: LiftData | undefined = p ? lifts.at(p.tileX, p.tileY) : undefined;
-    if (!hit) {
-      let best = PICK_RADIUS;
-      for (const l of lifts.all()) {
-        const dist = rayDistanceToLift(l, ray.ray.origin, ray.ray.direction);
-        if (dist < best) { best = dist; hit = l; }
-      }
-    }
+    const hit = pickLift(lifts, p ? { x: p.tileX, y: p.tileY } : null, ray.ray.origin, ray.ray.direction, d.isBulldozing());
     if (!hit) { if (selected !== null) { selected = null; showInspector(); } return; }
     e.stopImmediatePropagation();
     if (d.isBulldozing()) demolish(hit.id);

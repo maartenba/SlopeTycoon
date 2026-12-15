@@ -1164,6 +1164,23 @@ export function demolishLift(store: LiftStore, economy: Economy, id: number): { 
   return { ok: true, refund };
 }
 
+const LIFT_PICK_RADIUS = 0.5;
+
+/**
+ * The lift a map click refers to. A station / tower tile always counts. The cable ray-pick (within LIFT_PICK_RADIUS of the line) only
+ * SELECTS: with the bulldozer a tile under the cable is just a tile (piste paint, path, tree...), never the lift (owner bug 2026-12-15).
+ */
+export function pickLift(lifts: LiftStore, tile: { x: number; y: number } | null, o: { x: number; y: number; z: number }, dir: { x: number; y: number; z: number }, bulldozing: boolean): LiftData | undefined {
+  const onTile = tile ? lifts.at(tile.x, tile.y) : undefined;
+  if (onTile || bulldozing) return onTile;
+  let hit: LiftData | undefined, best = LIFT_PICK_RADIUS;
+  for (const l of lifts.all()) {
+    const dist = rayDistanceToLift(l, o, dir);
+    if (dist < best) { best = dist; hit = l; }
+  }
+  return hit;
+}
+
 /** Minimum distance between a ray and the lift's cable/path (3D), for picking. */
 export function rayDistanceToLift(l: Pick<LiftData, 'kind' | 'nodes'>, o: V3, dir: V3): number {
   const path = liftPath(l);
