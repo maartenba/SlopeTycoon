@@ -60,10 +60,23 @@ try {
     const s = (window as any).__slope, sim = s.sim, wx = (window as any).wx;
     sim.progression.unlockAll = true; const m0 = sim.game.money;
     const r = wx.run(), id = sim.names.pisteId(r), res = sim.setRunLit(id, true);
-    const lifts = sim.lifts.all().filter((l: any) => sim.night.litAtTop(l.top)); for (const l of lifts) sim.liftOps.setNightHours(l.id, 21);
-    return { res, spent: Math.round(m0 - sim.game.money), masts: sim.night.masts().length, nightLifts: lifts.length };
+    const lifts = sim.lifts.all().filter((l: any) => sim.night.litAtTop(l.top)); /* 0.12.3: no extra step, the lift is Auto */
+    return { auto: lifts.every((l: any) => sim.liftOps.nightIsAuto(l)), res, spent: Math.round(m0 - sim.game.money), masts: sim.night.masts().length, nightLifts: lifts.length };
   });
-  check('a run is floodlit (masts paid, 50 % refund rule in tests) and a lift gets night hours to 21:00', lit.res.ok === true && lit.spent > 0 && lit.masts > 1 && lit.nightLifts >= 1, lit);
+  check('a run is floodlit (masts paid, 50 % refund rule in tests) and an Auto lift needs no extra click', lit.res.ok === true && lit.auto === true && lit.spent > 0 && lit.masts > 1 && lit.nightLifts >= 1, lit);
+
+  // ---- Auto evening hours (0.12.3): the Auto lift runs until 20:00 with the lit run, no extra step ----
+  const auto = await page.evaluate(() => {
+    const s = (window as any).__slope, sim = s.sim, wx = (window as any).wx;
+    wx.day('clear'); sim.game.date.minute = 14 * 60; s.spawnGuests(120, 'skiers'); s.loop.setSpeed(1); wx.adv(150);
+    const l = sim.lifts.all().find((x: any) => sim.night.litAtTop(x.top));
+    let g = 0; while (sim.game.date.minute < 19.5 * 60 && g++ < 600) wx.adv(1);
+    const at1930 = l.open; g = 0; while (sim.game.date.minute < 20.25 * 60 && g++ < 200) wx.adv(1);
+    const at2015 = l.open;
+    for (const x of sim.lifts.all()) sim.liftOps.setNightHours(x.id, 21); // the rest of the story uses 21:00
+    return { at1930, at2015 };
+  });
+  check('an Auto lift with a lit run runs at 19:30 and has stopped by 20:15', auto.at1930 === true && auto.at2015 === false, auto);
 
   // ---- dusk: masts + pools, lift open past its day hours, evening skiers ----
   const dusk = await page.evaluate(() => {

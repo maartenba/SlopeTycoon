@@ -602,7 +602,7 @@ export const RULES: readonly Rule[] = [
   rule('night.nolift', 1, (c) => {
     const sim = c.sim;
     if (seasonProgress(sim.game.date).season !== 'winter' || sim.night.litCount() === 0) return null;
-    if (sim.lifts.all().some((l) => !!sim.liftOps.ops(l).nightTo && sim.night.litAtTop(l.top))) return null;
+    if (sim.lifts.all().some((l) => sim.liftOps.nightClose(l) > 0 && sim.night.litAtTop(l.top))) return null;
     return { id: 'night.nolift', severity: 'info', ...TEXT.nightNoLift(), panel: { drawer: 'ops' } };
   }),
   // Quad tours (docs/quads.md): a summer extra for a resort with a village and some roads. Optional, never urgent; the text says what it costs (noise, a little sustainability).

@@ -27,7 +27,7 @@ export interface LiftOpsInfo {
   riskPerDay: number; hasWorkshop: boolean; energyPerHour: number; queue: number;
   service?: LiftServiceInfo;
   /** Night hours (0.12.0): the close hour (0 = off) and whether a lit run starts at the top. */
-  nightTo?: number; nightLit?: boolean;
+  nightTo?: number; nightAuto?: boolean; nightClose?: number; nightLit?: boolean;
 }
 export interface LiftInfo {
   id: number; kind: keyof typeof LIFTS; /** Display name ('Chairlift 1'); editable when `api.rename` is bound. */ name?: string; open: boolean; speed: number;
@@ -53,6 +53,7 @@ export interface LiftInspectorApi {
   setDaylight?(id: number, on: boolean): void;
   /** Night hours: keep running until this hour while a lit run starts at the top (0 = off; winter only). */
   setNightHours?(id: number, to: number): void;
+  setNightAuto?(id: number): void;
   setEco?(id: number, eco: boolean): void;
   setSeason?(id: number, profile: 'winter' | 'shoulder' | 'summer', on: boolean): void;
   setInspection?(id: number, level: 'none' | 'basic' | 'thorough'): void;
@@ -159,9 +160,11 @@ export class StLiftInspector extends StElement {
       else kids.push(hrs('Open from', o.from, (x) => a?.setHours?.(i.id, x, o.to)), hrs('Open to', o.to, (x) => a?.setHours?.(i.id, o.from, x)));
       kids.push(ecoL, line('Operate in:', 'small'), seasons, insp);
       if (a?.setNightHours) {
-        const night = makeSelect([{ value: '0', label: 'Night hours: off' }, ...[19, 20, 21].map((h) => ({ value: String(h), label: `Night hours: until ${h}:00` }))], String(o.nightTo ?? 0), 'Night hours', (v) => a.setNightHours?.(i.id, Number(v)));
+        const auto = o.nightAuto === true;
+        const night = makeSelect([{ value: 'auto', label: 'Auto (until 20:00 with a lit run)' }, { value: '0', label: 'Off' }, ...[19, 20, 21].map((h) => ({ value: String(h), label: `${h}:00` }))], auto ? 'auto' : String(o.nightTo ?? 0), 'Evening hours', (v) => { if (v === 'auto') a.setNightAuto?.(i.id); else a.setNightHours?.(i.id, Number(v)); });
         const nl = el('label', { textContent: 'Evening ' }); nl.append(night); kids.push(nl);
-        if (o.nightTo) kids.push(line(o.nightLit === false ? 'No lit run from the top: the lift stays closed in the evening' : 'Winter evenings only, with a floodlit run from the top', o.nightLit === false ? 'warn small' : 'small'));
+        if (auto && !(o.nightClose && o.nightClose > 0)) kids.push(line('Auto needs day hours on Auto (daylight): the lift closes with the day', 'small'));
+        else if (o.nightClose) kids.push(line(o.nightLit === false ? (auto ? 'Auto: no lit run from the top, so the lift closes with the day' : 'No lit run from the top: the lift stays closed in the evening') : `Winter evenings until ${o.nightClose}:00, with a floodlit run from the top`, o.nightLit === false ? 'warn small' : 'small'));
       }
       const btns = el('div', { className: 'row' });
       const inspect = el('button', { textContent: 'Inspect now', disabled: !!o.fault });

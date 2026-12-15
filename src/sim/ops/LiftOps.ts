@@ -401,18 +401,30 @@ export class LiftOps {
 
   /** Inside this lift's night hours: winter, a night close set, after the day hours and a lit run at the top. */
   private inNight(l: LiftData, o: LiftOpsData, hr: number, profile: SeasonProfile): boolean {
-    return !!o.nightTo && profile === 'winter' && o.from <= o.to && hr >= o.to && hr < o.nightTo && this.d.nightLit?.(l) === true;
+    const close = this.nightClose(l, o);
+    return close > 0 && profile === 'winter' && o.from <= o.to && hr >= o.to && hr < close && this.d.nightLit?.(l) === true;
   }
+  /**
+   * Effective evening close hour (0 = none). `nightTo` absent = Auto (0.12.3): until NIGHT.autoClose when the day hours follow daylight,
+   * else none; `nightTo` 0 = Off; 19..21 = a manual choice (never changed by the game).
+   */
+  nightClose(l: LiftData, o: LiftOpsData = this.ops(l)): number {
+    if (o.nightTo === undefined) return o.daylight ? NIGHT.autoClose : 0;
+    return o.nightTo;
+  }
+  /** Is the evening setting Auto (no explicit choice)? */
+  nightIsAuto(l: LiftData): boolean { return this.ops(l).nightTo === undefined; }
   /** Is this lift running its night hours right now (open, past its day hours)? */
-  runningAtNight(l: LiftData, hr = this.hourNow): boolean { const o = this.ops(l); return l.open && !!o.nightTo && o.from <= o.to && hr >= o.to && hr < o.nightTo; }
+  runningAtNight(l: LiftData, hr = this.hourNow): boolean { const o = this.ops(l); return l.open && this.nightClose(l, o) > 0 && (o.nightTo !== undefined || this.d.nightLit?.(l) === true) /* Auto only counts with a lit run */ && o.from <= o.to && hr >= o.to && hr < this.nightClose(l, o); }
   /** The latest close among lifts running their night hours right now (0 = none). */
-  nightCloseNow(hr = this.hourNow): number { let c = 0; for (const l of this.d.lifts()) if (this.runningAtNight(l, hr)) c = Math.max(c, this.ops(l).nightTo!); return c; }
-  /** Set a lift's night close (0 / null = off). Quantised to the allowed choices. */
+  nightCloseNow(hr = this.hourNow): number { let c = 0; for (const l of this.d.lifts()) if (this.runningAtNight(l, hr)) c = Math.max(c, this.nightClose(l)); return c; }
+  /** Set a lift's night close: 0 = Off (explicit), 19..21 = a time. Quantised. Always a manual choice. */
   setNightHours(id: number, to: number): void {
     const l = this.find(id); if (!l) return; const o = this.ops(l);
-    const t = Math.max(0, Math.min(NIGHT.maxClose, Math.round(to)));
-    if (t > 0) o.nightTo = t; else delete o.nightTo;
+    o.nightTo = Math.max(0, Math.min(NIGHT.maxClose, Math.round(to)));
   }
+  /** Back to Auto (until NIGHT.autoClose with a lit run, when the day hours follow daylight). */
+  setNightAuto(id: number): void { const l = this.find(id); if (l) delete this.ops(l).nightTo; }
 
   private applyHold(l: LiftData, hr: number, profile: SeasonProfile): void {
     const hold = this.holdFor(l, this.ops(l), hr, profile);
@@ -452,7 +464,7 @@ export class LiftOps {
       l.ecoActive = o.eco && l.open && !o.fault && this.d.queues.queueLength(l.id) === 0;
       if (l.open && !o.fault) {
         o.runHoursToday += HPT;
-        if (o.nightTo && this.runningAtNight(l, hr)) this.d.nightRun?.(l, HPT);
+        if (this.runningAtNight(l, hr)) this.d.nightRun?.(l, HPT);
         const idle = this.d.queues.ridersOn(l.id) === 0 && this.d.queues.queueLength(l.id) === 0;
         o.energyToday += this.energyPerHour(l, !!l.ecoActive) * HPT * (idle ? LIFT_OPS.idleEnergyShare : 1);
         const wk = this.weatherKey(l), def = LIFTS[normalizeLiftKind(l.kind)];

@@ -578,9 +578,10 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: 'night.nolift', daily: true,
-    setup: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.game.date.day = seasonStartDay('winter') + 5; s.setRunLit(s.names.pisteId(mainRun(s)), true); },
+    setup: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.game.date.day = seasonStartDay('winter') + 5; s.setRunLit(s.names.pisteId(mainRun(s)), true); for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 0); /* explicitly Off: Auto would serve the lit run */ },
     fixes: [
       { name: 'the lift gets evening hours', apply: (s) => { for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 21); } },
+      { name: 'the lift goes back to Auto', apply: (s) => { for (const l of s.lifts.all()) s.liftOps.setNightAuto(l.id); } },
       { name: 'the lights go off', apply: (s) => { s.setRunLit(s.names.pisteId(mainRun(s)), false); } },
       { name: 'summer comes', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
     ],

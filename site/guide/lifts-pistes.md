@@ -117,11 +117,11 @@ Every course gets one **sponsor**, a made-up Alpine company such as a cheese dai
 
 ### Night skiing
 
-From resort level 2 you can **floodlight a run**: select it and press **Floodlit** (the masts, about $120 each, go up by themselves along the run; switching the lights off gives half back). Then open a lift that starts at the top of that run and set its **Evening** hours to 19:00, 20:00 or 21:00. Winter only.
+From resort level 2 you can **floodlight a run**: select it and press **Floodlit** (the masts, about $120 each, go up by themselves along the run; switching the lights off gives half back). A lift that starts at the top of that run then stays open until 20:00 by itself: every lift's **Evening** setting is **Auto** unless you change it. You can also pick **Off**, or 19:00, 20:00 or 21:00, and what you pick is never changed for you. Winter only.
 
 - Some of the guests who stay on, and some of the overnight guests, ride under the lights. The ones who came for the day pay a small **evening ticket** (it is capped, so it never beats the day's takings by much).
 - It is not free: the masts use power (green generators help), the evening shift costs staff, and the lit run is **groomed last** because the snowcats wait until the lift has stopped. While a lift runs its evening hours, runs that are not lit are closed as **Dark: not floodlit**.
-- Only one run in three can be lit. A lift with evening hours but no lit run at its top stays closed in the evening and says so in its inspector.
+- Only one run in three can be lit. A lift with evening hours but no lit run at its top stays closed in the evening and says so in its inspector. Auto only works while the lift's opening hours are on Auto (daylight).
 - Time runs fast at night as always; it does not change for night skiing.
 
 {{fig:night-skiing}}

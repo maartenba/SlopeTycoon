@@ -86,7 +86,7 @@ const CASES: Case[] = [
   { id: 'weather.avalanche.patrol', trigger: (s) => { story(s, 'avalanche', [s.names.pisteId(mainRun(s))]); }, calm: () => {} },
   { id: 'weather.wind.lowlift', trigger: (s) => { story(s, 'wind'); }, calm: () => {} },
   { id: 'night.lit', trigger: (s) => { s.progression.unlockAll = true; guests(s, 30); }, calm: (s) => { s.progression.unlockAll = true; guests(s, 30); s.setRunLit(s.names.pisteId(mainRun(s)), true); } },
-  { id: 'night.nolift', trigger: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.setRunLit(s.names.pisteId(mainRun(s)), true); }, calm: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.setRunLit(s.names.pisteId(mainRun(s)), true); for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 21); } },
+  { id: 'night.nolift', trigger: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.setRunLit(s.names.pisteId(mainRun(s)), true); for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 0); }, calm: (s) => { s.progression.unlockAll = true; s.game.money = 1e6; s.setRunLit(s.names.pisteId(mainRun(s)), true); for (const l of s.lifts.all()) s.liftOps.setNightHours(l.id, 21); } },
   { id: 'toilets.none', trigger: (s) => { guests(s, 14); removeTypes(s, 'toilets'); } },
   { id: 'storm.signs', cheap: true, trigger: (s) => { guests(s, 12); s.weather.current.kind = 'storm'; } },
   { id: 'school.none', trigger: (s) => { removeTypes(s, 'skiSchoolHQ'); setFamilies(s, 9); }, calm: (s) => { setFamilies(s, 9); } },

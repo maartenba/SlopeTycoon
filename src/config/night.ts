@@ -7,6 +7,8 @@
 export const NIGHT = {
   /** Resort level needed to floodlight a run (the same wording as the other career gates). */
   level: 2,
+  /** 'Auto' evening hours (0.12.3): a lift with day hours on daylight stays open until this hour in winter when a lit run starts at its top. */
+  autoClose: 20,
   /** A mast every this many centre-line tiles, alternating sides, 1.3 tiles from the centre line. */
   mastSpacing: 4, mastOffset: 1.3,
   /** One-off install per mast ($); turning the run off again refunds `refundShare`. */

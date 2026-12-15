@@ -17,6 +17,14 @@ import { defaultResortName, resortNameOr } from '../sim/ResortName';
 export interface ModuleData { v: number; data: unknown }
 export type SaveModules = Record<string, ModuleData>;
 
+/** lifts v4 -> v5 (0.12.3): an evening setting that was never chosen on a lift with manual day hours stays Off (explicit 0); daylight lifts become Auto (absent). */
+export function upgradeLiftsV5(items: unknown): void {
+  if (!Array.isArray(items)) return;
+  for (const l of items as Array<{ ops?: { daylight?: boolean; nightTo?: number } }>) {
+    const o = l?.ops; if (o && o.nightTo === undefined && !o.daylight) o.nightTo = 0;
+  }
+}
+
 export interface SaveModule {
   key: string;
   version: number;
@@ -117,9 +125,9 @@ export const SAVE_MODULES: SaveModule[] = [
     load: (sim, d) => { const s = d as Obj; sim.buildings.restore(s.items, s.nextId); sim.buildings.reevaluate(); /* networks load first: never trust a saved status */ },
   },
   {
-    key: 'lifts', version: 4, // v4 (0.12.0): optional ops.nightTo (night hours; absent = none). v3: optional `stations` (N-station lifts; absent = 2 stations). v2: ops.maint (planned maintenance). v1 lifts get it lazily: commissioning = the day they are first ticked after loading, policy Auto
+    key: 'lifts', version: 5, // v5 (0.12.3): `nightTo` absent = Auto evening hours (until 20:00 with a lit run, daylight lifts only), 0 = Off, 19..21 = manual; a v<5 save: absent + manual day hours becomes 0 (Off), absent + daylight stays absent (= Auto), a set value is kept (`upgradeLiftsV5`). v4 (0.12.0): optional ops.nightTo (night hours; absent = none). v3: optional `stations` (N-station lifts; absent = 2 stations). v2: ops.maint (planned maintenance). v1 lifts get it lazily: commissioning = the day they are first ticked after loading, policy Auto
     serialize: (sim) => ({ items: sim.lifts.serialize(), nextId: sim.lifts.nextIdValue() }),
-    load: (sim, d) => { const s = d as Obj; sim.lifts.restore(s.items, s.nextId); },
+    load: (sim, d, v) => { const s = d as Obj; if (v < 5) upgradeLiftsV5(s.items); sim.lifts.restore(s.items, s.nextId); },
   },
   {
     key: 'cond', version: 1,

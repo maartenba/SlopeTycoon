@@ -103,7 +103,7 @@ export function registerLiftTools(d: LiftToolsDeps): LiftTools {
       mode: o.mode, daylight: !!o.daylight, from: o.from, to: o.to, eco: o.eco, seasons: { ...o.seasons }, inspection: o.inspection, condition: s.condition, hold: s.hold,
       fault: s.fault ? { kind: s.fault.kind, rushed: s.fault.rushed } : null, repairEtaHours: s.repairEtaHours, stranded: s.stranded,
       lastInspectionDaysAgo: s.lastInspectionDaysAgo, nextInspectionDays: s.nextInspectionDays, riskPerDay: s.breakdownRiskPerDay, hasWorkshop: s.hasWorkshop,
-      energyPerHour: ops!.energyPerHour(l), queue: 0, nightTo: o.nightTo ?? 0, nightLit: d.litAtTop ? d.litAtTop(l.top) : undefined,
+      energyPerHour: ops!.energyPerHour(l), queue: 0, nightTo: o.nightTo ?? 0, nightAuto: o.nightTo === undefined, nightClose: ops!.nightClose(l), nightLit: d.litAtTop ? d.litAtTop(l.top) : undefined,
       service: ((): NonNullable<NonNullable<ReturnType<typeof opsInfo>>['service']> => {
         const v = s.service;
         return {
@@ -196,6 +196,7 @@ export function registerLiftTools(d: LiftToolsDeps): LiftTools {
       setHours: (id, f, t) => { ops?.setHours(id, f, t); showInspector(); },
       setDaylight: (id, v) => { ops?.setDaylight(id, v); showInspector(); },
       setNightHours: (id, to) => { ops?.setNightHours(id, to); showInspector(); },
+      setNightAuto: (id) => { ops?.setNightAuto(id); showInspector(); },
       setEco: (id, v) => { ops?.setEco(id, v); showInspector(); },
       setSeason: (id, p, v) => { ops?.setSeason(id, p, v); showInspector(); },
       setInspection: (id, lv) => { ops?.setInspection(id, lv); showInspector(); },

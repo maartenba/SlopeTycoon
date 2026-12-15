@@ -488,6 +488,9 @@ The share cap (12 % of the day's lift income) never bound; `stayShare` 35, `over
 
 Mean within +-1 % and every seed-year within +-8 %; **one seed-year is still beyond the +-5 % target** (+6.15 %). Like 0.11.0 the bots are chaotic: the same seed swings between -18 % and +6 % when only the recovery multiplier moves (seed 7, content bot, year 3 at late 1.0 / 1.3 / 1.5 / 1.8: -7.5 / -1.2 / -10.3 / -4.2 %), so no multiplier gets every seed-year inside +-5 %. `analysis:fog` therefore exits 0 on the owner target (mean +-1 %, none beyond +-5 %) OR on the same statistical guard as `analysis:weather` (<= 5 % of seed-years beyond +-5 %, none beyond +-8 %, mean within +-1.5 %); today it passes on the guard. Fog mornings per game over three winters: 0 on seeds 61, 23, 17 (no lift tops the fog layer), 3 to 8 elsewhere.
 
+## 0.12.3 Auto evening hours (`docs/night-skiing.md`)
+`lifts` module v5: `nightTo` absent = Auto (until 20:00 with a lit run). The plain bot lights nothing, so no golden moved (staff golden + `npm run test:balance` re-run: see the release gate). One catch found on the way: Auto must only count as "running at night" with a lit run (`runningAtNight`), otherwise an open lift past its day hours cost night staff and held the groomers; with that fixed the Eco balance test and `poolBathers` pass again.
+
 ## 0.12.1 Medical Centre (`docs/medical-centre.md`)
 **Goldens: none re-recorded.** The plain bot never builds a Medical Centre, the unlock row (level 5) does not touch `tests/sim/staff.test.ts` (`GOLDEN_STARTER` / `GOLDEN_BOT`) or the balance suite (`npm run test:balance`: 48 / 48 pass in the first shard; the full gate runs all four). The only new RNG draw is the on-site Major roll, made only when a centre treats a patient.
 

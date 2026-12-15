@@ -1175,7 +1175,7 @@ export function createSim(opts: SimOptions) {
   /** Lit state of a run for the inspector / Runs list: the toggle, whether it can be switched, one line. */
   const litOf = (e: Run): { on: boolean; can: boolean; text: string; cost: number; masts: number } => {
     const id = names.pisteId(e), on = runSettings.isLit(id), lock = night.reasonFor(e), cost = night.costOf(e), masts = night.mastsOf(id).length || Math.round(cost / NIGHT.mastCost);
-    if (on) { const late = lifts.all().some((l) => !!liftOps.ops(l).nightTo && night.litAtTop(l.top)); return { on, can: true, cost, masts, text: `Floodlit · ${masts} masts${late ? ' · Groomed late: the snowcats wait until the evening lift has stopped' : ' · no lift has evening hours at its top'}` }; }
+    if (on) { const late = lifts.all().some((l) => liftOps.nightClose(l) > 0 && night.litAtTop(l.top)); return { on, can: true, cost, masts, text: `Floodlit · ${masts} masts${late ? ' · Groomed late: the snowcats wait until the evening lift has stopped' : ' · no lift has evening hours at its top'}` }; }
     const gate = progression.open || progression.level >= NIGHT.level ? null : lockedReason(NIGHT.level);
     if (gate) return { on, can: false, cost, masts, text: gate };
     if (lock) return { on, can: false, cost, masts, text: LIT_REASONS[lock] };

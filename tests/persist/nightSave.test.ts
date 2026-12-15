@@ -32,3 +32,26 @@ describe('night skiing save / load (runs v4, lifts v4, night v1)', () => {
     b.tick(20);
   });
 });
+
+describe('lifts v5 (Auto evening)', () => {
+  it('an old (v4) lifts module loads: never-set daylight lift is Auto, manual-hours lift is Off, a set time is kept; new saves are v5', async () => {
+    const s = createSim({ size: 64, seed: 61, starterResort: true, now: () => 0 });
+    s.tick(20);
+    const { bytes } = await encodeSave(s, makeMeta(s, 'old'), { compress: true, yieldBetween: false });
+    const env = (await decodeSave(bytes, { yieldBetween: false })).envelope;
+    expect(env.modules['lifts']!.v).toBe(5);
+    const m = structuredClone(env.modules) as Record<string, { v: number; data: { items: Array<{ ops?: { daylight?: boolean; nightTo?: number } }> } }>;
+    m['lifts']!.v = 4;
+    const items = m['lifts']!.data.items; expect(items.length).toBeGreaterThan(0);
+    delete items[0]!.ops!.nightTo; items[0]!.ops!.daylight = true;
+    const b = createSim({ size: env.mapSize, seed: env.seed, now: () => 0, fromSave: structuredClone(m) as never });
+    expect(b.liftOps.nightIsAuto(b.lifts.all()[0]!)).toBe(true);
+    delete items[0]!.ops!.nightTo; items[0]!.ops!.daylight = false;
+    const c = createSim({ size: env.mapSize, seed: env.seed, now: () => 0, fromSave: structuredClone(m) as never });
+    expect(c.liftOps.ops(c.lifts.all()[0]!).nightTo).toBe(0);
+    items[0]!.ops!.nightTo = 21;
+    const d = createSim({ size: env.mapSize, seed: env.seed, now: () => 0, fromSave: structuredClone(m) as never });
+    expect(d.liftOps.ops(d.lifts.all()[0]!).nightTo).toBe(21);
+    b.tick(10);
+  });
+});
