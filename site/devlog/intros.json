@@ -208,5 +208,10 @@
     "tagline": "a Medical Centre and some fixes",
     "lead": "A small release with one new building and a few things I got wrong. Bulldozing a tile under a lift used to remove the whole lift, which is silly, so now it only removes what is on that tile. The Ski Patrol Hub can stand beside a footpath or a hiking trail as well as a road. Rudi said too much and the Show me button sometimes went nowhere: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me now works for the tips it failed on. The new building is the Medical Centre, from resort level 5, with a big red cross and an ambulance whose blue light flashes when it goes out. It reaches far more of the mountain than a first-aid hut, drives out to minor and major injuries and treats them on the spot. On a big map one of them covers about as much piste as a hub and several huts. I played it on large maps and it did what I wanted. I have only looked at it on a software renderer.",
     "shot": "medical-centre"
+  },
+  "0.12.2": {
+    "tagline": "looks, and steadier tests",
+    "lead": "A small release of loose ends. The red crosses on the Medical Centre, the Ski Patrol Hub and the ambulances now glow softly at night, the way the windows do. The lamp heads on the floodlit runs are rounded instead of square and not as bright, but they still look like lights at dusk. In autumn a few trees with turning leaves stand along the village roads and footpaths, and the falling leaves are smaller. Where a river runs into a lake I found why the shore tore open: the lake and the river both wanted the same corner tile and the wrong one won, so it was never drawn. That is fixed, though a small notch is still there if you zoom right in. The shadow under an airborne freestyler is bigger and darker now; it is a plain dark disc, not a soft shadow, and I only saw it close up. Behind the scenes, the test that checks the game plays out the same way on every computer no longer trips over tiny rounding differences in the animals' positions. I have only looked at it on a software renderer.",
+    "shot": "medical-centre"
   }
 }

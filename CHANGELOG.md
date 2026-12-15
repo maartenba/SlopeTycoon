@@ -4,6 +4,31 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-15 (pre-release)
+
+### Highlights
+
+- **The red crosses glow at night**: the crosses on the Medical Centre, the Ski Patrol Hub, the First-Aid Hut and the ambulances now give off a soft red glow after dark, the way the windows glow warm.
+- **Rounder, softer floodlights**: the lamp heads on the floodlit-run masts are a rounded housing now, not a square box, and they glow less harshly. At dusk they still read as lights.
+- **Autumn street trees**: a few trees with turning leaves stand beside the village roads and footpaths from October to mid-November. They are decoration only and never block anything you want to build.
+- **Smaller falling leaves**: the autumn leaves are about a third smaller, so they read as leaves and not as confetti, in the map view and in the ride and walk views.
+- **Water**: where a river meets a lake the shoreline is smoother and the small tear at the river mouth is closed (it still has a faint notch at one corner), and lakes pick up a soft reflection of their banks. The mesh is finer, so rivers and lake edges are rounder when you zoom in.
+
+### Fixed
+- **Water mouth tear** (`src/render/Water.ts`): at a river mouth the lake's corner wedge claimed the land tile before the river's own, looser test could, so a tile between the two thresholds was never drawn and the contour tore; and the lake wedge was flat at the lake level, so it sank under the rising bank. A tile is now claimed only when it is drawn, and the wedge follows the bank (never below the lake level). The contour mesh is 4 x 4 cells per tile (was 2 x 2).
+- **Steadier tests** (`src/game/saveState.ts`): `stateHash` rounds the float animal positions in the `nature` part to 1e-3 before hashing, so a last-bit maths difference between Linux and macOS can no longer change it; the CI-only `nature` exemption in `tests/sim/staff.test.ts` is gone. Saves are unchanged.
+
+### Changed
+- Floodlight mast: lamp head is an 18-triangle rounded housing (was a 12-triangle box), emissive 1.1 (was 2.2); per tier 30 / 50 / 58 triangles a mast (was 24 / 44 / 52).
+- Falling leaves: size 0.14-0.20 tiles (was 0.20-0.29), pixel floor 5 (was 8), perspective factor 0.26 (was 0.3).
+- Jump shadow of an airborne freestyler: a larger (about 0.42 x 0.34 tile), darker (0.45, was 0.38) patch that slides a little away from the rider and shrinks only gently with the height.
+
+### Known
+- The jump shadow is a plain dark disc with a hard edge (seen close up in the harness, `look3-air-after2`); I did not get a shot with the airborne rider and the shadow both in frame. It is not a soft shadow.
+- The river-mouth notch is not gone: a small sliver of bank still shows at the concave corner, and the river banks still wobble a little where a diagonal river steps across tiles. The bank geometry itself (sloped fillets) was not changed, because roads and buildings are draped on the same terrain heights.
+- Lake reflections are still the shader fake (sky, clouds, trees, now the bank tint), not a planar mirror; the bank tint is faint.
+- Not checked on a real GPU.
+
 ## [0.12.1] - 2026-12-15 (pre-release)
 
 ### Highlights

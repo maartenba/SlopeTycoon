@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.12.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.12.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.12.2 (2026-12-15, macOS, Node v24.24.0)
+
+A looks pass (water mouth tear, softer floodlights, glowing red crosses, jump shadow, smaller leaves, autumn street trees) plus `stateHash` quantising the `nature` part (CI-only exemption removed). Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3381.8 kB raw / 1195.9 kB gzip (0.12.1: 1194.1 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 25.7 min, run on the final 0.12.2 tree (an earlier run failed `tests/render/airShadow.test.ts`; fixed and re-run in full) |
 
 ## 0.12.1 (2026-12-15, macOS, Node v24.24.0)
 

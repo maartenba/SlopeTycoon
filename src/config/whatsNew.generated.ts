@@ -3,6 +3,17 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.12.2",
+    "date": "2026-12-15",
+    "highlights": [
+      "The red crosses glow at night: the crosses on the Medical Centre, the Ski Patrol Hub, the First-Aid Hut and the ambulances now give off a soft red…",
+      "Rounder, softer floodlights: the lamp heads on the floodlit-run masts are a rounded housing now, not a square box, and they glow less harshly. At…",
+      "Autumn street trees: a few trees with turning leaves stand beside the village roads and footpaths from October to mid-November. They are decoration…",
+      "Smaller falling leaves: the autumn leaves are about a third smaller, so they read as leaves and not as confetti, in the map view and in the ride and…",
+      "Water: where a river meets a lake the shoreline is smoother and the small tear at the river mouth is closed (it still has a faint notch at one…"
+    ]
+  },
+  {
     "version": "0.12.1",
     "date": "2026-12-15",
     "highlights": [
@@ -21,16 +32,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Evening skiers and tickets: some of the guests who stay on ride under the lights and pay a small evening ticket. It is not free: the masts use…",
       "Fog mornings: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 until about 11:00, then it clears and the…",
       "Tips and a trophy: Rudi has two new tips (light a run, and a lit run no lift serves), the trophy Under the lights is for 500 evening rides, lit runs…"
-    ]
-  },
-  {
-    "version": "0.11.0",
-    "date": "2026-12-09",
-    "highlights": [
-      "Powder mornings: after a heavy snowfall the next clear morning is a powder morning. More guests come, and the first skiers on the lifts pay a little…",
-      "A thaw has a reason: in a warm spell the thin low parts of runs close as \"Thaw\" and reopen when it cools. Snowmaking that has built a base keeps a…",
-      "Avalanche danger on pistes: an uncovered run at high danger is closed until it settles. A Patrol Hub covering the run means it is never held, and…",
-      "Wind holds: on a stormy-snow day the high chairs and gondolas stop for a few hours around midday while the lower lifts and T-bars run. Guests head…"
     ]
   }
 ];
