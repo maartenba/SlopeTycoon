@@ -23,7 +23,7 @@ describe('freestyle air shadow', () => {
   it('the disc sits on the ground, below the lifted rider', () => {
     const r = mk(1.2), m = r.airShadow.instanceMatrix.array as Float32Array;
     const rider = r.meshes.find((q) => q.count > 0)!, a = rider.instanceMatrix.array as Float32Array;
-    expect(m[12]).toBeCloseTo(a[12]!, 3); expect(m[14]).toBeCloseTo(a[14]!, 3); // same x / z
+    expect(Math.abs(m[12]! - a[12]!)).toBeLessThan(0.3); expect(Math.abs(m[14]! - a[14]!)).toBeLessThan(0.3); // under the rider (0.12.2: slid a little away from it)
     expect(a[13]! - m[13]!).toBeGreaterThan(1.0); // the rider is lifted well above the disc
   });
   it('is not a shadow caster and is a single draw', () => {
