@@ -234,12 +234,12 @@ export function buildCar(style: number, colorHex: number, rack: number, opts: Ca
     for (const sx of [1, -1]) parts.push(box(0.006, 0.03, 0.5, rgb(0x3a78c2), sx * (st.body[2]!.w + 0.003), 0.26, -0.18));
   }
   if (opts.ambulance) {
-    const red = rgb(0xd9453a), wht = rgb(0xf7f7f7), bw2 = st.body[2]!.w, sy = st.body[2]!.y0 + 0.13;
+    const red = rgb(0xd9453a), crs = rgb(0xcc0033), wht = rgb(0xf7f7f7), bw2 = st.body[2]!.w, sy = st.body[2]!.y0 + 0.13;
     for (const sx of [1, -1]) {
       parts.push(box(0.008, 0.032, st.len * 0.84, red, sx * (bw2 + 0.004), sy, 0.0)); // the long red band along both sides
-      parts.push(box(0.008, 0.085, 0.085, wht, sx * (bw2 + 0.005), sy + 0.085, -0.14), box(0.012, 0.018, 0.06, red, sx * (bw2 + 0.008), sy + 0.085, -0.14), box(0.012, 0.06, 0.018, red, sx * (bw2 + 0.008), sy + 0.085, -0.14)); // side cross
+      parts.push(box(0.008, 0.085, 0.085, wht, sx * (bw2 + 0.005), sy + 0.085, -0.14), box(0.012, 0.018, 0.06, crs, sx * (bw2 + 0.008), sy + 0.085, -0.14), box(0.012, 0.06, 0.018, crs, sx * (bw2 + 0.008), sy + 0.085, -0.14)); // side cross
     }
-    parts.push(box(0.2, 0.004, 0.2, wht, 0, st.roofY + 0.003, -0.08), box(0.15, 0.005, 0.04, red, 0, st.roofY + 0.006, -0.08), box(0.04, 0.005, 0.15, red, 0, st.roofY + 0.006, -0.08)); // roof cross plate
+    parts.push(box(0.2, 0.004, 0.2, wht, 0, st.roofY + 0.003, -0.08), box(0.15, 0.005, 0.04, crs, 0, st.roofY + 0.006, -0.08), box(0.04, 0.005, 0.15, crs, 0, st.roofY + 0.006, -0.08)); // roof cross plate
     parts.push(box(0.19, 0.02, 0.06, rgb(0x2c2f34), 0, st.roofY + 0.012, 0.1)); // light bar housing
     for (const sx of [1, -1]) parts.push(box(0.08, 0.028, 0.05, rgb(0x1d3f8f), sx * 0.046, st.roofY + 0.034, 0.1)); // the two lenses (dark blue; the flash is a separate glow mesh)
   }

@@ -1153,7 +1153,7 @@ renderer.onFrame = (dt): void => {
   const hour = currentHour();
   if (game.date.day !== lastLightDay) { lastLightDay = game.date.day; lastHour = -1; }
   const atmosNow = atmosSample(hour); atmos.setDay(atmosNow);
-  if (lastHour < 0 || Math.abs(hour - lastHour) > 0.005) { lastHour = hour; lighting.apply(hour, sunTimes(game.date.day)); buildingMeshes.setNight(lighting.nightUniform.value); NET_NIGHT.value = lighting.nightUniform.value; }
+  if (lastHour < 0 || Math.abs(hour - lastHour) > 0.005) { lastHour = hour; lighting.apply(hour, sunTimes(game.date.day)); buildingMeshes.setNight(lighting.nightUniform.value); ambulances.setNight(lighting.nightUniform.value); NET_NIGHT.value = lighting.nightUniform.value; }
   if (useClock) applySimSeason(dt);
   const cam = renderer.camera;
   const vh = lodHeightFor(cam);

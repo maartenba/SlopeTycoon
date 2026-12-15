@@ -8,7 +8,7 @@ export type Layer = 'wood' | 'stone' | 'roof' | 'sign' | 'glass';
 
 export const C = {
   cream: 0xf4e4c1, red: 0xd9453a, blue: 0x4a90d9, yellow: 0xf2c14e, green: 0x5cb85c, orange: 0xf08a24,
-  wood: 0xb5773f, dark: 0x7a4a24, stone: 0xaaaeb2, white: 0xfafafa, glass: 0x6fb7e0, asphalt: 0x4b4f57,
+  wood: 0xb5773f, dark: 0x7a4a24, stone: 0xaaaeb2, white: 0xfafafa, glass: 0x6fb7e0, crossRed: 0xcc0033, asphalt: 0x4b4f57,
   roofRed: 0xa9574c, roofBlue: 0x5c7a9c, roofBrown: 0x86604a, roofGreen: 0x578267, sand: 0xf0d9a0,
   water: 0x3fa7d6, black: 0x2a2a2e, pink: 0xf06292, purple: 0x8e5bd0, grey: 0x8a9099,
 };
@@ -211,8 +211,9 @@ export function redCross(b: PartBuilder, x: number, y: number, z: number, size: 
   const ns = face === 's' || face === 'n';
   const t = size * 0.3, th = 0.03;
   b.box(x, y, z, ns ? size : th, size, ns ? th : size, C.white);
-  b.box(x, y + size / 2 - t / 2, z, ns ? size * 0.9 : th + 0.01, t, ns ? th + 0.01 : size * 0.9, C.red);
-  b.box(x, y + size * 0.05, z, ns ? t : th + 0.01, size * 0.9, ns ? th + 0.01 : t, C.red);
+  // 0.12.2: the bars use the CROSS sentinel colour (a crimson a hair off C.red): the building shader glows it softly at night, like the window glass
+  b.box(x, y + size / 2 - t / 2, z, ns ? size * 0.9 : th + 0.01, t, ns ? th + 0.01 : size * 0.9, C.crossRed);
+  b.box(x, y + size * 0.05, z, ns ? t : th + 0.01, size * 0.9, ns ? th + 0.01 : t, C.crossRed);
 }
 
 // ---------------------------------------------------------------------------------------------

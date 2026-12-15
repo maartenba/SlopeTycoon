@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildAmbulance } from './meshes/VehicleModels';
+import { CROSS, CROSS_GLOW_GLSL } from './meshes';
 
 /** What the view needs of one safety building (a Patrol Hub or a Medical Centre): is a responder out on a call or treating a patient right now. */
 export interface AmbulanceSite { id: number; type: 'patrolHub' | 'medicalCentre'; calling: boolean }
@@ -33,6 +34,9 @@ export class AmbulanceView {
   readonly body: THREE.InstancedMesh;
   readonly glow: THREE.InstancedMesh;
   far = false;
+  /** 0..1 night factor (Lighting.nightUniform): the crosses glow. */
+  private nightU = { value: 0 };
+  setNight(n: number): void { this.nightU.value = n; }
   fast = false;
   reduced = false;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private s = new THREE.Vector3(1.1, 1.1, 1.1); private up = new THREE.Vector3(0, 1, 0);
@@ -40,7 +44,13 @@ export class AmbulanceView {
   constructor(private sites: () => Iterable<AmbulanceSite>, private groupOf: (id: number) => THREE.Object3D | undefined) {
     this.group.name = 'ambulances';
     const { parts, lens } = buildAmbulance();
-    this.body = new THREE.InstancedMesh(parts.body, new THREE.MeshLambertMaterial({ vertexColors: true, name: 'ambulance' }), AMBULANCE_MAX);
+    const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'ambulance' });
+    bodyMat.onBeforeCompile = (sh): void => { // 0.12.2: the cross plates glow softly at night (same sentinel colour as the buildings' crosses)
+      sh.uniforms.uNight = this.nightU; sh.uniforms.uCross = { value: new THREE.Vector3(CROSS.r, CROSS.g, CROSS.b) };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uCross;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n' + CROSS_GLOW_GLSL + '\n#endif');
+    };
+    bodyMat.customProgramCacheKey = (): string => 'ambulanceCross';
+    this.body = new THREE.InstancedMesh(parts.body, bodyMat, AMBULANCE_MAX);
     this.glow = new THREE.InstancedMesh(lens, new THREE.MeshBasicMaterial({ color: 0x66a8ff, toneMapped: false, name: 'ambulanceGlow' }), AMBULANCE_MAX);
     for (const m of [this.body, this.glow]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; }
     for (const m of [this.body, this.glow]) { m.userData.noShadow = true; m.castShadow = false; } // small parked vans: no shadow-map casters (keeps the cost at 1 main-pass draw call)
