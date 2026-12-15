@@ -250,6 +250,14 @@ export function finishLoad(sim: Sim): void {
   sim.nature.cover.rebuild();
 }
 
+/** Round every non-integer number to 1e-3 (deep). Used only for hashing: last-ulp libm differences (Linux vs macOS) in float positions cannot move the hash. */
+export function quantiseForHash(v: unknown): unknown {
+  if (typeof v === 'number') return Number.isInteger(v) ? v : Math.round(v * 1000) / 1000;
+  if (Array.isArray(v)) return v.map(quantiseForHash);
+  if (v && typeof v === 'object' && !ArrayBuffer.isView(v)) { const o: Record<string, unknown> = {}; for (const k of Object.keys(v)) o[k] = quantiseForHash((v as Record<string, unknown>)[k]); return o; }
+  return v;
+}
+
 /** FNV-1a over every registered module's saved form (typed arrays included). Returns the total plus per-module hashes (debugging). */
 export function stateHash(sim: Sim): { hash: string; parts: Record<string, string> } {
   const parts: Record<string, string> = {};
@@ -258,7 +266,7 @@ export function stateHash(sim: Sim): { hash: string; parts: Record<string, strin
     if (m.observer) continue;
     const data = m.serialize(sim);
     if (m.omitWhenNull && data === null) continue;
-    const text = JSON.stringify(pack(data));
+    const text = JSON.stringify(pack(m.key === 'nature' ? quantiseForHash(data) : data));
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     parts[m.key] = h.toString(16).padStart(8, '0');
