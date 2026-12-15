@@ -18,9 +18,9 @@ export const LEAVES = {
   /** Tumble: screen-plane spin (rad / s range) and flip rate (Hz range); the flip squashes the leaf to a sliver and back. */
   spin: [0.6, 2.4] as readonly [number, number], flipHz: [0.5, 1.1] as readonly [number, number],
   /** Leaf size (tiles) range; a floor in device pixels keeps it readable zoomed out (scaled like the snow: `precipPixelScale`). */
-  size: [0.2, 0.29] as readonly [number, number], minPx: 8,
+  size: [0.14, 0.2] as readonly [number, number], minPx: 5, // 0.12.2: smaller again (was 0.2-0.29 tiles, 8 px floor)
   /** Perspective views (ride / walk / photo): world size multiplier (the iso size is tuned for a far camera; up close it would be huge). */
-  perspectiveScale: 0.3,
+  perspectiveScale: 0.26,
   /** Peak alpha. */
   alpha: 0.95,
   /** Camera box: only trees within `radius` tiles of the view target shed (iso: share of the view height, clamped; perspective views: `nearRadius`). */
