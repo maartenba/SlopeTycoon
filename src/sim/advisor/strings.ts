@@ -35,6 +35,7 @@ export const TEXT = {
   icy: (pct: number): Text => ({ title: S('Icy pistes'), why: S(`${pct}% of open piste tiles are icy. Groom more often or add snowmaking.`) }),
   patrolNone: (): Text => ({ title: S('No ski patrol'), why: S(`Injured guests wait for help. Build a ${B('patrolHub')}.`) }),
   aidGap: (pct: number): Text => ({ title: S('First aid gap'), why: S(`${pct}% of piste tiles have no first-aid or patrol cover. Build a ${B('firstAid')} beside them.`) }),
+  medicalCentre: (covered: number): Text => ({ title: S('Thin first-aid cover'), why: S(`Only ${covered}% of your piste tiles are within reach of patrol, first aid or a helicopter. A ${B('medicalCentre')} treats injured guests on site across a wide area: open the Safety tab.`) }),
   school: (families: number): Text => ({ title: S('No ski school'), why: S(`${families} families are visiting. A ${B('skiSchoolHQ')} gives them lessons and keeps them longer.`) }),
   almabtriebFarm: (): Text => ({ title: S('Almabtrieb in autumn'), why: S(`Build an ${B('alpineFarm')} to see the Almabtrieb in autumn: decorated cows come down from the alpine pasture, the road is dressed with bunting and a few more guests turn up.`) }),
   almabtriebSoon: (days: number): Text => (days > 0

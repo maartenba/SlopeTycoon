@@ -1,4 +1,4 @@
-import { C, FLAT_SNOW_UV, PartBuilder, awning, chimney, curvedRamp, domeCap, doorway, flagPole, frameWin, railing, redCross, eaveBrackets, tube } from '../common';
+import { C, FLAT_SNOW_UV, PartBuilder, awning, barrelRoof, chimney, curvedRamp, domeCap, doorway, flagPole, frameWin, railing, redCross, eaveBrackets, tube } from '../common';
 
 /** Magic Carpet (1x6): conveyor belt with chevrons, side walls, a glazed canopy tunnel over the loading end and drive housings. */
 export function magicCarpet(b: PartBuilder, _w: number, h: number): void {
@@ -113,6 +113,47 @@ export function firstAid(b: PartBuilder, w: number, h: number): void {
   flagPole(b, 0.55, -0.4, 0.5, C.red, C.white, 0.6);
   b.box(-0.3, 0.1, fz + 0.3, 0.5, 0.03, 0.14, C.wood); b.box(-0.3, 0.0, fz + 0.3, 0.5, 0.1, 0.03, C.dark);
   b.box(0.7, 0.0, 0.3, 0.12, 0.03, 0.5, C.red, 'wood', { rz: 0.15 }); // rescue sled
+}
+
+/**
+ * Medical Centre (4x3, 0.12.1): a white two-storey clinic with a barrel-vaulted central block (lofted roof), two lower wings with warm windows (night glow),
+ * a glazed entrance canopy on slim round posts, a red cross on the pediment, an ambulance bay with two parked ambulances and a flagpole. About 1,000 triangles.
+ */
+export function medicalCentre(b: PartBuilder, w: number, h: number): void {
+  const fz = h / 2 - 0.45; // front face of the main block
+  // central block + vaulted roof
+  b.box(0, 0, -0.25, 1.7, 1.05, h - 1.0, C.white);
+  barrelRoof(b, 0, 1.05, -0.25, 1.9, h - 0.8, 0.28, C.roofRed, false);
+  // side wings (lower), flat roofs with a red band
+  for (const sx of [-1, 1]) {
+    b.box(sx * 1.35, 0, -0.25, 1.1, 0.7, h - 1.2, C.white);
+    b.box(sx * 1.35, 0.7, -0.25, 1.2, 0.06, h - 1.0, C.red, 'roof');
+    b.box(sx * 1.35, 0.76, -0.25, 1.2, 0.03, h - 1.0, C.white, 'roof');
+  }
+  // red cross on the pediment and a plinth line
+  redCross(b, 0, 0.62, fz - 0.25 + 0.43, 0.42, 's');
+  b.box(0, 0.0, -0.25, 1.78, 0.08, h - 0.92, C.stone, 'stone');
+  // windows: upper row on the block, one per wing front, side windows
+  for (const x of [-0.5, 0.5]) frameWin(b, x, 0.7, fz - 0.25 + 0.47 - 0.05, 's', 0.2, 0, C.white);
+  for (const sx of [-1, 1]) { frameWin(b, sx * 1.35, 0.3, -0.25 + (h - 1.2) / 2, 's', 0.2, 0, C.white); frameWin(b, sx * 1.9, 0.3, -0.25, sx > 0 ? 'e' : 'w', 0.2, 0, C.white); }
+  for (const x of [-0.5, 0.5]) frameWin(b, x, 0.7, -0.25 - (h - 1.0) / 2, 'n', 0.2, 0, C.white);
+  // glazed entrance canopy on round posts
+  const ez = fz - 0.25 + 0.47 + 0.3;
+  b.box(0, 0.5, ez, 0.9, 0.04, 0.6, C.red, 'roof');
+  for (const x of [-0.38, 0.38]) b.cyl(x, 0, ez + 0.22, 0.03, 0.5, C.grey, 'stone', 8);
+  doorway(b, 0, fz - 0.25 + 0.47 + 0.02, 's', 0.34, 0.42, C.glass, C.white);
+  b.sign('MEDICAL', 0, 0.9, fz - 0.25 + 0.47 + 0.05, 0.9, 0.2, 0, '#ffffff', '#c0392b');
+  // ambulance bay (east wing front) with two ambulances
+  for (const x of [-1.45, 1.45]) {
+    b.box(x, 0.04, h / 2 - 0.1, 0.62, 0.22, 0.34, C.white, 'wood');
+    b.box(x + (x > 0 ? 0.14 : -0.14), 0.22, h / 2 - 0.1, 0.26, 0.13, 0.3, C.glass);
+    b.box(x, 0.26, h / 2 - 0.1, 0.36, 0.1, 0.32, C.white);
+    b.box(x, 0.35, h / 2 - 0.1, 0.1, 0.04, 0.18, C.red, 'roof');
+    b.box(x, 0.13, h / 2 + 0.07, 0.4, 0.04, 0.02, C.red);
+    for (const wx of [x - 0.2, x + 0.2]) for (const wz of [h / 2 - 0.26, h / 2 + 0.06]) b.cyl(wx, 0, wz, 0.055, 0.05, C.black, 'wood', 6, { rx: Math.PI / 2 });
+  }
+  b.box(-1.35, 0, fz - 0.25 + 0.2, 0.9, 0.0, 0.01, C.grey, 'stone');
+  flagPole(b, w / 2 - 0.15, -h / 2 + 0.25, 1.05, C.red, C.white, 0.9);
 }
 
 /** Warning sign (1x1): red warning triangle with an avalanche pictogram, an info plate and striped marker stakes. */

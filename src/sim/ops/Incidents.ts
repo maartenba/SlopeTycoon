@@ -26,6 +26,8 @@ export const INCIDENT = {
   treat: [2, 5, 8] as readonly number[],
   /** Chance a major patient recovers and returns to the slopes (else hospitalised). */
   majorRecovers: 0.5,
+  /** Same, when a Medical Centre treats the major patient on site (0.12.1). */
+  medicRecovers: 0.85,
   /** Guests within this radius lose happiness while an incident stays open. */
   moraleRadius: 8,
   /** Stranded-on-a-lift incidents: ticks until minor -> major -> critical. */
@@ -125,7 +127,7 @@ export class Incidents {
   byId(id: number): Incident | undefined { return this.open.find((i) => i.id === id); }
 
   private hasInfra(): boolean {
-    for (const b of this.d.buildings()) if (b.active && (b.type === 'patrolHub' || b.type === 'firstAid' || b.type === 'helipad')) return true;
+    for (const b of this.d.buildings()) if (b.active && (b.type === 'patrolHub' || b.type === 'firstAid' || b.type === 'medicalCentre' || b.type === 'helipad')) return true;
     return false;
   }
 
@@ -202,9 +204,10 @@ export class Incidents {
   }
 
   /** Rolls the final outcome for a treated patient (used by sled/hut; the helicopter always flies the patient to hospital). */
-  roll(inc: Incident, via: 'sled' | 'hut' | 'heli'): Outcome {
+  roll(inc: Incident, via: 'sled' | 'hut' | 'medic' | 'heli'): Outcome {
     if (via === 'heli') return 'hospitalised';
     if (inc.severity === Sev.Minor) return 'recovered';
+    if (via === 'medic' && inc.severity === Sev.Major) return this.rng.chance(INCIDENT.medicRecovers) ? 'recovered' : 'hospitalised';
     if (inc.severity === Sev.Major) return this.rng.chance(INCIDENT.majorRecovers) ? 'recovered' : 'hospitalised';
     return 'hospitalised';
   }

@@ -2193,6 +2193,27 @@
       }
     },
     {
+      "id": "medical-centre",
+      "alt": "The Medical Centre beside the village road: a white clinic with a vaulted roof and a red cross, two ambulances parked at the front, snow on the roofs.",
+      "pages": [
+        "operations"
+      ],
+      "kind": "harness",
+      "caption": "The Medical Centre (resort level 5): a big first-aid post with a 45-tile reach.",
+      "shot": {
+        "size": 128,
+        "seed": 61,
+        "start": "winter",
+        "hour": 12,
+        "extra": "starter=1&mode=career&hints=0",
+        "w": 1600,
+        "h": 1000,
+        "zoom": 9,
+        "target": "lodge",
+        "pre": "(async()=>{const s=__slope,sim=s.sim,imp=(u)=>new Function('u','return import(u)')(u);const {findSite,planRoadTo,buildNetwork,anchors}=await imp('/src/tutorial/suggest.ts');s.loop.setSpeed(0);sim.progression.bypass++;sim.economy.earn('other',900000);const lodge=anchors(sim).lodge;const site=findSite(sim,'medicalCentre',lodge,{rmax:30,route:'road'});const r=site?s.debugPlace('medicalCentre',site.x,site.y,site.rot,true):{ok:false};if(!r.ok){sim.progression.bypass--;return 'noplace'}const p=planRoadTo(sim,site.rect);if(p&&p.length)buildNetwork(sim,2,p);sim.refreshCoverage(undefined,true);sim.buildings.reevaluate();sim.progression.bypass--;const b=sim.buildings.get(r.building.id);s.buildingsView.sync&&s.buildingsView.sync();const cw=sim.weather.current;cw.kind='clear';cw.intensity=0;cw.fog=0;cw.wind=0.1;s.setHour(12);const c2=s.renderer.controls;c2.target.set(b.x+b.w/2,s.grid.getCorner(Math.round(b.x),Math.round(b.y))*0.5,b.y+b.h/2);c2.zoom=1;c2.zoomBy(10);c2.yaw=0.785398;const u=document.getElementById('ui');if(u)u.style.display='none';return 'ok'+b.active+' rot'+b.rot})()"
+      }
+    },
+    {
       "id": "powder-morning",
       "alt": "A powder morning at the chairlift base: deep fresh snow on the roofs and trees, skiers and snowboarders queueing at the bottom station and walking along the paths, riders already on the chairs.",
       "pages": [

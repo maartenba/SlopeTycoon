@@ -4,7 +4,7 @@ seo: "Ski patrol, avalanches & lift safety – Slope Tycoon"
 order: 6
 summary: "Patrol, first aid, the rescue helicopter, avalanches, wildlife, rangers, lift maintenance, energy and green buildings, crews and courses."
 description: "Run the mountain in Slope Tycoon: ski patrol, first aid, the rescue helicopter, avalanches, wildlife, rangers, lift maintenance, energy, crews and courses."
-screenshots: [ui-eco-programme, ui-staff, ui-maintenance, ui-energy-tab]
+screenshots: [medical-centre, ui-eco-programme, ui-staff, ui-maintenance, ui-energy-tab]
 ---
 Skiing is fun until somebody falls over. The **Operations** drawer and the coverage overlays show how well your resort can cope. Its tabs are **Lifts** (opening hours, the snowmaking row), **Runs** (see [Lifts & pistes](page:lifts-pistes)), **Maintenance** and **Staff**.
 
@@ -18,10 +18,13 @@ Guests can get injured, stuck or buried, or meet a bear. An incident progresses 
 
 - **Ski Patrol Hub**: sends patrol sleds out onto the pistes (you can add or remove staff, up to six per hub). It can stand next to a road, a footpath or a hiking trail, so a hub high on the mountain works too.
 - **First-Aid Hut**: treats minor injuries on site; its medic walks to the guest.
+- **Medical Centre** (resort level 5, needs a Patrol Hub; stands beside a road or a footpath): a big first-aid post with a **45-tile** reach (a First-Aid Hut reaches 18, a Patrol Hub 30). Its ambulance drives out to **minor and major** injuries and treats them on the spot, so far more guests walk back to the slopes (about 85 % of major cases instead of half) and fewer go to hospital or need the helicopter. Critical cases still go by sled or helicopter. On a big map one Medical Centre covers more piste than several huts. Rudi suggests it when a large resort has less than 60 % of its pistes within reach of patrol, first aid or the helicopter.
 - **Helipad**: a rescue helicopter flies serious cases to hospital off the edge of the map. It costs more per mission and unlocks at resort level 4 in Career. Rudi suggests it when serious cases keep being reached late (he never builds it for you).
 - **Warning signs** reduce storm trouble on the slopes.
 
-Use the **coverage overlay** (<kbd>O</kbd> cycles overlays) to see which pistes are outside patrol and first-aid reach.
+{{fig:medical-centre}}
+
+Use the **coverage overlay** (<kbd>O</kbd> cycles overlays) to see which pistes are outside patrol and first-aid reach. Rudi's first-aid check also counts the helicopter's reach; the helicopter does not count as patrol cover (avalanche blasting, bear sweeps and backcountry danger still need a Patrol Hub nearby).
 
 ## Staff and training
 

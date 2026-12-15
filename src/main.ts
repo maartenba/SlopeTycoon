@@ -875,7 +875,7 @@ const announceChanged = (ids: number[]): void => {
   }
 };
 /** Inspector info for groomer garages / snowcat outposts (fleet) and reservoirs (water). */
-const opsInfo = (id: number, type: string): { kind: 'groomer'; vehicles: number; groomedLast: number; max: number } | { kind: 'reservoir'; level: number; capacity: number; cannons?: number } | { kind: 'cannon'; info: CannonInfo } | { kind: 'patrol'; staff: number; sleds: number; max: number; open: number } | { kind: 'helipad'; helicopters: number; missions: number; state: string } | { kind: 'ranger'; staff: number; max: number; bins: boolean; binsCost: number; preventedMonth: number; savedMonth: number; bearsInRange: number; hazes: number; relocations: number; ready: number } | EnergyOps | undefined => {
+const opsInfo = (id: number, type: string): { kind: 'groomer'; vehicles: number; groomedLast: number; max: number } | { kind: 'reservoir'; level: number; capacity: number; cannons?: number } | { kind: 'cannon'; info: CannonInfo } | { kind: 'patrol'; staff: number; sleds: number; max: number; open: number } | { kind: 'helipad'; helicopters: number; missions: number; state: string } | { kind: 'medical'; radius: number; treated: number; open: number } | { kind: 'ranger'; staff: number; max: number; bins: boolean; binsCost: number; preventedMonth: number; savedMonth: number; bearsInRange: number; hazes: number; relocations: number; ready: number } | EnergyOps | undefined => {
   const gi = sim.energy.info(id);
   if (gi) return { kind: 'energy', lines: generatorLines(gi, sim.energy.last, sim.energy.stock) };
   if (type === 'ecoCentre') return { kind: 'energy', lines: ecoLines(sim.eco, sim.sustain.last()?.score ?? null), action: { id: 'eco', label: 'Open the Eco programme' } };
@@ -883,6 +883,7 @@ const opsInfo = (id: number, type: string): { kind: 'groomer'; vehicles: number;
   if (!opsRef) return undefined;
   if (safetyRef && type === 'patrolHub') return { kind: 'patrol', staff: safetyRef.patrol.staffOf(id), sleds: safetyRef.patrol.sledsOf(id), max: 6, open: safetyRef.incidents.open.length };
   if (safetyRef && type === 'rangerStation') { const r = safetyRef.wildlife.stationStats(id); return { kind: 'ranger', staff: r.staff, max: WILD.ranger.maxStaff, bins: r.bins, binsCost: WILD.ranger.binsCost, preventedMonth: r.preventedMonth, savedMonth: r.savedMonth, bearsInRange: r.bearsInRange, hazes: r.hazes, relocations: r.relocations, ready: r.ready }; }
+  if (safetyRef && type === 'medicalCentre') return { kind: 'medical', radius: BUILDINGS.medicalCentre!.serviceRadius ?? 45, treated: safetyRef.patrol.medicTreated, open: safetyRef.incidents.open.length };
   if (safetyRef && type === 'helipad') { const h = safetyRef.heli.helis.find((q) => q.padId === id); return { kind: 'helipad', helicopters: h ? 1 : 0, missions: h?.missions ?? 0, state: h?.state ?? 'idle' }; }
   if (type === 'groomerGarage' || type === 'snowcatOutpost') return { kind: 'groomer', vehicles: opsRef.grooming.vehiclesOf(id, type), groomedLast: opsRef.grooming.groomedLastNight(id), max: GROOM.maxFleet };
   if (type === 'reservoir') {

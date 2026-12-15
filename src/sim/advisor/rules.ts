@@ -120,6 +120,13 @@ export const SUGGESTION_IDS: ReadonlySet<string> = new Set([
 /** Does another rule fire right now? (de-duplication: one root cause, one piece of advice). */
 const firing = (c: RuleCtx, id: string): boolean => RULES.find((r) => r.id === id)?.eval(c) != null;
 
+/** A large resort (enough piste, guests, a Patrol Hub) that could build a Medical Centre and has none. */
+const medicalOffer = (c: RuleCtx): boolean => {
+  const sim = c.sim;
+  if (!has(sim, 'patrolHub') || sim.buildings.all().some((b) => b.type === 'medicalCentre') || sim.progression.locked('building', 'medicalCentre')) return false;
+  return c.pistes().tiles >= 120 && sim.guestSim.store.count >= (c.shown ? 25 : 30);
+};
+
 export const RULES: readonly Rule[] = [
   // ---- queues ----
   rule('queue.long', 3, (c) => {
@@ -191,9 +198,19 @@ export const RULES: readonly Rule[] = [
     if (p.tiles < 30 || c.sim.guestSim.store.count < 10 || !has(c.sim, 'patrolHub', 'firstAid')) return null;
     const share = p.noAid.length / p.tiles;
     if (share < (c.shown ? 0.3 : 0.4)) return null;
+    if (medicalOffer(c)) return null; // a big resort with a Medical Centre available gets that advice instead (one root cause)
     const mid = nearest(p.noAid, centroid(p.noAid));
     const s = c.site('aid.gap', 'firstAid', () => findSite(c.sim, 'firstAid', mid, { rmax: 10 }));
     return { id: 'aid.gap', severity: 'warn', ...TEXT.aidGap(pct(share)), action: build('firstAid', s), target: { x: mid.x, y: mid.y } };
+  }),
+  // Medical Centre (0.12.1, docs/medical-centre.md): a big resort whose pistes are mostly outside first-aid / patrol / helicopter reach. A drawer hint only (the item is career-gated at level 5).
+  rule('medical.centre', 2, (c) => {
+    const sim = c.sim;
+    if (!medicalOffer(c)) return null;
+    const p = c.pistes(), share = p.noAid.length / p.tiles;
+    if (share < (c.shown ? 0.35 : 0.4)) return null; // coverage below 60 %
+    if (sim.game.money < BUILDINGS.medicalCentre!.cost + (c.shown ? 1_000 : 3_000)) return null;
+    return { id: 'medical.centre', severity: 'warn', ...TEXT.medicalCentre(pct(1 - share)), panel: { drawer: 'buildings', item: 'medicalCentre' } };
   }),
   rule('bear.threat', 2, (c) => {
     const w = c.sim.ops.safety?.wildlife;
@@ -805,7 +822,7 @@ export function computePisteFacts(sim: Sim): PisteFacts {
     const x = i % n, y = (i / n) | 0;
     if (q.at(i) === Q.Icy) out.icy++;
     if (!cov.isCovered('grooming', x, y)) out.noGroom.push({ x, y });
-    if (!cov.isCovered('patrol', x, y) && !cov.isCovered('firstAid', x, y)) out.noAid.push({ x, y });
+    if (!cov.isCovered('patrol', x, y) && !cov.isCovered('firstAid', x, y) && !cov.isCovered('heli', x, y)) out.noAid.push({ x, y }); // a Helipad's reach counts for this check only (owner decision 2026-12-15), never as patrol cover
   }
   return out;
 }

@@ -151,6 +151,21 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    id: 'medical.centre',
+    // a big resort (a stubbed 20-row piste band, far from the only hub) with the Medical Centre unlocked: thin cover
+    setup: (s) => {
+      s.progression.setLevel(5); guests(s, 40); removeTypes(s, 'patrolHub', 'firstAid', 'helipad', 'medicalCentre'); openAll(s);
+      buildAt(s, 'patrolHub', FAR, { rmax: 10 });
+      const q = s.ops.quality as unknown as { isPiste: (i: number) => boolean }, n = s.size;
+      q.isPiste = (i) => ((i / n) | 0) >= 44 && ((i / n) | 0) < 62;
+    },
+    fixes: [
+      { name: 'a Medical Centre mid-way', apply: (s) => { buildAt(s, 'medicalCentre', { x: 30, y: 50 }, { rmax: 14 }); } },
+      { name: 'a Helipad covers the pistes (aid check only)', apply: (s) => { buildAt(s, 'helipad', { x: 30, y: 50 }, { rmax: 14, connect: false }); } },
+      { name: 'the guests leave', apply: (s) => { guests(s, 10); } },
+    ],
+  },
+  {
     id: 'bear.threat',
     setup: (s) => { s.game.date.day = seasonStartDay('summer') + 5; guests(s, 10); s.ops.safety!.wildlife.animals.push({ kind: 'bear', asleep: false, x: 12, y: 12 } as never); },
     fixes: [

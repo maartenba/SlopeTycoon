@@ -1726,5 +1726,21 @@
     "bytes": 58646
    }
   ]
+ },
+ "medical-centre": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   {
+    "w": 640,
+    "file": "medical-centre-640.webp",
+    "bytes": 26748
+   },
+   {
+    "w": 1280,
+    "file": "medical-centre-1280.webp",
+    "bytes": 51590
+   }
+  ]
  }
 }

@@ -37,7 +37,7 @@ export function buildingsInTab(tab: BuildingTab): BuildingDef[] {
 import { LIFT_FALLBACK_ICONS } from './liftIcons';
 export const BUILDING_ICONS: Record<string, string> = {
   mountainHut: '🏔️', apresBar: '🍻', baseLodge: '🏠', lodge: '🍲', cafe: '☕', shop: '🛍️', rental: '🎿', chalet: '🏡', apartment: '🏢', ticketOffice: '🎫', toilets: '🚻', quadBase: '🏍️', sleighStable: '🐴', snowshoeHut: '🥾', snowscooterBase: '🛷', sledRental: '⛄', alpineCoaster: '🎢', crag: '🧗', raftingBase: '🛶', canyoningBase: '🪢', parking: '🅿️',
-  skiSchoolHQ: '🏫', magicCarpet: '🧒', kidsGround: '⛷️', playground: '🛝', patrolHub: '⛑️', rangerStation: '🐻', firstAid: '🩹', helipad: '🚁',
+  skiSchoolHQ: '🏫', magicCarpet: '🧒', kidsGround: '⛷️', playground: '🛝', patrolHub: '⛑️', rangerStation: '🐻', firstAid: '🩹', medicalCentre: '🏥', helipad: '🚁',
   groomerGarage: '🚜', liftWorkshop: '🛠️', snowcatOutpost: '🛻', warningSign: '⚠️', iceRink: '⛸️', heatedTerrace: '🔥', stuntPark: '🏂', adventurePark: '🧗',
   alpineFarm: '🐄', boatRental: '🚣', beach: '🏖️', trainStation: '🚆', altiport: '🛩️', shuttleDepot: '🚌', reservoir: '💧', snowCannon: '❄️',
   smallHotel: '🏨', luxuryHotel: '🏩', coffeeStand: '🥤', schirmbar: '🍹', pizzeria: '🍕', bakery: '🥐', touristOffice: 'ℹ️', chapel: '⛪', spa: '♨️', startHut: '🚩', halfpipe: '🏂', timingHut: '⏱️', grassStrip: '🛩️', skydiveCentre: '🪂', launchRamp: '🪁', landingField: '🛬', campground: '⛺', pettingZoo: '🐐', viewpoint: '🔭', treehouse: '🌳', tackleHut: '🎣', fishingPier: '🪝', solarArray: '☀️', solarPlant: '🔆', windTurbine: '🌬️', smallHydro: '💦', biomassHeating: '🪵', treeNursery: '🌱', recyclingCentre: '♻️', ecoCentre: '🌿',
@@ -62,6 +62,7 @@ const DESCRIPTIONS: Record<string, string> = {
   patrolHub: 'Ski patrol base. Unlocks first aid and helipad.',
   rangerStation: 'Wildlife management: rangers haze or relocate bears that scare guests, bear-proof bins. Works best near trails.',
   firstAid: 'Treats injured guests within its radius.',
+  medicalCentre: 'Treats minor and major injuries on site across a wide area. Needs a Patrol Hub.',
   helipad: 'Air rescue for remote accidents.',
   groomerGarage: 'Houses piste groomers.',
   liftWorkshop: 'Crews for lift repairs and inspections: faster, cheaper fixes than a contractor.',

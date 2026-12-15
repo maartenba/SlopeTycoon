@@ -17,7 +17,7 @@ export interface CoverageBuilding {
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number } // tiles, inclusive-exclusive
 
-export interface Source { id: number; kind: CoverageKind; cx: number; cy: number; r: number }
+export interface Source { id: number; kind: CoverageKind; cx: number; cy: number; r: number; /** Building type (a Medical Centre feeds the firstAid map with a bigger radius). */ type?: string }
 
 /** Piste difficulty codes: 0 none, 1 green, 2 blue, 3 red, 4 black. */
 export type PisteDifficulty = 0 | 1 | 2 | 3 | 4;
@@ -56,7 +56,7 @@ function sourcesOf(buildings: Iterable<CoverageBuilding>): Source[] {
       const linked = reservoirs.some((r) => Math.hypot(r.x + r.w / 2 - cx, r.y + r.h / 2 - cy) <= pipe);
       if (!linked) continue;
     }
-    out.push({ id: b.id, kind: def.coverageKind, cx, cy, r: def.serviceRadius });
+    out.push({ id: b.id, kind: def.coverageKind, cx, cy, r: def.serviceRadius, type: b.type });
   }
   return out;
 }

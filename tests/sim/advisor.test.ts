@@ -73,6 +73,7 @@ const CASES: Case[] = [
   { id: 'grooming.gap', trigger: (s) => { s.coverage.map('grooming').fill(0); } },
   { id: 'piste.icy', trigger: sicy },
   { id: 'patrol.none', trigger: (s) => { guests(s, 14); removeTypes(s, 'patrolHub', 'firstAid'); for (const l of s.lifts.all()) l.open = true; } },
+  { id: 'medical.centre', trigger: (s) => { s.progression.setLevel(5); guests(s, 40); s.coverage.map('patrol').fill(0); s.coverage.map('firstAid').fill(0); const n = s.size; (s.ops.quality as unknown as { isPiste: (i: number) => boolean }).isPiste = (i) => ((i / n) | 0) >= 44; } },
   { id: 'aid.gap', trigger: (s) => { guests(s, 14); s.coverage.map('patrol').fill(0); s.coverage.map('firstAid').fill(0); } },
   { id: 'bear.threat', trigger: (s) => { setDay(s, seasonStartDay('summer') + 5); guests(s, 10); s.ops.safety!.wildlife.animals.push({ kind: 'bear', asleep: false, x: 12, y: 12 } as never); }, calm: (s) => { setDay(s, seasonStartDay('summer') + 5); guests(s, 10); s.ops.safety!.wildlife.animals.push({ kind: 'bear', asleep: true, x: 12, y: 12 } as never); } },
   { id: 'hikers.hungry', trigger: (s) => { s.guestSim.hikerLeaves.n = 20; s.guestSim.hikerLeaves.starving = 8; }, calm: (s) => { s.guestSim.hikerLeaves.n = 20; s.guestSim.hikerLeaves.starving = 0.5; } },

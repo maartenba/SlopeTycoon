@@ -81,6 +81,8 @@ export const UNLOCKS: readonly UnlockDef[] = [
   { kind: 'lift', id: 'cablecar', level: 5 },
   { kind: 'building', id: 'altiport', level: 5 },
   { kind: 'campaign', id: 'vip', level: 5 },
+  // Level 5 (0.12.1, owner decision 2026-12-15; docs/medical-centre.md): the Medical Centre, a wide-radius first-aid post. Optional: Rudi suggests it for a big resort with thin patrol cover, no goal needs it.
+  { kind: 'building', id: 'medicalCentre', level: 5 },
 ];
 
 

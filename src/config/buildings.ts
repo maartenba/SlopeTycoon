@@ -155,6 +155,8 @@ export const BUILDINGS: Record<string, BuildingDef> = Object.fromEntries([
   b('playground', 'Playground', 'kids', 3, 3, 1800, 6, { access: 'path' }, { requires: ['skiSchoolHQ'], needs: ['snowFree'], capacity: 25 }),
   b('patrolHub', 'Ski Patrol Hub', 'safety', 3, 2, 4000, 20, { access: 'road', altAccess: ['path', 'trail'] }, { staff: 2, serviceRadius: 30, coverageKind: 'patrol' }),
   b('firstAid', 'First-Aid Hut', 'safety', 2, 2, 1800, 8, { access: 'none', pisteRule: 'edge', site: HUT }, { requires: ['patrolHub'], staff: 1, serviceRadius: 18, coverageKind: 'firstAid' }),
+  // Medical Centre (0.12.1, docs/medical-centre.md): a big first-aid post. Level 5, needs a Patrol Hub; treats minor AND major injuries on site within 45 tiles (critical cases still go by sled or helicopter).
+  b('medicalCentre', 'Medical Centre', 'safety', 4, 3, 16000, 48, { access: 'road', altAccess: ['path'] }, { requires: ['patrolHub'], staff: 3, serviceRadius: 45, coverageKind: 'firstAid' }),
   b('helipad', 'Helipad', 'safety', 3, 3, 7000, 30, { access: 'none' }, { requires: ['patrolHub'], staff: 1, serviceRadius: 64, coverageKind: 'heli' }),
   // Ranger Station: wildlife management (hazing, relocation, bear-proof bins). Works alone; better inside Ski Patrol coverage (shared dispatch, not required).
   b('rangerStation', 'Ranger Station', 'safety', 4, 3, 9000, 25, { access: 'road', altAccess: ['path', 'trail'], site: { maxSlope: 2, slopeKind: 'any', autoFlatten: 'default' } }, { staff: 2, serviceRadius: 35, coverageKind: 'wildlife', chimney: { x: -1.15, y: 1.5, z: -0.6 } }),

@@ -45,6 +45,7 @@ Generated from `src/config/buildings.ts` by `npm run docs:rules` (`scripts/analy
 | Playground | footpath or road | Needs a footpath or road next to it | forbid | flat | default | never | no | – | shoulder | needs Ski School HQ |
 | Ski Patrol Hub | footpath, road or hiking trail | Needs a footpath, road or hiking trail next to it | forbid | flat | default | never | no | – | all | – |
 | First-Aid Hut | - | – | edge | ≤2 | optional | never | yes | – | all | needs Ski Patrol Hub |
+| Medical Centre | footpath or road | Needs a footpath or road next to it | forbid | flat | default | never | no | – | all | needs Ski Patrol Hub |
 | Helipad | - | – | forbid | flat | default | never | no | – | all | needs Ski Patrol Hub |
 | Ranger Station | footpath, road or hiking trail | Needs a footpath, road or hiking trail next to it | forbid | ≤2 | default | never | no | – | all | – |
 | Groomer Garage | road | Needs a road next to it | forbid | flat | default | never | no | – | winter | – |

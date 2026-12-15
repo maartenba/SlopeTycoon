@@ -5,12 +5,12 @@ import { INCIDENT, Sev, type Incident, type Incidents, type Responder } from './
 /** Ski patrol (Task 26): sleds from Patrol Hubs (staff count adjustable) and first-aid-hut walkers (minor incidents, on site only).
  * Travel is straight-line at a fixed speed (piste 1x, off-piste 0.55x); this is deliberate (cheap, deterministic) rather than NavGraph routing. */
 export const PATROL = {
-  sledSpeed: 5, walkerSpeed: 1.25, offPisteFactor: 0.55, missionCost: 60, maxStaff: 6,
+  sledSpeed: 5, walkerSpeed: 1.25, medicSpeed: 4, offPisteFactor: 0.55, missionCost: 60, maxStaff: 6,
 } as const;
 
 export type AgentState = 'idle' | 'out' | 'treat' | 'carry' | 'back';
 export interface PatrolAgent {
-  id: number; kind: 'sled' | 'hut'; homeId: number; hx: number; hy: number;
+  id: number; kind: 'sled' | 'hut' | 'medic'; homeId: number; hx: number; hy: number;
   x: number; y: number; state: AgentState; incidentId: number; t: number; dx: number; dy: number;
 }
 
@@ -25,16 +25,19 @@ export class Patrol implements Responder {
   agents: PatrolAgent[] = [];
   private staff = new Map<number, number>();
   private nextId = 1;
+  /** Patients a Medical Centre treated on site (saved only when > 0, so worlds without one keep their hash). */
+  medicTreated = 0;
   /** Staff pool fill x patrol training (Task 19 / 20); 1 = untouched. */
   speedFactor: () => number = () => 1;
 
   constructor(private d: PatrolDeps) {}
 
   /** Save/load (Task 33): agents (positions + assignments), per-hub staff counts. */
-  serialize(): unknown { return { agents: this.agents.map((a) => ({ ...a })), staff: [...this.staff], nextId: this.nextId }; }
+  serialize(): unknown { return { agents: this.agents.map((a) => ({ ...a })), staff: [...this.staff], nextId: this.nextId, ...(this.medicTreated ? { medic: this.medicTreated } : {}) }; }
   load(d: unknown): void {
-    const s = d as { agents: PatrolAgent[]; staff: Array<[number, number]>; nextId: number } | undefined;
+    const s = d as { agents: PatrolAgent[]; staff: Array<[number, number]>; nextId: number; medic?: number } | undefined;
     if (!s) return;
+    this.medicTreated = s.medic ?? 0;
     this.agents = s.agents.map((a) => ({ ...a })); this.staff = new Map(s.staff); this.nextId = s.nextId;
   }
 
@@ -47,8 +50,9 @@ export class Patrol implements Responder {
   /** Reconcile agents with the active patrol hubs / first-aid huts (call when coverage changes or periodically). */
   sync(): void {
     const cov = this.d.coverage;
-    const hubs = cov.sources('patrol'), huts = cov.sources('firstAid');
-    const alive = new Set<number>([...hubs.map((h) => h.id), ...huts.map((h) => h.id)]);
+    const hubs = cov.sources('patrol'), aid = cov.sources('firstAid');
+    const huts = aid.filter((s) => s.type !== 'medicalCentre'), centres = aid.filter((s) => s.type === 'medicalCentre');
+    const alive = new Set<number>([...hubs.map((h) => h.id), ...huts.map((h) => h.id), ...centres.map((h) => h.id)]);
     for (const a of [...this.agents]) {
       if (alive.has(a.homeId)) continue;
       const inc = this.d.incidents.byId(a.incidentId);
@@ -67,6 +71,10 @@ export class Patrol implements Responder {
         this.agents.splice(this.agents.indexOf(idle), 1);
       }
     }
+    for (const h of centres) {
+      const a = this.agents.find((q) => q.kind === 'medic' && q.homeId === h.id);
+      if (a) { a.hx = h.cx; a.hy = h.cy; } else this.agents.push({ id: this.nextId++, kind: 'medic', homeId: h.id, hx: h.cx, hy: h.cy, x: h.cx, y: h.cy, state: 'idle', incidentId: 0, t: 0, dx: 0, dy: 0 });
+    }
     for (const h of huts) {
       const a = this.agents.find((q) => q.kind === 'hut' && q.homeId === h.id);
       if (a) { a.hx = h.cx; a.hy = h.cy; } else this.agents.push({ id: this.nextId++, kind: 'hut', homeId: h.id, hx: h.cx, hy: h.cy, x: h.cx, y: h.cy, state: 'idle', incidentId: 0, t: 0, dx: 0, dy: 0 });
@@ -74,12 +82,12 @@ export class Patrol implements Responder {
   }
 
   private speed(a: PatrolAgent, x: number, y: number): number {
-    const base = a.kind === 'sled' ? PATROL.sledSpeed : PATROL.walkerSpeed;
+    const base = a.kind === 'sled' ? PATROL.sledSpeed : a.kind === 'medic' ? PATROL.medicSpeed : PATROL.walkerSpeed;
     return base * (this.d.isPiste?.(x, y) === false ? PATROL.offPisteFactor : 1) * this.speedFactor();
   }
 
   private radius(a: PatrolAgent): number {
-    return a.kind === 'sled' ? (BUILDINGS.patrolHub?.serviceRadius ?? 30) : (BUILDINGS.firstAid?.serviceRadius ?? 18);
+    return a.kind === 'sled' ? (BUILDINGS.patrolHub?.serviceRadius ?? 30) : a.kind === 'medic' ? (BUILDINGS.medicalCentre?.serviceRadius ?? 45) : (BUILDINGS.firstAid?.serviceRadius ?? 18);
   }
 
   private best(inc: Incident): { a: PatrolAgent; eta: number } | null {
@@ -87,6 +95,7 @@ export class Patrol implements Responder {
     for (const a of this.agents) {
       if (a.state !== 'idle') continue;
       if (a.kind === 'hut' && inc.severity !== Sev.Minor) continue; // huts treat minors on site only
+      if (a.kind === 'medic' && (inc.severity === Sev.Critical || inc.kind === 'buried')) continue; // a Medical Centre treats minor + major injuries; critical cases and dig-outs stay with the sleds / helicopter
       const dist = Math.hypot(a.x - inc.x, a.y - inc.y);
       if (dist > this.radius(a)) continue;
       const eta = Math.ceil(dist / this.speed(a, inc.x, inc.y));
@@ -139,6 +148,7 @@ export class Patrol implements Responder {
           break;
         case 'treat':
           if (--a.t > 0) break;
+          if (a.kind === 'medic') { this.medicTreated++; inc.resolve(it!, inc.roll(it!, 'medic'), 'firstAid'); break; }
           if (a.kind === 'hut' || it!.severity === Sev.Minor || it!.kind === 'stranded') { inc.resolve(it!, 'recovered', a.kind === 'sled' ? 'patrol' : 'firstAid'); break; }
           { const dp = this.dropOff(a.x, a.y); a.dx = dp.x; a.dy = dp.y; a.state = 'carry'; inc.transporting(it!); }
           break;

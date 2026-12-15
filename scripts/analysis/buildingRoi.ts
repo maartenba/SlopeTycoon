@@ -30,7 +30,7 @@ const COPIES = Math.max(1, Number(arg('copies', '1')));
 const WANT = Number(arg('want', arg('quick', '0') === '1' ? '1' : '5'));
 
 /** Intentional cost centres: safety, comfort and operations buildings are not meant to pay for themselves (they protect revenue / ratings). */
-export const COST_CENTRES = new Set(['patrolHub', 'firstAid', 'helipad', 'rangerStation', 'warningSign', 'toilets', 'liftWorkshop', 'groomerGarage', 'snowcatOutpost', 'reservoir', 'snowCannon', 'shuttleDepot', 'parking', 'treeNursery', 'recyclingCentre', 'ecoCentre', 'ticketOffice', 'fishingPier', 'trainStation', 'altiport']);
+export const COST_CENTRES = new Set(['patrolHub', 'firstAid', 'medicalCentre', 'helipad', 'rangerStation', 'warningSign', 'toilets', 'liftWorkshop', 'groomerGarage', 'snowcatOutpost', 'reservoir', 'snowCannon', 'shuttleDepot', 'parking', 'treeNursery', 'recyclingCentre', 'ecoCentre', 'ticketOffice', 'fishingPier', 'trainStation', 'altiport']);
 /** Roles used for the dominance check (same job, same season). */
 export const ROLES: Record<string, string[]> = {
   lodging: ['chalet', 'apartment', 'campground', 'smallHotel', 'luxuryHotel'],
