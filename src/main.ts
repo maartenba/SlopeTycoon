@@ -22,6 +22,7 @@ import { seasonTerrain, seasonTerrainSim, freezeFromSnowline, seasonWeights } fr
 import { collectProtectedChunks } from '@/render/ProtectedChunks';
 import { Precipitation } from '@/render/Precipitation';
 import { FallingLeaves } from '@/render/FallingLeaves';
+import { StreetTreesView } from '@/render/StreetTrees';
 import { NatureView } from '@/render/NatureView';
 import { PettingZooView } from '@/render/PettingZooView';
 import { VillageDecor } from '@/render/VillageDecor';
@@ -476,6 +477,9 @@ renderer.scene.add(trees.group, rocks.group);
 // Village dressing around the base lodge (3 draw calls; rebuilt when the lodge or the set of buildings changes).
 const villageDecor = new VillageDecor((x, z) => surfaceHeight(grid, x, z));
 renderer.scene.add(villageDecor.group);
+// Autumn street trees beside the village's roads and footpaths (0.12.2, render only, 1 draw call, shown while the leaves turn).
+const streetTrees = new StreetTreesView({ size: grid.size, kind: networks.kind, blocked: (i) => (grid.occupancy.flags[i] ?? 0) !== 0 || (networks.layers[i] ?? 0) !== 0 || (networks.kind[i] ?? 0) !== 0, isWater: (i) => isWaterType(grid.tileType[i]!), height: (x, z) => surfaceHeight(grid, x, z) });
+renderer.scene.add(streetTrees.group);
 let decorCheck = 0;
 const updateVillageDecor = (dt: number): void => {
   decorCheck -= dt;
@@ -487,6 +491,7 @@ const updateVillageDecor = (dt: number): void => {
   const rect = lodge ? { x: lodge.x, y: lodge.y, w: lodge.w, h: lodge.h } : { x: a.x - 2, y: a.y - 1.5, w: 4, h: 3 };
   villageDecor.homes = buildings.all().filter((b) => b.type === 'chalet' || b.type === 'apartment' || b.type === 'mountainHut').map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
   villageDecor.festival = DEMO && DEMO_TOWN.id === 'festival';
+  streetTrees.update(`${networks.version}:${buildings.all().length}`, rect.x + rect.w / 2, rect.y + rect.h / 2, seasonYear(game.date), !DEMO);
   villageDecor.build(rect, { size: grid.size, blocked: (i) => (grid.occupancy.flags[i] ?? 0) !== 0 || (networks.layers[i] ?? 0) !== 0 || (networks.kind[i] ?? 0) !== 0, solid: (i) => (grid.occupancy.flags[i] ?? 0) !== 0, isWater: (i) => isWaterType(grid.tileType[i]!) }, buildings.all().length);
 };
 
