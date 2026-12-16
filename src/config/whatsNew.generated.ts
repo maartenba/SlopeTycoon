@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.12.3",
+    "date": "2026-12-15",
+    "highlights": [
+      "Evening hours: Auto: a lift's Evening setting now has an Auto choice (until 20:00 with a lit run), and every new lift starts on it. Floodlight a run…",
+      "Smooth shorelines in the snow: the sharp tan diamond-shaped patches that stuck out around ponds and rivers in winter are gone. The sandy bank now…",
+      "Rudi is calmer about evening lifts: the \"a lit run with no evening lift\" tip only appears when the lift at the top really does not serve the evening…"
+    ]
+  },
+  {
     "version": "0.12.2",
     "date": "2026-12-15",
     "highlights": [
@@ -22,16 +31,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "The Medical Centre: a big first-aid post for resort level 5, with a big red cross and a rounded ambulance whose blue light flashes on a call (the…",
       "Rudi is calmer and Show me works: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me no…",
       "First aid and the helicopter: Rudi's first-aid check now counts the helipad's reach too."
-    ]
-  },
-  {
-    "version": "0.12.0",
-    "date": "2026-12-14",
-    "highlights": [
-      "Floodlit runs and evening lift hours: from resort level 2, light a run (the masts go up along it by themselves, and you get half the cost back when…",
-      "Evening skiers and tickets: some of the guests who stay on ride under the lights and pay a small evening ticket. It is not free: the masts use…",
-      "Fog mornings: on a thick fog morning the chairs and gondolas that reach above the fog stay shut from 08:00 until about 11:00, then it clears and the…",
-      "Tips and a trophy: Rudi has two new tips (light a run, and a lit run no lift serves), the trophy Under the lights is for 500 evening rides, lit runs…"
     ]
   }
 ];

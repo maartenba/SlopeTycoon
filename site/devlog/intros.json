@@ -213,5 +213,10 @@
     "tagline": "looks, and steadier tests",
     "lead": "A small release of loose ends. The red crosses on the Medical Centre, the Ski Patrol Hub and the ambulances now glow softly at night, the way the windows do. The lamp heads on the floodlit runs are rounded instead of square and not as bright, but they still look like lights at dusk. In autumn a few trees with turning leaves stand along the village roads and footpaths, and the falling leaves are smaller. Where a river runs into a lake I found why the shore tore open: the lake and the river both wanted the same corner tile and the wrong one won, so it was never drawn. That is fixed, though a small notch is still there if you zoom right in. The shadow under an airborne freestyler is bigger and darker now; it is a plain dark disc, not a soft shadow, and I only saw it close up. Behind the scenes, the test that checks the game plays out the same way on every computer no longer trips over tiny rounding differences in the animals' positions. I have only looked at it on a software renderer.",
     "shot": "medical-centre"
+  },
+  "0.12.3": {
+    "tagline": "evenings on Auto, and smoother shores",
+    "lead": "Two small things I kept tripping over. Lighting a run for night skiing meant a second trip to the lift to set its evening hours, so lifts now have an Auto setting: until 20:00 when a lit run starts at the top, and they close with the day when not. New lifts start on Auto, older saves are converted in a way that keeps what you chose, and Off or a fixed time still wins over Auto. The other one was a ugly little thing around ponds and streams in winter: sharp tan diamonds poking out of the snow where the water bank was drawn one tile at a time. The sand now follows the same smooth curve as the water. A small tan sliver remains where a river runs into a lake. I have only looked at it on a software renderer.",
+    "shot": "medical-centre"
   }
 }

@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.12.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.12.3 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.12.3 (2026-12-15, macOS, Node v24.24.0)
+
+Auto evening hours for lifts (`lifts` save module v5, no golden moved) and the pond / river bank diamonds fixed (water tiles draw neighbour snow, radial water-share kernel; no new triangles or draw calls). Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3383.1 kB raw / 1196.3 kB gzip (0.12.2: 1195.9 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 25.2 min, run on the final 0.12.3 tree (an earlier balance run, before the final fix, failed the Eco balance test and `poolBathers`: Auto counted as running at night without a lit run; fixed, the gate was run once on the fixed tree) |
 
 ## 0.12.2 (2026-12-15, macOS, Node v24.24.0)
 

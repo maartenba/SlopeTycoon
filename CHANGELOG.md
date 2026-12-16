@@ -4,6 +4,28 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-15 (pre-release)
+
+### Highlights
+
+- **Evening hours: Auto**: a lift's **Evening** setting now has an **Auto** choice (until 20:00 with a lit run), and every new lift starts on it. Floodlight a run and the lift at its top simply stays open until 20:00; no extra click. Off, 19:00, 20:00 and 21:00 are still there and always win over Auto.
+- **Smooth shorelines in the snow**: the sharp tan diamond-shaped patches that stuck out around ponds and rivers in winter are gone. The sandy bank now follows the same smooth curve as the water, in winter and summer, from every camera angle.
+- **Rudi is calmer about evening lifts**: the "a lit run with no evening lift" tip only appears when the lift at the top really does not serve the evening (Evening set to Off, or opening hours set by hand), and its text now says so.
+
+### Added
+- **Auto evening hours** (`src/sim/ops/LiftOps.ts` `nightClose` / `nightIsAuto` / `setNightAuto`, `NIGHT.autoClose` 20): `nightTo` absent = Auto, `0` = Off, 19..21 = a manual time. Auto needs the day hours on Auto (daylight); a lift with hand-set hours is never extended. An Auto lift only counts as running at night while a lit run starts at its top. The inspector select reads 'Auto (until 20:00 with a lit run)', Off, 19:00, 20:00, 21:00 with one help line under it.
+- **Save**: `lifts` module v5. Loading an older save: a lift whose evening was never set and whose day hours are on daylight becomes **Auto**; a lift with a manual evening time keeps it; a lift with hand-set day hours and no evening time becomes explicitly **Off**. Nothing about Auto is stored for a default lift, so a resort that lights nothing hashes exactly as before (no golden moved).
+
+### Fixed
+- **Pond / river bank diamonds** (`src/render/TerrainGeometry.ts`, `TerrainMesh.ts`): water tiles carry no snow in the sim, so the terrain drew each pond tile bare, and the bare tile outline showed outside the smooth water contour at convex corners as sharp tan diamonds. A water tile now draws its land neighbours' snow, the shader keeps the snow off only where the blurred water share is high, and the water share kernel is radial (it was a separable square kernel whose low iso-lines were diamonds). No new triangles or draw calls.
+
+### Changed
+- Rudi `night.nolift` text: set Evening to Auto, 19:00, 20:00 or 21:00.
+
+### Known
+- At a river mouth a small tan sliver of the water mesh (a corner wedge) still shows beside the sand band; it is far smaller than the old diamonds but it is there.
+- The bank band looks right on the software renderer on ponds and a dug river; I have not seen it on a real GPU or on every lake shape.
+
 ## [0.12.2] - 2026-12-15 (pre-release)
 
 ### Highlights
