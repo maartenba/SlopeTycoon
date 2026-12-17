@@ -4,6 +4,29 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-17 (pre-release)
+
+### Highlights
+
+- **Rudi speaks up early in Second Chance Peak**: the Ski Patrol Hub tip (the objective asks for one) and a ticket-price tip now show in the first days, before the first guests. The price tip also starts sooner everywhere (at 1.3 times the market instead of 1.4).
+- **Pond and lake reflections (High graphics)**: ponds and lakes now show a soft mirror of the wood, ridge or far bank behind them, fading into the sky colour. Medium and Low keep the sky tint.
+- **A tidier river mouth**: the thin tan strip where a river runs into a pond is gone.
+- **Red crosses glow at night**: the crosses on the first-aid post, Patrol Hub, Medical Centre and ambulances are clearly visible after dark, without lighting up the walls.
+- **A softer jump shadow**: the shadow under an airborne freestyler now fades out at its edge instead of ending in a hard disc.
+
+### Changed
+
+- Rudi: `patrol.none` fires from day one when a scenario objective asks for a Patrol Hub; `price.fair` starts at 1.3x (kept down to 1.2x), has impact 3, and a scenario with lifts shows it before the first guests (`docs/advisor.md`). Messages per day are unchanged (0.56 in `npm run analysis:rudi`).
+- Water (render only): High traces the reflected view ray through a per-tile height and colour map (`docs/graphics-m8.md` "0.13.1"): 0 draw calls, 0 triangles, no render target; about +1.6 % frame time on the software renderer (not a GPU number). A river whose tiles only touch at corners keeps a steady width; the river-mouth surface is never lowered under the bed.
+- Red-cross glow 0.55 -> 2.8 on the cross colour only; the freestyler jump shadow is a soft radial sprite. No sim, save or golden change.
+
+### Known
+
+- Reflections show big shapes only (a wood, a ridge, a far bank); single trees, buildings, lifts and guests are not reflected, and from some angles the pond mostly shows sun glitter.
+- The stair-step kinks of dug rivers on diagonals are smaller but still there (about 0.08 tile of centre-line wobble).
+- The night glow on the ambulance crosses is the same shader snippet as on the buildings, but I could not get a clear night shot of a parked ambulance, so it is not checked by eye.
+- Checked on a software renderer (SwiftShader) only: real GPU cost and look are not verified.
+
 ## [0.13.0] - 2026-12-17 (pre-release)
 
 ### Highlights

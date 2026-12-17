@@ -3,6 +3,17 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.13.1",
+    "date": "2026-12-17",
+    "highlights": [
+      "Rudi speaks up early in Second Chance Peak: the Ski Patrol Hub tip (the objective asks for one) and a ticket-price tip now show in the first days…",
+      "Pond and lake reflections (High graphics): ponds and lakes now show a soft mirror of the wood, ridge or far bank behind them, fading into the sky…",
+      "A tidier river mouth: the thin tan strip where a river runs into a pond is gone.",
+      "Red crosses glow at night: the crosses on the first-aid post, Patrol Hub, Medical Centre and ambulances are clearly visible after dark, without…",
+      "A softer jump shadow: the shadow under an airborne freestyler now fades out at its edge instead of ending in a hard disc."
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-17",
     "highlights": [
@@ -18,17 +29,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Evening hours: Auto: a lift's Evening setting now has an Auto choice (until 20:00 with a lit run), and every new lift starts on it. Floodlight a run…",
       "Smooth shorelines in the snow: the sharp tan diamond-shaped patches that stuck out around ponds and rivers in winter are gone. The sandy bank now…",
       "Rudi is calmer about evening lifts: the \"a lit run with no evening lift\" tip only appears when the lift at the top really does not serve the evening…"
-    ]
-  },
-  {
-    "version": "0.12.2",
-    "date": "2026-12-15",
-    "highlights": [
-      "The red crosses glow at night: the crosses on the Medical Centre, the Ski Patrol Hub, the First-Aid Hut and the ambulances now give off a soft red…",
-      "Rounder, softer floodlights: the lamp heads on the floodlit-run masts are a rounded housing now, not a square box, and they glow less harshly. At…",
-      "Autumn street trees: a few trees with turning leaves stand beside the village roads and footpaths from October to mid-November. They are decoration…",
-      "Smaller falling leaves: the autumn leaves are about a third smaller, so they read as leaves and not as confetti, in the map view and in the ride and…",
-      "Water: where a river meets a lake the shoreline is smoother and the small tear at the river mouth is closed (it still has a faint notch at one…"
     ]
   }
 ];

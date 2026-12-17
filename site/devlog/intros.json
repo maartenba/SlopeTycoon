@@ -223,5 +223,10 @@
     "tagline": "a resort to rescue",
     "lead": "A new scenario, Second Chance Peak. You inherit a tired little resort and a loan the last owner left behind, with no cash to go with it. The old chair breaks down every week, there is no patrol and no groomer, and the tickets are priced too high for what you get. It starts in autumn, so you have a few weeks to fix what you can before the snow. You can pay the loan back early whenever you like, and that counts towards winning. The bank will also foreclose if you stay far enough in the red for too long. A thin-snow red run that closes in a thaw is not engineered; that comes from having no snowmaking. I have only played it with the bot and on a software renderer.",
     "shot": "medical-centre"
+  },
+  "0.13.1": {
+    "tagline": "Rudi speaks up, and the water shows more",
+    "lead": "A small release. In Second Chance Peak Rudi now tells you about the missing Ski Patrol Hub and the too-high ticket price in the first days, instead of waiting for guests that do not come until winter. On High graphics, ponds and lakes now show a soft mirror of the wood or hill behind them. It only shows big shapes, not single trees, and buildings and guests are not reflected. I also found why a thin tan strip showed where a river runs into a pond (the water had sunk under the river bed there), and rivers that run diagonally keep an even width now, though their stair-steps are still there. The red crosses glow properly at night, and the jump shadow of a freestyler has a soft edge. I have only checked all of this on a software renderer.",
+    "shot": "medical-centre"
   }
 }

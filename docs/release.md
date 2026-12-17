@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.13.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.13.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.13.1 (2026-12-17, macOS, Node v24.24.0)
+
+Rudi tips from day one in Second Chance Peak, High-only traced pond reflections, the river-mouth sliver, steadier diagonal rivers, a clearer night glow on red crosses and a soft jump shadow. Render and advisor only: no golden moved, no save change. Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3393.6 kB raw / 1199.9 kB gzip (0.13.0: 1197.8 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5518 passed, 143 skipped (538 files) |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 24.7 min, run on the final 0.13.1 tree (only this table line was edited afterwards) |
 
 ## 0.13.0 (2026-12-17, macOS, Node v24.24.0)
 
