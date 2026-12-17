@@ -19,7 +19,7 @@
     "noLoans": true
   },
   "objectives": [
-    { "id": "chair", "title": "Fix the old chair: 30 open days without a breakdown", "description": "Overhaul it (Operations) or replace it.", "fact": "daysWithoutBreakdown", "op": ">=", "target": 30, "weight": 25, "mandatory": true, "by": { "months": 12 } },
+    { "id": "chair", "title": "Old chair: 30 open days, no breakdown", "description": "Overhaul it (Operations) or replace it.", "fact": "daysWithoutBreakdown", "op": ">=", "target": 30, "weight": 25, "mandatory": true, "by": { "months": 12 } },
     { "id": "patrol", "title": "Build a Ski Patrol Hub", "fact": "buildings", "arg": "patrolHub", "op": ">=", "target": 1, "weight": 15, "mandatory": true, "by": { "months": 6 } },
     { "id": "stars", "title": "Win back 4 stars for 15 days", "fact": "stars", "op": ">=", "target": 4, "weight": 25, "mandatory": true, "hold": 15 },
     { "id": "happy", "title": "Guests 75 % happy for 15 days", "fact": "happiness", "op": ">=", "target": 75, "weight": 20, "mandatory": true, "hold": 15 },

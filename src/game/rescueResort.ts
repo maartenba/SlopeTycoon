@@ -18,9 +18,9 @@ export const RESCUE = {
   /** 0 green .. 3 black, per lift. */
   pisteDifficulties: [1, 2],
   /** Day pass above the market price (x). */
-  priceMult: 1.4,
+  priceMult: 1.5,
   /** Food and shop markup (percent; 100 = standard). */
-  markup: 135,
+  markup: 140,
 } as const;
 
 export function buildRescueResort(sim: Sim): StarterReport {

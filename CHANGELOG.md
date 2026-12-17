@@ -4,6 +4,23 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Highlights
+
+- **A tenth scenario: Second Chance Peak**: take over a run-down resort with a loan the last owner left behind: an old chair that breaks every week, no patrol, no groomer, a hut for a lodge and tickets priced too high. Fix what breaks, win the guests back and repay the bank before it loses patience. It starts in autumn, so you have 20 days to prepare before the snow.
+- **Early repayment matters**: the starting loan came with no cash, and you can pay it off in full at any time. The objectives ask for 30 open days without a breakdown, a Ski Patrol Hub, 4 stars, happy guests, the bank repaid and $80,000 profit in a year.
+- **The bank means it**: in this scenario the bank forecloses after 120 days more than $50,000 in the red (and there are no new loans).
+
+### Added
+
+- Scenario `second-chance-peak` (4 stars, 128 map, autumn start, 2 years; `docs/scenarios.md` "0.13.0 Second Chance Peak"), listed between Race Town and Alpine Giant.
+- Scenario engine: `starter: 'rescue'` (a worn, mis-priced starting resort), `startingDebt.deposit: false` (a debt without cash), `startRating` (a poor starting rating that recovers at the normal pace), `failure.foreclosure` (an automatic foreclosure for one scenario), and the facts `daysWithoutBreakdown` (open days) and `loansCleared`.
+- Saves: the `scenario` module is v3 (open days without a breakdown); the loans record keeps the tracked starting loan only when a scenario asks for it. Older saves load unchanged.
+- Bot script and tests for the new scenario (budget bot wins with 39 % of the deadline left, never below $0; doing nothing loses on day 90); `npm run scenarios:sanity` covers it.
+
+### Known
+
+- The poor reputation is the real state of the resort: the rating starts at 2 stars and is back at 2.5-3 within about five days. A thin-snow "sunny red run" is not engineered: no snowmaking and no groomer is what closes the runs in a thaw.
+
 ## [0.12.3] - 2026-12-15 (pre-release)
 
 ### Highlights
