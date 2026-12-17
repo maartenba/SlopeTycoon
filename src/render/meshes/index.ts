@@ -100,10 +100,10 @@ export interface SnowUniform { value: number }
 
 /** Window glass colour as stored in the vertex colours (linear working space). Pixels with this vertex colour glow warm at night. */
 const GLASS = new THREE.Color(C.glass);
-/** 0.12.2: red-cross bars (`redCross`, C.crossRed): a soft red glow at night. */
+/** 0.12.2: red-cross bars (`redCross`, C.crossRed): a red glow at night (0.13.1: 2.6, was a barely visible 0.55; the cross only, never the wall around it). */
 export const CROSS = new THREE.Color(C.crossRed);
 /** GLSL snippet shared with the ambulance material: soft red glow of the cross sentinel colour. */
-export const CROSS_GLOW_GLSL = 'totalEmissiveRadiance += vec3(1.0, 0.10, 0.12) * (1.0 - step(0.05, length(vColor.rgb - uCross))) * smoothstep(0.04, 0.55, uNight) * 0.55;';
+export const CROSS_GLOW_GLSL = 'totalEmissiveRadiance += vec3(1.0, 0.035, 0.06) * (1.0 - step(0.05, length(vColor.rgb - uCross))) * smoothstep(0.02, 0.4, uNight) * 2.8;';
 
 /** Roof snow tint noise: SMOOTH value noise (bilinear, smoothstep weights) in world space, 0..1, low frequency (~1 cell per 1.6 tiles).
  * The old version used `floor()`-quantised hashes (hard 1/3 and 1/7 tile squares: blocky mottling that crawled under camera motion). Mirrored on the CPU in snowNoise.ts for tests. */
