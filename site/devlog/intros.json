@@ -218,5 +218,10 @@
     "tagline": "evenings on Auto, and smoother shores",
     "lead": "Two small things I kept tripping over. Lighting a run for night skiing meant a second trip to the lift to set its evening hours, so lifts now have an Auto setting: until 20:00 when a lit run starts at the top, and they close with the day when not. New lifts start on Auto, older saves are converted in a way that keeps what you chose, and Off or a fixed time still wins over Auto. The other one was a ugly little thing around ponds and streams in winter: sharp tan diamonds poking out of the snow where the water bank was drawn one tile at a time. The sand now follows the same smooth curve as the water. A small tan sliver remains where a river runs into a lake. I have only looked at it on a software renderer.",
     "shot": "medical-centre"
+  },
+  "0.13.0": {
+    "tagline": "a resort to rescue",
+    "lead": "A new scenario, Second Chance Peak. You inherit a tired little resort and a loan the last owner left behind, with no cash to go with it. The old chair breaks down every week, there is no patrol and no groomer, and the tickets are priced too high for what you get. It starts in autumn, so you have a few weeks to fix what you can before the snow. You can pay the loan back early whenever you like, and that counts towards winning. The bank will also foreclose if you stay far enough in the red for too long. A thin-snow red run that closes in a thaw is not engineered; that comes from having no snowmaking. I have only played it with the bot and on a software renderer.",
+    "shot": "medical-centre"
   }
 }

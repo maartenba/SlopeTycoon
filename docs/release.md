@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.12.3 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.13.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.13.0 (2026-12-17, macOS, Node v24.24.0)
+
+Second Chance Peak, the tenth scenario (rescue starter, undeposited starting loan, start rating, foreclosure, new facts; `scenario` save v3). No golden moved: `tests/sim/staff.test.ts` and the year report are untouched. Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3388.0 kB raw / 1197.8 kB gzip (0.12.3: 1196.3 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 24.3 min, run on the final 0.13.0 tree |
 
 ## 0.12.3 (2026-12-15, macOS, Node v24.24.0)
 

@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.13.0",
+    "date": "2026-12-17",
+    "highlights": [
+      "A tenth scenario: Second Chance Peak: take over a run-down resort with a loan the last owner left behind: an old chair that breaks every week, no…",
+      "Early repayment matters: the starting loan came with no cash, and you can pay it off in full at any time. The objectives ask for 30 open days…",
+      "The bank means it: in this scenario the bank forecloses after 120 days more than $50,000 in the red (and there are no new loans)."
+    ]
+  },
+  {
     "version": "0.12.3",
     "date": "2026-12-15",
     "highlights": [
@@ -20,17 +29,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Autumn street trees: a few trees with turning leaves stand beside the village roads and footpaths from October to mid-November. They are decoration…",
       "Smaller falling leaves: the autumn leaves are about a third smaller, so they read as leaves and not as confetti, in the map view and in the ride and…",
       "Water: where a river meets a lake the shoreline is smoother and the small tear at the river mouth is closed (it still has a faint notch at one…"
-    ]
-  },
-  {
-    "version": "0.12.1",
-    "date": "2026-12-15",
-    "highlights": [
-      "Lifts no longer vanish when you bulldoze under them: clicking a tile under a lift's cable with the bulldozer now removes only what is on that tile…",
-      "Patrol huts by a path or a trail: the Ski Patrol Hub can now stand next to a footpath or a hiking trail, not only a road, so you can put one high on…",
-      "The Medical Centre: a big first-aid post for resort level 5, with a big red cross and a rounded ambulance whose blue light flashes on a call (the…",
-      "Rudi is calmer and Show me works: the same tip no longer keeps coming back, only one optional suggestion is on the card at a time, and Show me no…",
-      "First aid and the helicopter: Rudi's first-aid check now counts the helipad's reach too."
     ]
   }
 ];

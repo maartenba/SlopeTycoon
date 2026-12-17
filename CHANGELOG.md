@@ -4,6 +4,8 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17 (pre-release)
+
 ### Highlights
 
 - **A tenth scenario: Second Chance Peak**: take over a run-down resort with a loan the last owner left behind: an old chair that breaks every week, no patrol, no groomer, a hut for a lodge and tickets priced too high. Fix what breaks, win the guests back and repay the bank before it loses patience. It starts in autumn, so you have 20 days to prepare before the snow.
