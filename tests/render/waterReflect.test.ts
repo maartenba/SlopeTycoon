@@ -29,9 +29,9 @@ describe('pond reflection field (0.13.1, High)', () => {
   });
 });
 
-describe('diagonal river links (0.13.1)', () => {
+describe('diagonal river links (0.13.1, segment field 0.13.2)', () => {
   const chain = (): Grid => { const g = new Grid(64); for (let i = 4; i < 40; i++) g.tileType[i * 64 + i] = TileType.Stream; return g; };
-  it('a corner-only diagonal run keeps a steady width (it used to bead 0.08 .. 0.66 tile)', () => {
+  it('a corner-only diagonal run keeps a steady width, the same as a straight river across the flow (0.13.1 filled it 1.4 wide, before that it beaded 0.08 .. 0.66)', () => {
     const g = chain();
     const widths: number[] = [];
     for (let t = 0; t < 4; t += 0.2) {
@@ -39,7 +39,7 @@ describe('diagonal river links (0.13.1)', () => {
       for (let s = -2; s <= 2; s += 0.01) if (fieldAt(g, cx + 0.7071 * s, cy - 0.7071 * s) >= 0.5) w += 0.01;
       widths.push(w);
     }
-    expect(Math.min(...widths)).toBeGreaterThan(1.2);
+    expect(Math.min(...widths)).toBeGreaterThan(0.95); expect(Math.max(...widths)).toBeLessThan(1.08); // a straight one-tile river is 0.99 across
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.1);
   });
   it('a straight river and a lake shore are unchanged (0.5 on the bank, 0.75 on the centre line)', () => {
