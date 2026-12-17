@@ -138,6 +138,20 @@ const AIR = { h: 0, spin: 0, slide: false };
 const AIR_SHADOW_CAP = 48, AIR_SHADOW_MIN_H = 0.06;
 const AIR_TUCK = 0.32; // radians of forward lean at full height (the 'tuck')
 const AIR_M = new THREE.Matrix4();
+/** Radius (tiles) of the air-shadow quad: the old hard disc was 0.2; the soft quad is wider so its readable core stays the same size. */
+const AIR_SHADOW_R = 0.27;
+/** 0.13.1: the soft shadow sprite: dark blue-black, alpha = 1 inside 45 % of the radius, smoothstep to 0 at the rim (so no hard edge, still a readable patch). Pure canvas, no asset. */
+export function airShadowAlpha(r: number): number { const t = Math.min(1, Math.max(0, (r - 0.45) / 0.55)); return 1 - t * t * (3 - 2 * t); }
+function airShadowTexture(): THREE.Texture {
+  const N = 64, data = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const r = Math.hypot((x + 0.5) / N * 2 - 1, (y + 0.5) / N * 2 - 1), o = (y * N + x) * 4;
+    data[o] = 11; data[o + 1] = 18; data[o + 2] = 32; data[o + 3] = Math.round(airShadowAlpha(r) * 255);
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+}
+
 export class GuestRenderer {
   readonly group = new THREE.Group();
   private batches: Batch[] = [];
@@ -268,9 +282,9 @@ export class GuestRenderer {
     this.appId = new Int32Array(n); this.appV = new Int32Array(n); this.app = new Float32Array(n * 12);
     this.jit = new Float32Array(n); this.hs = new Float32Array(n); this.hc = new Float32Array(n); this.dist = new Float32Array(n);
     this.group.add(this.points);
-    { // air shadow (0.10.1): a flat disc, premultiplied-style black with alpha; no depth write, polygon offset so it never z-fights the slope
-      const g = new THREE.CircleGeometry(0.2, 16); g.rotateX(-Math.PI / 2);
-      const m = new THREE.MeshBasicMaterial({ color: 0x0b1220, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    { // air shadow (0.10.1; 0.13.1: a soft radial edge): a flat quad with a baked radial alpha falloff (solid core to ~45 % of the radius, then a smooth fade to 0), no depth write, polygon offset so it never z-fights the slope
+      const g = new THREE.PlaneGeometry(AIR_SHADOW_R * 2, AIR_SHADOW_R * 2); g.rotateX(-Math.PI / 2);
+      const m = new THREE.MeshBasicMaterial({ color: 0xffffff, map: airShadowTexture(), transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       this.airShadow = new THREE.InstancedMesh(g, m, AIR_SHADOW_CAP);
       this.airShadow.name = 'air-shadow'; this.airShadow.count = 0; this.airShadow.visible = false; this.airShadow.frustumCulled = false; this.airShadow.userData.noShadow = true; this.airShadow.renderOrder = 2;
       this.group.add(this.airShadow);
@@ -390,7 +404,7 @@ export class GuestRenderer {
       let c = this.hc[i]!, sn = this.hs[i]!, pitch = 0;
       if (this.air && s.type[i] === FREESTYLER_TYPE && (gear === Gear.Ski || gear === Gear.Board) && this.air(x, y, s.id[i]!, AIR)) { // an air over a snow park feature (0.9.0): a hop, a spin on the bigger kickers, a sideways slide on a box / rail
         if (!AIR.slide && AIR.h > AIR_SHADOW_MIN_H && this.airShadowN < AIR_SHADOW_CAP) { // shadow on the ground under the rider: smaller and fainter the higher it flies
-          const k = 1 / (1 + AIR.h * 0.22); AIR_M.makeScale(k * 2.1, 1, k * 1.7); AIR_M.setPosition(x + AIR.h * 0.12, z + 0.06, y + AIR.h * 0.08); this.airShadow.setMatrixAt(this.airShadowN++, AIR_M); // 0.12.2: bigger (a readable ~0.4 x 0.34 tile patch), shrinks only gently with the height and slides away from the rider like a cast shadow
+          const k = 1 / (1 + AIR.h * 0.22); AIR_M.makeScale(k * 2.1 * (0.2 / AIR_SHADOW_R) * 1.15, 1, k * 1.7 * (0.2 / AIR_SHADOW_R) * 1.15); AIR_M.setPosition(x + AIR.h * 0.12, z + 0.06, y + AIR.h * 0.08); this.airShadow.setMatrixAt(this.airShadowN++, AIR_M); // 0.12.2: bigger (a readable ~0.4 x 0.34 tile patch), shrinks only gently with the height and slides away from the rider like a cast shadow
         }
         z += AIR.h; pitch = AIR.slide ? 0 : AIR_TUCK * Math.min(1, AIR.h / 1.2);
         const a = AIR.slide ? Math.PI / 2 * Math.min(1, AIR.h * 8) : AIR.spin, ca = Math.cos(a), sa = Math.sin(a);
