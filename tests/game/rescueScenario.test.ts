@@ -26,7 +26,7 @@ describe('Second Chance Peak: the starting state', () => {
     for (const t of ['patrolHub', 'firstAid', 'groomerGarage', 'lodge', 'toilets']) expect(types, t).not.toContain(t);
     expect(types).toEqual(expect.arrayContaining(['baseLodge', 'parking', 'ticketOffice', 'mountainHut', 'shop']));
     expect(sim.buildings.all().every((b) => b.active), 'everything works').toBe(true);
-    expect(sim.pricing.get('dayPass')).toBeCloseTo(PASS_PRICES.dayPass.price * RESCUE.priceMult, 0);
+    expect(sim.pricing.get('dayPass')).toBe(Math.round(PASS_PRICES.dayPass.price * RESCUE.priceMult));
     expect(sim.pricing.get('markup:restaurants')).toBe(RESCUE.markup);
     expect([...sim.runIndex.runs()].map((r) => r.difficulty).sort(), 'a blue and a red run (stored 2 and 3)').toEqual([2, 3]);
   });
