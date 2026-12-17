@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.13.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.13.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.13.2 (2026-12-17, macOS, Node v24.24.0)
+
+Diagonal river runs are one tile wide across the flow (segment field), plus two checked-by-eye items (ambulance crosses at night, jump shadow) that needed no change. Render only: no golden moved, no save change. Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3393.7 kB raw / 1199.9 kB gzip (0.13.1: 1199.9 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5518 passed, 143 skipped (538 files) |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 26.3 min, run on the final 0.13.2 tree (only this table line was edited afterwards) |
 
 ## 0.13.1 (2026-12-17, macOS, Node v24.24.0)
 

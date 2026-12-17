@@ -4,6 +4,24 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-17 (pre-release)
+
+### Highlights
+
+- **Slanted river stretches keep the river's width**: where a river runs diagonally it is now as wide as a straight stretch (it was about 40 % wider, so the river swelled at every change between straight and slanted steps). The change is subtle on real rivers.
+- **Ambulance crosses at night, checked**: I framed a parked ambulance after dark at last. Its roof and side crosses glow the same pink-red as the crosses on the buildings. Nothing needed changing.
+- **Jump shadow, checked**: under a freestyler flying off a real kicker the shadow sits straight below the rider on screen, as it should; it only looks far away on a really high jump. Unchanged.
+
+### Changed
+
+- Water (render only): a corner-only diagonal river link is a segment of the field (`kernel` of the distance to the segment, combined by `max` with the tile blur) instead of the 0.13.1 half-tile gap fill: 1.02 tiles across the flow (1.40 before; a straight river is 0.99). Straight rivers, bends, lakes and mouths are bit-identical; no triangle or draw-call change (`docs/graphics-m8.md` "0.13.2").
+- `scripts/shots/look4-cross.ts` can hide the buildings to frame a parked ambulance.
+
+### Known
+
+- The angular zig-zag of a river that steps a regular two-across, one-down is still visible: the bank follows the tile chain. A wider blur of the river mask was tried and dropped (it narrowed straight rivers by 0.12 tile and made the banks bumpier).
+- Checked on a software renderer (SwiftShader) only: real GPU look is not verified.
+
 ## [0.13.1] - 2026-12-17 (pre-release)
 
 ### Highlights

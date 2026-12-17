@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.13.2",
+    "date": "2026-12-17",
+    "highlights": [
+      "Slanted river stretches keep the river's width: where a river runs diagonally it is now as wide as a straight stretch (it was about 40 % wider, so…",
+      "Ambulance crosses at night, checked: I framed a parked ambulance after dark at last. Its roof and side crosses glow the same pink-red as the crosses…",
+      "Jump shadow, checked: under a freestyler flying off a real kicker the shadow sits straight below the rider on screen, as it should; it only looks…"
+    ]
+  },
+  {
     "version": "0.13.1",
     "date": "2026-12-17",
     "highlights": [
@@ -20,15 +29,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "A tenth scenario: Second Chance Peak: take over a run-down resort with a loan the last owner left behind: an old chair that breaks every week, no…",
       "Early repayment matters: the starting loan came with no cash, and you can pay it off in full at any time. The objectives ask for 30 open days…",
       "The bank means it: in this scenario the bank forecloses after 120 days more than $50,000 in the red (and there are no new loans)."
-    ]
-  },
-  {
-    "version": "0.12.3",
-    "date": "2026-12-15",
-    "highlights": [
-      "Evening hours: Auto: a lift's Evening setting now has an Auto choice (until 20:00 with a lit run), and every new lift starts on it. Floodlight a run…",
-      "Smooth shorelines in the snow: the sharp tan diamond-shaped patches that stuck out around ponds and rivers in winter are gone. The sandy bank now…",
-      "Rudi is calmer about evening lifts: the \"a lit run with no evening lift\" tip only appears when the lift at the top really does not serve the evening…"
     ]
   }
 ];

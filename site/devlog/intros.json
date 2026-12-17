@@ -228,5 +228,10 @@
     "tagline": "Rudi speaks up, and the water shows more",
     "lead": "A small release. In Second Chance Peak Rudi now tells you about the missing Ski Patrol Hub and the too-high ticket price in the first days, instead of waiting for guests that do not come until winter. On High graphics, ponds and lakes now show a soft mirror of the wood or hill behind them. It only shows big shapes, not single trees, and buildings and guests are not reflected. I also found why a thin tan strip showed where a river runs into a pond (the water had sunk under the river bed there), and rivers that run diagonally keep an even width now, though their stair-steps are still there. The red crosses glow properly at night, and the jump shadow of a freestyler has a soft edge. I have only checked all of this on a software renderer.",
     "shot": "medical-centre"
+  },
+  "0.13.2": {
+    "tagline": "Smoother diagonal rivers, and two night checks",
+    "lead": "A very small release. Rivers that run diagonally now keep the same width as the straight stretches, where before they swelled by about 40 % at every change between the two. On real rivers you will only just see it, and the angular zig-zag of a regular stair is still there. I also finally got a proper night shot of a parked ambulance: its crosses glow like the ones on the buildings, so nothing changed there. The same goes for the jump shadow under a freestyler. I checked it under a real kicker and it sits straight below the rider, it just looks far away on a high jump. I have only checked all of this on a software renderer.",
+    "shot": "medical-centre"
   }
 }
