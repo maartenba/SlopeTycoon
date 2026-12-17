@@ -187,7 +187,10 @@ export const RULES: readonly Rule[] = [
   }),
   // ---- safety ----
   rule('patrol.none', 3, (c) => {
-    if (c.sim.guestSim.store.count < 10 || !c.sim.lifts.all().some(liftOpenForBusiness) || has(c.sim, 'patrolHub')) return null;
+    if (has(c.sim, 'patrolHub')) return null;
+    // 0.13.1: a scenario that asks for a Patrol Hub (Second Chance Peak) gets the tip from day one, even before the first guests (the objective is on a clock)
+    const asked = !!c.sim.scenario?.active && c.sim.scenario.def.objectives.some((o) => o.fact === 'buildings' && o.arg === 'patrolHub');
+    if (asked ? c.sim.lifts.all().length === 0 : c.sim.guestSim.store.count < 10 || !c.sim.lifts.all().some(liftOpenForBusiness)) return null;
     const w = notWorking(c, 'patrol.none', 'urgent', 'patrolHub');
     if (w) return w;
     const s = c.site('patrol.none', 'patrolHub', () => findAlongPiste(c.sim, 'patrolHub', 8, undefined, 'road') ?? findSite(c.sim, 'patrolHub', anchors(c.sim).lodge, { rmax: 16, route: 'road' }));
@@ -296,10 +299,11 @@ export const RULES: readonly Rule[] = [
     if (money >= (c.shown ? 9_000 : 6_000)) return null;
     return { id: 'cash.tips', severity: 'info', ...TEXT.cashTips(`$${Math.round(money).toLocaleString('en-US')}`), panel: { drawer: 'finance' } } as Advice;
   }, true, true),
-  rule('price.fair', 2, (c) => {
-    if (c.sim.guestSim.store.count < 10) return null;
+  rule('price.fair', 3, (c) => {
+    // 0.13.1: a scenario that starts with dear prices (Second Chance Peak, 1.5x) hears it in the first days, before the first guests; the tip now starts at 1.3x (keep 1.2x)
+    if (c.sim.guestSim.store.count < 10 && !(c.sim.scenario?.active && c.sim.lifts.all().length > 0)) return null;
     const r = c.sim.pricing.ratioOf('dayPass');
-    if (r > (c.shown ? 1.3 : 1.4)) return { id: 'price.fair', severity: 'warn', ...TEXT.priceHigh(pct(r - 1)), panel: { drawer: 'pricing' } };
+    if (r > (c.shown ? 1.2 : 1.3)) return { id: 'price.fair', severity: 'warn', ...TEXT.priceHigh(pct(r - 1)), panel: { drawer: 'pricing' } };
     if (r < (c.shown ? 0.7 : 0.6)) return { id: 'price.fair', severity: 'info', ...TEXT.priceLow(pct(1 - r)), panel: { drawer: 'pricing' } };
     return null;
   }, true, true),

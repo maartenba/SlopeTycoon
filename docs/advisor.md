@@ -16,7 +16,7 @@
 | `queue.long` | hourly | worst open lift, target = its bottom station |
 | `lift.idle` | daily | open lift with almost no riders while others are used |
 | `grooming.none` / `grooming.gap` / `piste.icy` | daily | groomer garage, snowcat outpost near the uncovered piste, icy share |
-| `patrol.none` / `aid.gap` | daily | no patrol hub; piste share outside patrol and first-aid cover |
+| `patrol.none` / `aid.gap` | daily | no patrol hub (0.13.1: a scenario whose objective asks for a Patrol Hub shows it from day one, before the first guests); piste share outside patrol and first-aid cover |
 | `bear.threat` | daily | awake bear, no ranger station |
 | `storm.signs` | hourly | storm, no warning sign |
 | `school.none` | daily | many families, no ski school |
@@ -24,7 +24,7 @@
 | `arrival.parking` | daily | lodge but no parking / rail / shuttle / altiport |
 | `cash.debt` / `cash.runway` | hourly | in debt (lists loan / price / rest-lifts options); cash under ~5 days of upkeep |
 | `cash.tips` | hourly | first two years, cash between $0 and ~$6k: build order, Starter loan, price check (docs/money-tips.md) |
-| `price.fair` | daily | day pass far from fair value |
+| `price.fair` | daily | day pass far from fair value (0.13.1: starts at 1.3x the market, kept down to 1.2x; impact 3; a scenario with lifts shows it before the first guests, so Second Chance Peak's 1.5x start hears it on day one) |
 | `marketing.ready` | daily | a campaign meets its prerequisites, none run yet |
 | `cash.summerBuffer` | hourly | last 20 days of spring and cash < 30 days of upkeep: amount to save, summer attractions, rest lifts; `cash.debt` also mentions the open support loan |
 | `snow.gaps` | hourly | winter, reservoir present, >= 24 piste tiles in pipe range but out of every cannon's reach: place a cannon (valid site) |
