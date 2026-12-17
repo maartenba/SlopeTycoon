@@ -2332,6 +2332,7 @@ let quality: GraphicsQuality = storedQuality ?? defaultQuality(MAP_SIZE, window.
     trees.setQuality(p.lodScale, p.treeDensity);
     rocks.setQuality(p.lodScale);
     water.setContour(q !== 'low'); // smooth contour shoreline on Med / High (Low keeps the shader-only outline)
+    water.setReflections(q === 'high'); // 0.13.1: traced terrain / tree reflections in ponds and lakes, High only
     water.setTreeCover(sim.nature.cover.cover);
     setGroundCaps({ nearTiles: p.ground.nearTiles, figures: p.ground.nearFigures });
     trees.setNearCap(p.ground.nearTreesPerCell); rocks.setNearCap(p.ground.nearRocksPerCell);

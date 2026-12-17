@@ -7,6 +7,7 @@ import { HEIGHT_UNIT, TEXTURE_SEED } from '@/config/balance';
 import { diagonalNS } from './TerrainGeometry';
 import { riverEdges } from '@/world/RiverPlanner';
 import { createWaterNormalTexture } from './textures';
+import { buildReflectField, type ReflectField } from './waterReflect';
 import { CONTOUR_SUB, treeNear, treeReflectTint, FRINGE_MIN, STREAM_FRINGE_MIN, junctionWeight, lakeFieldAt, makeField, tileCells, triangleHeight } from './waterContour';
 
 const LIFT = 0.04;
@@ -95,7 +96,13 @@ export function buildWaterData(grid: Grid, lakes: Lake[], streams: Stream[], dug
         if (jl !== null && cs) { // river vertex beside a lake: height and bed depth blend to the lake's (the same bilinear bed formula the lake tiles use)
           const w = junctionWeight(lakeFieldAt(grid, x + u, y + v));
           fw = 1 - w; // the current also eases out towards the lake (flow vector -> 0): no scroll / foam step at the mouth
-          if (w > 0) { const t = (cs[0] * (1 - u) * (1 - v) + cs[1] * u * (1 - v) + cs[2] * u * v + cs[3] * (1 - u) * v); h += (jl - h) * w; bd0 += (Math.min(1, Math.max(0, (jl - t) / 2)) - bd0) * w; }
+          if (w > 0) {
+            const t = (cs[0] * (1 - u) * (1 - v) + cs[1] * u * (1 - v) + cs[2] * u * v + cs[3] * (1 - u) * v);
+            // 0.13.1 river-mouth sliver: easing the surface down to a lake that sits BELOW the river bed sank the water under the terrain there, and the bed showed through as a thin tan strip
+            // at the mouth. The blend may not take the surface below the lower of (its own height, the terrain triangle): water stays on the bed instead of under it.
+            const floor = triangleHeight(cs, u, v);
+            h = Math.max(h + (jl - h) * w, Math.min(h, floor)); bd0 += (Math.min(1, Math.max(0, (jl - t) / 2)) - bd0) * w;
+          }
         }
         pos.push(x + u, h * HEIGHT_UNIT + LIFT, y + v);
         loc.push(u, v); sid.push(0, 0, 0, 0); cor.push(0, 0, 0, 0); flw.push(fx * fw, fz * fw);
@@ -238,6 +245,11 @@ varying float vField;
 varying float vTree;
 uniform vec3 uTreeTint;
 #endif
+#ifdef REFLECT
+uniform sampler2D tRefH, tRefC;
+uniform float uRefN;
+float refH(vec2 p) { return texture2D(tRefH, p / uRefN).r; }
+#endif
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -281,9 +293,44 @@ void main() {
     float cl = vnoise(cp * 0.11 + vec2(tm * 0.012, 0.0)) * 0.65 + vnoise(cp * 0.27 + 4.0) * 0.35;
     skyR = mix(skyR, vec3(0.97, 0.98, 1.0), smoothstep(0.5, 0.82, cl) * 0.75);
     float rs = (0.06 + 0.26 * pow(1.0 - ndv, 2.0)) * mix(0.55, 1.0, smoothstep(0.0, 1.0, vDepth)) * (1.0 - fl * 0.5) * (1.0 - uFreezeL);
+#ifdef REFLECT
+    // 0.13.1 (High): the reflected ray is traced through the map's height field (one texel per tile + the tree line): a hill, a far bank or a wood standing behind the
+    // pond shows upside down in it, shaded by the coarse per-tile colour (grass / rock / snow); a miss keeps the sky. World-space + view vector only: stable under camera motion.
+    float hitK = 0.0;
+    vec3 hitCol = skyR;
+    vec3 Rt = reflect(-V, normalize(vec3(nt.x * 0.3, 1.0, nt.y * 0.3))); // calmer ripple for the traced mirror: the shapes bend, they do not shatter
+    if (Rt.y > 0.03) {
+      float rt = 0.3, pt = 0.3, pd = 0.0;
+      for (int i = 0; i < 18; i++) {
+        vec3 rp = vWorld + Rt * rt;
+        if (rp.x < 0.0 || rp.z < 0.0 || rp.x > uRefN || rp.z > uRefN) break;
+        float dd = rp.y - refH(rp.xz);
+        if (dd < 0.0) {
+          float tt = mix(pt, rt, pd / max(pd - dd, 1e-4));
+          vec3 hp = vWorld + Rt * tt;
+          vec4 tc = texture2D(tRefC, hp.xz / uRefN);
+          vec3 g = vec3(refH(hp.xz + vec2(-1.0, 0.0)) - refH(hp.xz + vec2(1.0, 0.0)), 2.0, refH(hp.xz + vec2(0.0, -1.0)) - refH(hp.xz + vec2(0.0, 1.0)));
+          float dl = max(dot(normalize(g), uSunDir), 0.0);
+          vec3 gc = mix(tc.rgb, uTreeTint, tc.a);
+          float lum = clamp(dot(uSkyColor, vec3(0.34)) / 0.5, 0.18, 1.1); // dark at night, like the sky it replaces
+          hitCol = gc * (0.5 + 0.7 * dl) * lum;
+          hitK = 1.0 - smoothstep(9.0, 34.0, tt); // far hills melt into the sky colour
+          break;
+        }
+        pt = rt; pd = dd;
+        rt += 0.3 + rt * 0.2;
+      }
+    }
+    vec3 mirror = mix(skyR, hitCol, hitK);
+    col = mix(col, mirror, clamp(rs + 0.40 * hitK * (0.55 + 0.45 * smoothstep(0.0, 1.0, vDepth)) * (1.0 - fl * 0.5) * (1.0 - uFreezeL), 0.0, 0.75));
+#else
     col = mix(col, skyR, rs);
+#endif
     float trn = vnoise(vWorld.xz * vec2(3.1, 3.1) + nt * 6.0) * 0.6 + vnoise(vWorld.xz * 7.3 + 9.0) * 0.4;
     float tr = vTree * smoothstep(0.2, 0.75, trn + vTree * 0.35) * (1.0 - fl * 0.6) * (1.0 - uFreezeL);
+    #ifdef REFLECT
+    tr *= 0.5; // the traced wood above already shows in the mirror: only a soft remainder stays
+#endif
     col = mix(col, uTreeTint * (0.55 + 0.45 * diff), tr * 0.5 * (0.5 + rs));
     float sg = max(dot(Rv, uSunDir), 0.0);
     col += uSunColor * (pow(sg, 380.0) * 1.1 + pow(sg, 36.0) * 0.1) * (1.0 - uFreezeL) * (1.0 - fl * 0.5);
@@ -382,6 +429,10 @@ export class Water {
   private lastT: number | null = null;
   private contour = false;
   private treeCover: ArrayLike<number> | null = null;
+  private reflect = false;
+  private reflectField: ReflectField | null = null;
+  private reflectH: THREE.DataTexture | null = null;
+  private reflectC: THREE.DataTexture | null = null;
 
   constructor(grid: Grid, lakes: Lake[], streams: Stream[] = [], sun?: THREE.DirectionalLight) {
     this.normalMap = createWaterNormalTexture(TEXTURE_SEED);
@@ -437,7 +488,37 @@ export class Water {
   }
 
   /** Per-tile tree cover (the sim's `ForestCover.cover`): drives the tree-line part of the reflection. Call every few seconds (cheap: water vertices only); no-op without the contour. */
-  setTreeCover(cover: ArrayLike<number> | null): void { this.treeCover = cover; this.refreshTrees(); }
+  setTreeCover(cover: ArrayLike<number> | null): void { this.treeCover = cover; this.refreshTrees(); this.refreshReflection(); }
+
+  /**
+   * High only: traced terrain / tree-line reflections (docs/graphics-m8.md). Needs the contour (Med / High) to be on. Med and Low keep the sky + tint fake.
+   * The map field is rebuilt with the tree cover (every ~200 ticks) and on a quality change: one pass over the tiles, no per-frame cost besides the shader.
+   */
+  setReflections(on: boolean): void {
+    if (on === this.reflect) return;
+    this.reflect = on;
+    const d = this.material.defines as Record<string, string>;
+    if (on) d.REFLECT = ''; else delete d.REFLECT;
+    this.material.needsUpdate = true;
+    if (on) this.refreshReflection();
+  }
+  get reflections(): boolean { return this.reflect; }
+
+  /** Rebuild the reflection height / colour textures from the grid (terraform, snow) and the tree cover. No-op while the reflections are off. */
+  refreshReflection(): void {
+    if (!this.reflect) return;
+    const N = this.grid.size, f = this.reflectField = buildReflectField(this.grid, this.treeCover, this.reflectField ?? undefined);
+    if (!this.reflectH || !this.reflectC) {
+      const h = new THREE.DataTexture(new Uint16Array(N * N), N, N, THREE.RedFormat, THREE.HalfFloatType);
+      const c = new THREE.DataTexture(f.color, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+      for (const t of [h, c]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; }
+      this.reflectH = h; this.reflectC = c;
+      this.material.uniforms.tRefH = { value: h }; this.material.uniforms.tRefC = { value: c }; this.material.uniforms.uRefN = { value: N };
+    }
+    const half = this.reflectH.image.data as Uint16Array;
+    for (let i = 0; i < f.height.length; i++) half[i] = THREE.DataUtils.toHalfFloat(f.height[i]!);
+    this.reflectH.needsUpdate = true; this.reflectC.needsUpdate = true;
+  }
 
   private refreshTrees(): void {
     const g = this.mesh?.geometry, a = g?.getAttribute('aTree') as THREE.BufferAttribute | undefined;
@@ -454,7 +535,7 @@ export class Water {
   setContour(on: boolean): void {
     if (on === this.contour) return;
     this.contour = on;
-    this.material.defines = on ? { CONTOUR: '' } : {};
+    this.material.defines = { ...(on ? { CONTOUR: '' } : {}), ...(this.reflect ? { REFLECT: '' } : {}) };
     this.material.needsUpdate = true;
     this.setLakes(this.lakes);
   }

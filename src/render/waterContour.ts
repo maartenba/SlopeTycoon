@@ -16,6 +16,20 @@ export const CONTOUR_SUB = 4;
 export const CONTOUR_LEVEL = 0.5;
 /** Field slope across a straight shore, per tile (the shader turns the field into a distance with it). */
 export const CONTOUR_SLOPE = 1;
+/**
+ * 0.13.1 diagonal river bends: a river whose tiles touch only at their corners (an 8-connected diagonal run) blurred to beads, 0.08 .. 0.66 tile wide along the run (a straight
+ * river is 0.99), which read as a wobble. A land tile that has stream tiles on two adjacent sides but not on the diagonal between them (the gap of a corner-only link) counts for `DIAGONAL_LINK` of a water tile, so the
+ * run keeps a steady width. Streams only (never lakes); 4-connected rivers and bends have no such tile and are bit-identical.
+ */
+export const DIAGONAL_LINK = 0.5;
+function diagonalLink(grid: Grid, x: number, y: number): boolean {
+  const N = grid.size;
+  if (x < 1 || y < 1 || x >= N - 1 || y >= N - 1) return false;
+  const t = grid.tileType, S = TileType.Stream;
+  const n = t[(y - 1) * N + x] === S, e = t[y * N + x + 1] === S, so = t[(y + 1) * N + x] === S, w = t[y * N + x - 1] === S;
+  const ne = t[(y - 1) * N + x + 1] === S, se = t[(y + 1) * N + x + 1] === S, sw = t[(y + 1) * N + x - 1] === S, nw = t[(y - 1) * N + x - 1] === S;
+  return (n && e && !ne) || (e && so && !se) || (so && w && !sw) || (w && n && !nw);
+}
 /** Quadratic B-spline weight of a tile centre at signed distance `t` (tiles): C1, support +-1.5, partition of unity over whole-tile shifts. */
 export function kernel(t: number): number {
   const a = Math.abs(t);
@@ -37,6 +51,7 @@ export function fieldAt(grid: Grid, px: number, py: number, lakeOnly = false): n
       if (tx < 0 || tx >= N) continue;
       const tt = grid.tileType[ty * N + tx];
       if (tt === TileType.Water || (!lakeOnly && tt === TileType.Stream)) f += ky * kernel(px - (tx + 0.5));
+      else if (!lakeOnly && diagonalLink(grid, tx, ty)) f += ky * kernel(px - (tx + 0.5)) * DIAGONAL_LINK;
     }
   }
   return Math.min(1, Math.max(0, f));
