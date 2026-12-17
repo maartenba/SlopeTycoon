@@ -119,7 +119,7 @@ describe('scenario content: cumulative spa visits', () => {
     expect(sum(), 'the standing spa served fewer visits than the total').toBeLessThan(before);
     expect(visits(), 'the visits of the demolished spa still count').toBeGreaterThanOrEqual(before);
     const kept = visits(), env = collectSave(sim);
-    expect((env['scenario'] as { v: number }).v).toBe(2);
+    expect((env['scenario'] as { v: number }).v).toBe(3);
     const b = createSim({ ...scenarioSimOptions(def), now: () => 0, fromSave: structuredClone(env) } as never);
     expect(b.scenario!.state('visits')!.value).toBe(kept);
     b.tick(240 * 2); b.scenario!.evaluate();

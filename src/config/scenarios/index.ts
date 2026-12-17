@@ -1,5 +1,5 @@
 /**
- * The nine shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
+ * The ten shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
  * at once. There is no user import of scenario files (decision D8). How to add one: docs/scenarios.md.
  */
 import type { GameConfig } from '../../game/difficulty';
@@ -13,14 +13,15 @@ import safeSlopes from './safe-slopes.json';
 import raceTown from './race-town.json';
 import freestyleValley from './freestyle-valley.json';
 import wellnessRetreat from './wellness-retreat.json';
+import secondChancePeak from './second-chance-peak.json';
 
 const RAW: ReadonlyArray<[string, unknown]> = [
   ['first-tracks', firstTracks], ['family-valley', familyValley], ['powder-dreams', powderDreams],
   ['summer-escape', summerEscape], ['freestyle-valley', freestyleValley], ['wellness-retreat', wellnessRetreat],
-  ['safe-slopes', safeSlopes], ['race-town', raceTown], ['alpine-giant', alpineGiant],
+  ['safe-slopes', safeSlopes], ['race-town', raceTown], ['second-chance-peak', secondChancePeak], ['alpine-giant', alpineGiant],
 ];
 
-/** In picker order, easy to hard by the `stars` of each definition (1, 2, 3 x4, 4 x2, 5); `tests/sim/scenario.test.ts` asserts the order. */
+/** In picker order, easy to hard by the `stars` of each definition (1, 2, 3 x4, 4 x3, 5); `tests/sim/scenario.test.ts` asserts the order. */
 export const SCENARIOS: readonly ScenarioDef[] = RAW.map(([id, raw]) => {
   const d = assertScenario(raw, `scenario '${id}'`);
   if (d.id !== id) throw new Error(`scenario file '${id}.json' has id '${d.id}'`);

@@ -1,0 +1,41 @@
+{
+  "id": "second-chance-peak",
+  "name": "Second Chance Peak",
+  "tagline": "The last owner left in a hurry. The bank did not.",
+  "blurb": "A run-down resort with a loan to match: a creaking chair, a thin red run, a lodge that is really a hut and no patrol. Fix what breaks, win the guests back and repay the bank before it loses patience.",
+  "stars": 4,
+  "mapSize": 128,
+  "seed": 61,
+  "preset": "balanced",
+  "startSeason": "autumn",
+  "difficulty": "normal",
+  "startMoney": 15000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": "rescue",
+  "modifiers": {
+    "startingDebt": { "amount": 180000, "ratePct": 9, "termMonths": 36, "deposit": false },
+    "startRating": 2,
+    "noLoans": true
+  },
+  "objectives": [
+    { "id": "chair", "title": "Fix the old chair: 30 open days without a breakdown", "description": "Overhaul it (Operations) or replace it.", "fact": "daysWithoutBreakdown", "op": ">=", "target": 30, "weight": 25, "mandatory": true, "by": { "months": 12 } },
+    { "id": "patrol", "title": "Build a Ski Patrol Hub", "fact": "buildings", "arg": "patrolHub", "op": ">=", "target": 1, "weight": 15, "mandatory": true, "by": { "months": 6 } },
+    { "id": "stars", "title": "Win back 4 stars for 15 days", "fact": "stars", "op": ">=", "target": 4, "weight": 25, "mandatory": true, "hold": 15 },
+    { "id": "happy", "title": "Guests 75 % happy for 15 days", "fact": "happiness", "op": ">=", "target": 75, "weight": 20, "mandatory": true, "hold": 15 },
+    { "id": "bank", "title": "Repay the starting loan", "fact": "loansCleared", "op": ">=", "target": 1, "weight": 30, "mandatory": true },
+    { "id": "profit", "title": "Earn $80,000 over 12 months", "fact": "annualProfit", "op": ">=", "target": 80000, "weight": 30, "mandatory": true },
+    { "id": "stars4", "title": "Reach 4.5 stars", "fact": "stars", "op": ">=", "target": 4.5, "weight": 20 },
+    { "id": "months", "title": "Close 12 months in profit", "fact": "profitMonths", "op": ">=", "target": 12, "weight": 20 },
+    { "id": "guests8k", "title": "Welcome 8,000 guests", "fact": "lifetimeGuests", "op": ">=", "target": 8000, "weight": 20 },
+    { "id": "guests", "title": "Welcome 12,000 guests", "fact": "lifetimeGuests", "op": ">=", "target": 12000, "weight": 20 }
+  ],
+  "deadline": { "years": 2 },
+  "medals": {
+    "bronze": {},
+    "silver": { "objectives": ["guests8k"], "minScore": 170 },
+    "gold": { "objectives": ["stars4", "months", "guests8k", "guests"], "minScore": 230 }
+  },
+  "failure": { "bankrupt": true, "ratingBelow": { "stars": 1.5, "months": 3 }, "foreclosure": { "days": 120, "floor": 50000 } },
+  "score": { "speedBonus": 20, "marginBonus": 20, "margin": { "fact": "annualProfit", "par": 120000 } }
+}

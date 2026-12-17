@@ -15,8 +15,9 @@ import type { Sim } from './createSim';
 import { applySpring, planSpring } from '../world/Rivers';
 
 const RESERVE = 8_000;
-const state = new WeakMap<Bot, { course?: number; park?: number; stage: number; failed: Set<string> }>();
-const st = (bot: Bot): { course?: number; park?: number; stage: number; failed: Set<string> } => { let s = state.get(bot); if (!s) { s = { stage: 0, failed: new Set() }; state.set(bot, s); } return s; };
+type ScriptState = { course?: number; park?: number; stage: number; failed: Set<string>; priced?: boolean };
+const state = new WeakMap<Bot, ScriptState>();
+const st = (bot: Bot): ScriptState => { let s = state.get(bot); if (!s) { s = { stage: 0, failed: new Set() }; state.set(bot, s); } return s; };
 const abs = (sim: Sim): number => sim.game.date.year * DAYS_PER_YEAR + sim.game.date.day;
 const mainRun = (sim: Sim) => [...sim.runIndex.runs()].sort((a, b) => b.dropM - a.dropM)[0];
 const cash = (bot: Bot): number => bot.sim.game.money;
@@ -140,3 +141,30 @@ function placeSpaOnSpring(bot: Bot): boolean {
   }
   return false;
 }
+
+/**
+ * Second Chance Peak (0.13.0): what a sensible owner does with the run-down resort, one step at a time and only when the cash is there: prices back to the market, an overhaul of
+ * both lifts (the old chair first), the Ski Patrol Hub, the Groomer Garage, a real restaurant, a first-aid hut and toilets, snowmaking on the red run. The generic monthly wish list and loan repayment run as usual.
+ */
+export const rescueScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot);
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge')) return;
+    if (!s.priced) { s.priced = true; sim.pricing.reset('dayPass'); sim.pricing.reset('markup:restaurants'); sim.pricing.reset('markup:shops'); }
+    // the bank: repay in full as soon as the cash covers the balance plus a buffer (the one thing the generic monthly rule is too shy to do)
+    for (const l of [...sim.loans.active()]) if (cash(bot) > l.balance / 100 + 12_000 && sim.loans.repay(l.id)) break;
+    const cashNow = cash(bot), has = (t: string): boolean => sim.buildings.all().some((b) => b.type === t);
+    // the worn lifts, oldest first: a planned service (condition up, overdue risk gone) when nobody rides
+    for (const l of [...sim.lifts.all()].sort((a, b) => sim.liftOps.ops(a).condition - sim.liftOps.ops(b).condition)) {
+      const o = sim.liftOps.ops(l);
+      if ((o.condition < 90 || sim.liftOps.serviceStatus(l).state === 'overdue' || sim.liftOps.serviceStatus(l).state === 'critical') && !o.fault && cashNow > 2_500 + RESERVE / 2 && sim.liftOps.serviceNow(l.id)) break;
+    }
+    const order: Array<[string, number]> = [['patrolHub', 1.2], ['groomerGarage', 1.4], ['lodge', 1.5], ['firstAid', 1.4], ['toilets', 2], ['chalet', 1.5]];
+    for (const [type, mult] of order) {
+      if (has(type) || s.failed.has(type)) continue;
+      if (cashNow < BUILDINGS[type]!.cost * mult + RESERVE / 2) break; // keep the order: the next one waits for this one
+      if (!bot.build(type)) s.failed.add(type);
+      break;
+    }
+  },
+};

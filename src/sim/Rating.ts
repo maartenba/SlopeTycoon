@@ -159,6 +159,8 @@ export class Rating {
   private lastEmitDay = -1e9;
   private inited = false;
   readonly alpha: number;
+  /** 0.13.0 scenario start: the first sample is scaled so the resort starts near this score (0..100, e.g. 40 = 2 stars); null = the plain first sample. Then recovers at the normal smoothing pace. */
+  startScore: number | null = null;
 
   constructor(private o: RatingOptions) { this.alpha = o.alpha ?? 0.35; }
 
@@ -178,14 +180,16 @@ export class Rating {
   evaluate(day: number): boolean {
     const raw = scoreInput(this.o.inputs());
     const a = this.inited ? this.alpha : 1;
+    // a reputation to live down: seed the smoothed parts below the first real sample (the factor is applied once)
+    const seedF = !this.inited && this.startScore !== null && raw.score > this.startScore ? this.startScore / Math.max(1e-6, raw.score) : 1;
     this.inited = true;
     const comps = raw.components.map((c) => {
-      const prev = this.smooth.get(c.id) ?? c.score;
-      const s = prev + (c.score - prev) * a;
+      const prev = this.smooth.get(c.id) ?? c.score * seedF;
+      const s = seedF !== 1 ? prev : prev + (c.score - prev) * a;
       this.smooth.set(c.id, s);
       return { ...c, score: Math.round(s * 10) / 10 };
     });
-    this.smoothBonus += (raw.bonus - this.smoothBonus) * a;
+    if (seedF !== 1) this.smoothBonus = raw.bonus * seedF; else this.smoothBonus += (raw.bonus - this.smoothBonus) * a;
     // recombine from smoothed parts, re-applying the incident multipliers through the raw/unsmoothed ratio
     const base = weightedSum(comps) + this.smoothBonus;
     const rawBase = weightedSum(raw.components) + raw.bonus;

@@ -206,7 +206,7 @@ export const SAVE_MODULES: SaveModule[] = [
   },
   // Scenario progress (M5.3 Task 15): def id + version + objective states + start day. Additive: old saves have none -> no scenario. Rules (modifiers) are re-applied from `config.scenario`.
   {
-    key: 'scenario', version: 2, // v2 (0.10.0): cumulative spa visits; v1 saves load
+    key: 'scenario', version: 3, // v3 (0.13.0): `clean` (open days since the last lift breakdown); v2 (0.10.0): cumulative spa visits; v1 / v2 saves load
     serialize: (sim) => sim.scenario?.serialize() ?? null,
     load: (sim, d) => {
       const sc = sim.scenario;

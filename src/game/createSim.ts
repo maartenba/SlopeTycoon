@@ -125,6 +125,7 @@ import { WEATHER_CODES } from '../sim/meta/StatsHistory';
 import { Layer as StatLayer } from '../world/Networks';
 import { DEFAULT_CONFIG, difficultyDef, normalizeConfig, startingMoney, walkingRadius, type GameConfig } from './difficulty';
 import { buildStarterResort } from './starterResort';
+import { buildRescueResort } from './rescueResort';
 import { Sustainability, sustainHint } from '../sim/meta/Sustainability';
 import { Rivals } from '../sim/meta/Rivals';
 import { SUSTAIN } from '../config/rivals';
@@ -1327,7 +1328,7 @@ export function createSim(opts: SimOptions) {
     return n;
   };
   const finance = new Finance({
-    economy, loans, ticketing, bus, startupGraceDays: 14, autoBankruptcyDays: diff.foreclosureDays, autoBankruptcyFloor: diff.foreclosureFloor,
+    economy, loans, ticketing, bus, startupGraceDays: 14, autoBankruptcyDays: sdef?.failure.foreclosure?.days ?? diff.foreclosureDays, autoBankruptcyFloor: sdef?.failure.foreclosure?.floor ?? diff.foreclosureFloor,
     costs: () => {
       let b = 0, l = 0, st = 0;
       const offSeason = seasonOf(game.date) !== 'winter';
@@ -1582,6 +1583,7 @@ export function createSim(opts: SimOptions) {
       spaVisits: () => { let n = 0; for (const a of attractions.all()) if (a.b.type === 'spa') n += a.stats.served; return n; },
       hotSpringSpas: () => attractions.all().filter((a) => a.spec.kind === 'spa' && a.b.active && attractions.hotSpring(a)).length,
       weddingsHeld: () => weddingRef?.count ?? 0,
+      startingLoanCleared: () => loans.startingCleared(),
     });
     scenarioRef = new ScenarioRunner(sdef, sw, bus);
   }
@@ -1699,11 +1701,17 @@ export function createSim(opts: SimOptions) {
         } });
         game.money = cash; economy.resetBooks();
       }
+      if (spec === 'rescue') { // 0.13.0, Second Chance Peak: a worn, mis-priced resort; a free gift, the books start clean
+        const cash = game.money;
+        buildRescueResort(sim);
+        game.money = cash; economy.resetBooks();
+      }
       if (sdef.modifiers.startingDebt) {
         const d = game.date, sd = sdef.modifiers.startingDebt;
-        loans.grantStartingDebt(sd.amount, sd.ratePct, sd.termMonths, { year: d.year, month: monthIndex(d) });
-        economy.deposit(sd.amount, 'loan');
+        loans.grantStartingDebt(sd.amount, sd.ratePct, sd.termMonths, { year: d.year, month: monthIndex(d) }, sd.deposit === false);
+        if (sd.deposit !== false) economy.deposit(sd.amount, 'loan'); // deposit:false = the money is long spent (rescue)
       }
+      if (sdef.modifiers.startRating !== undefined) rating.startScore = sdef.modifiers.startRating * 20;
     }
     if (cfg.startLoan) { const d = game.date; loans.take('starter', creditCtx(), { year: d.year, month: monthIndex(d) }); }
     scenarioRef?.begin(); // a NEW scenario game: its clock starts now (a loaded save restores its own start day)

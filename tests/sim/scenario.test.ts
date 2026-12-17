@@ -15,10 +15,10 @@ const base = (): ScenarioDef => clone(SCENARIOS[0]!);
 const errs = (raw: unknown): string => validateScenario(raw).errors.join(' | ');
 
 describe('scenario schema validator', () => {
-  it('all nine shipped scenarios are valid, unique and in the picker order', () => {
-    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'freestyle-valley', 'wellness-retreat', 'safe-slopes', 'race-town', 'alpine-giant']);
+  it('all ten shipped scenarios are valid, unique and in the picker order', () => {
+    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'freestyle-valley', 'wellness-retreat', 'safe-slopes', 'race-town', 'second-chance-peak', 'alpine-giant']);
     const stars = SCENARIOS.map((s) => s.stars); expect(stars, 'easy to hard').toEqual([...stars].sort((a, b) => a - b));
-    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(9);
+    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(10);
     for (const s of SCENARIOS) { const r = validateScenario(s); expect(r.errors, s.id).toEqual([]); expect(r.ok).toBe(true); }
   });
   it('rejects an unknown key (top level, nested, objective) with the path', () => {
@@ -285,9 +285,9 @@ describe('scenario in the sim', () => {
   it('save module `scenario`: id + version + progress round-trip mid-scenario; the restored game keeps its rules and start day', () => {
     const s = mk('first-tracks'); const bot = new Bot(s); runBot(s, bot, 20);
     const mod = SAVE_MODULES.find((m) => m.key === 'scenario')!;
-    expect(mod.version).toBe(2);
+    expect(mod.version).toBe(3);
     const modules = JSON.parse(JSON.stringify(collectSave(s)));
-    expect(modules.scenario.data).toMatchObject({ id: 'first-tracks', v: 2 });
+    expect(modules.scenario.data).toMatchObject({ id: 'first-tracks', v: 3 });
     const r = createSim({ size: s.size, seed: s.seed, now: () => 0, fromSave: modules });
     expect(r.scenario).toBeTruthy(); expect(r.config.scenario).toBe('first-tracks');
     expect(JSON.stringify(r.scenario!.serialize())).toBe(JSON.stringify(s.scenario!.serialize()));

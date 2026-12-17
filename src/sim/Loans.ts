@@ -78,6 +78,8 @@ export class Loans {
   disabled = false;
   /** Tourism Board support loan: 'none' (never offered), 'open' (on offer), 'taken', 'expired' (winter came first). Once per game. */
   supportState: 'none' | 'open' | 'taken' | 'expired' = 'none';
+  /** 0.13.0: id of the scenario's starting loan when a scenario asks to track it (Second Chance Peak: `loansCleared`); null = none. Saved only when set, so every other save is unchanged. */
+  startingId: number | null = null;
 
   constructor(private economy: Economy, private bus?: Pick<GameBus, 'emit'>) {}
 
@@ -149,10 +151,11 @@ export class Loans {
   }
 
   /** Scenario start: a pre-existing loan (not offered by the bank, no credit check). `amount` in dollars. */
-  grantStartingDebt(amount: number, ratePct: number, termMonths: number, date: { year: number; month: number }): Loan {
+  grantStartingDebt(amount: number, ratePct: number, termMonths: number, date: { year: number; month: number }, track = false): Loan {
     const rateBp = Math.round(ratePct * 100), principal = Math.round(amount * 100);
     const loan: Loan = { id: this.nextId++, principal, balance: principal, instalment: annuityPayment(principal, rateBp, termMonths), rateBp, termMonths, remainingMonths: termMonths, takenYear: date.year, takenMonth: date.month };
     this.loans.push(loan); this.everTaken = true;
+    if (track) this.startingId = loan.id;
     return loan;
   }
 
@@ -185,9 +188,12 @@ export class Loans {
     return true;
   }
 
-  serialize(): unknown { return { loans: this.loans, nextId: this.nextId, everTaken: this.everTaken, missed: this.missed, support: this.supportState }; }
+  /** The tracked starting loan has been repaid (false when none is tracked). */
+  startingCleared(): boolean { return this.startingId !== null && !this.loans.some((l) => l.id === this.startingId); }
+
+  serialize(): unknown { return { loans: this.loans, nextId: this.nextId, everTaken: this.everTaken, missed: this.missed, support: this.supportState, ...(this.startingId !== null ? { startingId: this.startingId } : {}) }; }
   load(d: unknown): void {
-    const o = d as { loans: Loan[]; nextId: number; everTaken: boolean; missed: number; support?: Loans['supportState'] };
-    this.loans = o.loans; this.nextId = o.nextId; this.everTaken = o.everTaken; this.missed = o.missed; this.supportState = o.support ?? 'none';
+    const o = d as { loans: Loan[]; nextId: number; everTaken: boolean; missed: number; support?: Loans['supportState']; startingId?: number };
+    this.loans = o.loans; this.nextId = o.nextId; this.everTaken = o.everTaken; this.missed = o.missed; this.supportState = o.support ?? 'none'; this.startingId = o.startingId ?? null;
   }
 }

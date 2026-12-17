@@ -5,7 +5,7 @@
  */
 import type { StarterOptions } from './starterResort';
 import type { Bot } from './bot';
-import { freestyleScript, raceTownScript, wellnessScript } from './botScripts';
+import { freestyleScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
 
 /** [building type, max count at map size 64 / 128 / 256]. */
 export type Wish = readonly [string, readonly [number, number, number]];
@@ -75,6 +75,13 @@ const POLICIES: Record<string, BotPolicy> = {
     marketing: ['budget', 'brand', 'families'],
     wishes: [['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
     script: wellnessScript,
+  },
+  // 0.13.0: the run-down resort (docs/scenarios.md "Second Chance Peak"): the script fixes it, the wish list only adds the things it does not name
+  'second-chance-peak': {
+    id: 'second-chance-peak',
+    marketing: ['budget', 'families', 'brand'],
+    wishes: [['rental', [1, 1, 2]], ['cafe', [1, 2, 3]], ['parking', [1, 2, 2]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
+    script: rescueScript,
   },
 };
 

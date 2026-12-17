@@ -116,7 +116,7 @@ export class Bot {
     this.policy = opt.policy !== undefined ? opt.policy : sim.config.scenario ? policyFor(sim.config.scenario) : null;
     sim.bus.on('incident:created', () => { this.incidents++; this.placedIncidents++; });
     sim.bus.on('guest:arrived', () => { this.arrivals++; });
-    if (opt.starter !== false && !sim.config.starterResort) this.setup();
+    if (opt.starter !== false && !sim.config.starterResort && sim.scenario?.def.starter !== 'rescue') this.setup(); // the rescue resort is built by createSim: the bot takes it over as it is
     this.policy?.script?.opening?.(this);
     this.lodge = ((): Pt | null => { const l = sim.buildings.all().find((b) => b.type === 'baseLodge'); return l ? { x: l.x + l.w / 2, y: l.y + l.h / 2 } : null; })();
     if (opt.prices) opt.prices(sim);

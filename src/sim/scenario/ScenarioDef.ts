@@ -55,6 +55,8 @@ export const FACTS = [
   { id: 'spaVisits', label: 'Visits to Thermal Spas', arg: 'none', unit: 'count' },
   { id: 'hotSpringSpas', label: 'Hot Spring Spas', arg: 'none', unit: 'count' },
   { id: 'weddings', label: 'Weddings held', arg: 'none', mono: true, unit: 'count' },
+  { id: 'daysWithoutBreakdown', label: 'Open days without a lift breakdown', arg: 'none', unit: 'days' },
+  { id: 'loansCleared', label: 'Starting loan repaid (1 = yes)', arg: 'none', mono: true, unit: 'count' },
   { id: 'level', label: 'Resort level (Career unlocks only)', arg: 'none', unit: 'count' },
 ] as const satisfies readonly FactInfo[];
 export type FactId = (typeof FACTS)[number]['id'];
@@ -94,7 +96,9 @@ export interface ScenarioModifiers {
   disabledBuildings?: string[];
   noLoans?: boolean;
   /** A loan that exists from day one. */
-  startingDebt?: { amount: number; ratePct: number; termMonths: number };
+  startingDebt?: { amount: number; ratePct: number; termMonths: number; /** false = the money is long spent: the loan exists but no cash is deposited (default true). */ deposit?: boolean };
+  /** 0.13.0: the resort starts with a poor reputation: the rating's first sample is seeded to about this many stars (0.5..5) and recovers at the normal smoothing pace. */
+  startRating?: number;
   /** 0..2: wetter weather with more heavy days. */
   weatherHarsh?: number;
   /** Fixed number of bears (0..8). */
@@ -103,7 +107,8 @@ export interface ScenarioModifiers {
   eventBias?: { incidents?: number; avalanche?: number };
 }
 
-export type StarterSpec = 'empty' | 'prebuilt' | { buildings: string[] };
+/** 'rescue' (0.13.0): the run-down resort of Second Chance Peak (`src/game/rescueResort.ts`). */
+export type StarterSpec = 'empty' | 'prebuilt' | 'rescue' | { buildings: string[] };
 
 export interface ScenarioDef {
   id: string;
@@ -126,12 +131,15 @@ export interface ScenarioDef {
   objectives: ObjectiveDef[];
   deadline: Deadline;
   medals: { bronze: MedalReq; silver: MedalReq; gold: MedalReq };
-  failure: { bankrupt: boolean; ratingBelow?: { stars: number; months: number } };
+  failure: { bankrupt: boolean; ratingBelow?: { stars: number; months: number }; /** 0.13.0: automatic foreclosure for this scenario: `days` continuously below -`floor` dollars. */ foreclosure?: { days: number; floor: number } };
   score: { speedBonus: number; marginBonus: number; margin?: { fact: FactId; arg?: string | number; par: number } };
 }
 
-/** v2 (0.10.0): `spa` / `spaLast` (cumulative spa visits). A v1 save loads (the counter starts from the visits the standing spas have served). */
-export const SCENARIO_VERSION = 2;
+/**
+ * v2 (0.10.0): `spa` / `spaLast` (cumulative spa visits). A v1 save loads (the counter starts from the visits the standing spas have served).
+ * v3 (0.13.0): `clean` (open days since the last lift breakdown). A v1 / v2 save loads with 0.
+ */
+export const SCENARIO_VERSION = 3;
 
 // ---------------------------------------------------------------------------------------------------------------------------- validator
 
@@ -196,18 +204,19 @@ export function validateScenario(raw: unknown): ValidationResult {
   else err('unlocks', "must be 'all', 'career' or a list of gated items");
 
   const st = raw.starter;
-  if (st === 'empty' || st === 'prebuilt') { /* ok */ }
+  if (st === 'empty' || st === 'prebuilt' || st === 'rescue') { /* ok */ }
   else if (isObj(st)) {
     keys(st, ['buildings'], 'starter');
     if (!Array.isArray(st.buildings) || st.buildings.length === 0 || st.buildings.length > 24) err('starter.buildings', 'must be a list of 1..24 building ids');
     else for (const b of st.buildings) if (typeof b !== 'string' || !BUILDINGS[b]) err('starter.buildings', `unknown building id '${String(b)}'`);
-  } else err('starter', "must be 'empty', 'prebuilt' or {buildings:[...]}");
+  } else err('starter', "must be 'empty', 'prebuilt', 'rescue' or {buildings:[...]}");
 
   const disabled: string[] = [];
   if (!isObj(raw.modifiers)) err('modifiers', 'must be an object (may be empty)');
   else {
     const m = raw.modifiers;
-    keys(m, ['snowMultiplier', 'guestMix', 'costMultipliers', 'disabledBuildings', 'noLoans', 'startingDebt', 'weatherHarsh', 'bearsMax', 'eventBias'], 'modifiers');
+    keys(m, ['snowMultiplier', 'guestMix', 'costMultipliers', 'disabledBuildings', 'noLoans', 'startingDebt', 'startRating', 'weatherHarsh', 'bearsMax', 'eventBias'], 'modifiers');
+    if (m.startRating !== undefined) range(m, 'startRating', 'modifiers.', 0.5, 5);
     if (m.snowMultiplier !== undefined) range(m, 'snowMultiplier', 'modifiers.', 0.2, 3);
     if (m.weatherHarsh !== undefined) range(m, 'weatherHarsh', 'modifiers.', 0, 2);
     if (m.bearsMax !== undefined) range(m, 'bearsMax', 'modifiers.', 0, 8, true);
@@ -230,7 +239,7 @@ export function validateScenario(raw: unknown): ValidationResult {
     }
     if (m.startingDebt !== undefined) {
       if (!isObj(m.startingDebt)) err('modifiers.startingDebt', 'must be an object');
-      else { keys(m.startingDebt, ['amount', 'ratePct', 'termMonths'], 'modifiers.startingDebt'); range(m.startingDebt, 'amount', 'modifiers.startingDebt.', 1000, 5_000_000, true); range(m.startingDebt, 'ratePct', 'modifiers.startingDebt.', 0, 25); range(m.startingDebt, 'termMonths', 'modifiers.startingDebt.', 6, 240, true); }
+      else { keys(m.startingDebt, ['amount', 'ratePct', 'termMonths', 'deposit'], 'modifiers.startingDebt'); if (m.startingDebt.deposit !== undefined && typeof m.startingDebt.deposit !== 'boolean') err('modifiers.startingDebt.deposit', 'must be true or false'); range(m.startingDebt, 'amount', 'modifiers.startingDebt.', 1000, 5_000_000, true); range(m.startingDebt, 'ratePct', 'modifiers.startingDebt.', 0, 25); range(m.startingDebt, 'termMonths', 'modifiers.startingDebt.', 6, 240, true); }
     }
   }
   if (isObj(st) && Array.isArray(st.buildings)) for (const b of st.buildings) if (disabled.includes(b as string)) err('starter.buildings', `'${String(b)}' is also in disabledBuildings`);
@@ -278,7 +287,12 @@ export function validateScenario(raw: unknown): ValidationResult {
 
   if (!isObj(raw.failure)) err('failure', 'must be an object');
   else {
-    keys(raw.failure, ['bankrupt', 'ratingBelow'], 'failure');
+    keys(raw.failure, ['bankrupt', 'ratingBelow', 'foreclosure'], 'failure');
+    if (raw.failure.foreclosure !== undefined) {
+      const f = raw.failure.foreclosure;
+      if (!isObj(f)) err('failure.foreclosure', 'must be {days, floor}');
+      else { keys(f, ['days', 'floor'], 'failure.foreclosure'); range(f, 'days', 'failure.foreclosure.', 7, 720, true); range(f, 'floor', 'failure.foreclosure.', 1000, 1_000_000, true); }
+    }
     if (typeof raw.failure.bankrupt !== 'boolean') err('failure.bankrupt', 'must be true or false');
     if (raw.failure.ratingBelow !== undefined) {
       const r = raw.failure.ratingBelow;
