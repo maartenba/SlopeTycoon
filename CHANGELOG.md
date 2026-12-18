@@ -9,7 +9,6 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 ### Highlights
 
 - **A new scenario, Lakeside Summer**: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer activities, hold a Downhill Race and the Summer Music Festival; the gold medal also wants the Mountain Concert (it needs a gondola) and a good number of tour riders.
-- **Money and the tour goal can get tighter later**: the owner played it and approved it; the scripted player ends with plenty of cash left, so the numbers may change.
 - **Hold a Downhill Race in summer**: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.
 - **Summer-only scenarios stay quiet about snow**: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter.
 

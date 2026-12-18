@@ -7,7 +7,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     "date": "2026-12-18",
     "highlights": [
       "A new scenario, Lakeside Summer: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer…",
-      "Money and the tour goal can get tighter later: the owner played it and approved it; the scripted player ends with plenty of cash left, so the…",
       "Hold a Downhill Race in summer: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.",
       "Summer-only scenarios stay quiet about snow: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter."
     ]
