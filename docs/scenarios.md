@@ -169,3 +169,26 @@ Human-hard: the *top third* trails (summer-escape) and *nobody in hospital* (saf
 ![Lose dialog](img/scenarios-lose.webp)
 
 `.weave/shots/`: `scen-menu-1280` (main menu with the Scenarios button), `scen-picker`, `scen-picker-1000`, `scen-card` (in-game card), `scen-card-1000`, `scen-card-1920`, `scen-win`, `scen-lose`. The win / lose shots use the debug hook `__slope.scenario.forceResult('won' | 'lost')`.
+
+## 0.14.1 all-scenario check (budget bot)
+
+`npx vite-node scripts/analysis/scenarioBudget.ts <all ids>` (the budget bot with each scenario's policy / script, real start money; no scenario file changed except the Lakeside start cash above):
+
+| scenario | start | min cash | required done | margin | result | final cash |
+|---|---|---|---|---|---|---|
+| first-tracks | $150k | $89k | day 18 / 180 | 90 % | bronze | $285k |
+| family-valley | $150k | $75k | not complete (bot) | - | lost (time) | $401k |
+| powder-dreams | $150k | $72k | not complete (bot) | - | lost (time) | $251k |
+| summer-escape | $150k | $118k | day 46 / 90 | 49 % | bronze | $196k |
+| alpine-giant | $650k | $155k | day 457 / 540 | 15 % | bronze | $731k |
+| safe-slopes | $150k | $67k | day 28 / 180 | 84 % | bronze | $223k |
+| race-town | $90k | $9.9k | day 35 / 360 | 90 % | bronze | $295k |
+| freestyle-valley | $70k | $9.6k ($-13.8k net of the one loan) | day 42 / 360 | 88 % | bronze | $194k |
+| wellness-retreat | $120k | $19k | day 100 / 360 | 72 % | bronze | $369k |
+| second-chance-peak | $15k | $4.6k | day 221 / 360 | 39 % | bronze | $105k |
+| lakeside-summer | $145k | $74k | day 52 / 60 | 13 % | bronze | $99k |
+
+Findings (nothing else changed, goldens untouched):
+* **Family Valley and Powder Dreams "not complete" is a bot artefact, not a hard scenario**: with the `respectBudget` opening the policy's own buildings are not placed ("cannot place playground / kidsGround", no cannon field), although min cash stays above $70k. The older $5M bot wins both (silver 150 and bronze 130, required sets on day 62 / 49). Making the budget opening place those buildings is a bot task for later (a first attempt with a `budgetOpening` list could not place them, reverted).
+* **Easy on paper** (bot margin 84-90 %, lots of idle cash): first-tracks (the tutorial-level scenario, by design), safe-slopes, race-town, freestyle-valley. These are scripted players that book everything at once; a person is slower and the playtests (2026-12-03) found them fine. Left alone.
+* Alpine Giant ends with $731k idle on a $650k start; margin 15 % is tight on time, loose on money; left alone.
