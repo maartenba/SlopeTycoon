@@ -91,7 +91,7 @@ const MEASURE = `(() => {
 const D = `const D=document,dock=D.querySelector('st-dock'),q=(t)=>D.querySelector(t),sl=(ms)=>new Promise(r=>setTimeout(r,ms));`;
 const CLOSE_ALL = `(async()=>{ ${D} try{ __slope.tools.reset(); __slope.touch?.toolChanged?.(); }catch{} dock.show(null); for (const t of ['st-settings','st-stats','st-help','st-pause-menu','st-whats-new','st-recap']) { const e=q(t); try{ e&&e.close&&e.close(); e&&e.dismiss&&e.dismiss(); }catch{} } try{ __slope.yearReport.el.close() }catch{}; window.__init=window.__init||{}; for (const t of ['st-news','st-goals']) { const b=q(t)?.shadowRoot?.querySelector('[aria-expanded]'); if (!b) continue; if (window.__init[t]===undefined) window.__init[t]=b.getAttribute('aria-expanded')==='true'; if ((b.getAttribute('aria-expanded')==='true')!==window.__init[t]) b.click(); } const a=q('st-assistant'); a&&a.toggleAdvice&&a.toggleAdvice(false); __slope.select(null); try{ q('st-profile').show(null) }catch{} })()`;
 
-type Boot = 'career' | 'scen';
+type Boot = 'career' | 'scen' | 'rescue' | 'summer'; // 0.14.1: rescue = Second Chance Peak, summer = Lakeside Summer
 interface State { id: string; boot: Boot; kind: 'default' | 'tool' | 'modal'; setup: string; act?: (p: Page, dev: Device, h: number) => Promise<string | void>; note?: string }
 
 /** Project world (tile corner x, z) to CSS px. */
@@ -125,6 +125,14 @@ const STATES: State[] = [
   { id: 'default', boot: 'career', kind: 'default', setup: '' },
   { id: 'goals-open', boot: 'career', kind: 'default', setup: `${D} const b=q('st-goals').shadowRoot.querySelector('[aria-expanded]'); if(b&&b.getAttribute('aria-expanded')!=='true') b.click()` },
   { id: 'scenario-default', boot: 'scen', kind: 'default', setup: '', note: 'Family Valley scenario card' },
+  { id: 'scenario-rescue', boot: 'rescue', kind: 'default', setup: '', note: 'Second Chance Peak card (loan + foreclosure goals)' },
+  { id: 'rescue-goals-open', boot: 'rescue', kind: 'default', setup: `${D} const b=q('st-scenario-card')?.shadowRoot?.querySelector('[aria-expanded]'); if(b&&b.getAttribute('aria-expanded')!=='true') b.click()` },
+  { id: 'rescue-rudi', boot: 'rescue', kind: 'default', setup: `${D} const a=q('st-assistant'); a.toggleAdvice&&a.toggleAdvice(true)` },
+  { id: 'scenario-summer', boot: 'summer', kind: 'default', setup: '', note: 'Lakeside Summer card (ten objectives)' },
+  { id: 'summer-goals-open', boot: 'summer', kind: 'default', setup: `${D} const b=q('st-scenario-card')?.shadowRoot?.querySelector('[aria-expanded]'); if(b&&b.getAttribute('aria-expanded')!=='true') b.click()` },
+  { id: 'summer-rudi', boot: 'summer', kind: 'default', setup: `${D} const a=q('st-assistant'); a.toggleAdvice&&a.toggleAdvice(true)` },
+  { id: 'medical-inspector', boot: 'career', kind: 'default', setup: `${D} const s=__slope; s.sim.progression.setLevel(6); s.economy.earn('other',900000); let id=null; for (const t of ['patrolHub','medicalCentre']) { for(let r=0;r<2&&!id;r++) for(let y=8;y<56&&!id;y+=2) for(let x=8;x<56&&!id;x+=2){ const b=s.debugPlace(t,x,y,r,true); if(b.ok){ if(t==='medicalCentre') id=b.building.id; break; } } } const tb=q('st-toast').shadowRoot.querySelector('.box'); if(tb) tb.replaceChildren(); if(id) s.select(id)`, note: 'Medical Centre inspector (0.12.1); the level-up toast of the set-up is cleared (it is not part of the state)' },
+  { id: 'lift-inspector', boot: 'rescue', kind: 'default', setup: `${D} const s=__slope,l=s.sim.lifts.all()[0]; const c=s.renderer.controls; c.target.set(l.bottom.x+1,0,l.bottom.y+1); c.zoom=1; c.zoomBy(2.4); await sl(700)`, act: async (p, _d, _h) => { const l = await p.evaluate('(()=>{const l=__slope.sim.lifts.all()[0];return {x:l.bottom.x+1,z:l.bottom.y+1}})()') as { x: number; z: number }; const M = await p.evaluate(projectJs(l.x, l.z)) as { x: number; y: number }; await p.mouse.click(Math.round(M.x), Math.round(M.y)); await sleep(1200); }, note: 'lift inspector with the Evening (night hours) select (0.12.3), opened by tapping the bottom station' },
   { id: 'rudi-advice', boot: 'career', kind: 'default', setup: `${D} const a=q('st-assistant'); a.toggleAdvice&&a.toggleAdvice(true)` },
   { id: 'news-open', boot: 'career', kind: 'default', setup: `${D} const n=q('st-news'); const b=n.shadowRoot.querySelector('[aria-expanded]'); if(b&&b.getAttribute('aria-expanded')!=='true') b.click()` },
   { id: 'toast', boot: 'career', kind: 'default', setup: `${D} const t=q('st-toast'); t.show('Snow is on the way: the lifts open at 08:00','info',9000); t.show('Not enough money for a Lodge','warn',9000)` },
@@ -144,7 +152,7 @@ const STATES: State[] = [
 async function boot(browser: any, base: string, dev: Device, kind: Boot): Promise<Page> {
   const page: Page = await browser.newPage();
   await page.setViewport({ width: dev.w, height: dev.fullH - dev.chrome, deviceScaleFactor: dev.dpr, hasTouch: true, isMobile: true });
-  const qp = kind === 'scen' ? 'scenario=family-valley&hints=0&touch=1&touchhold=6000' : 'size=64&seed=61&start=winter&hints=0&touch=1&touchhold=6000';
+  const qp = kind === 'scen' || kind === 'rescue' || kind === 'summer' ? `scenario=${kind === 'rescue' ? 'second-chance-peak' : kind === 'summer' ? 'lakeside-summer' : 'family-valley'}&hints=0&touch=1&touchhold=6000` : 'size=64&seed=61&start=winter&hints=0&touch=1&touchhold=6000';
   await page.goto(`${base}?${qp}`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => !!(window as any).__slope?.view, { timeout: 120000 });
   await sleep(3000);
@@ -163,7 +171,7 @@ try {
     const dev = DEVICES.find((d) => d.id === id)!;
     const effH = dev.fullH - dev.chrome;
     console.log(`== ${dev.name}: inner ${dev.w}x${effH} (full ${dev.fullH}) dpr ${dev.dpr}`);
-    for (const boottype of ['career', 'scen'] as Boot[]) {
+    for (const boottype of ['career', 'scen', 'rescue', 'summer'] as Boot[]) {
       const list = STATES.filter((s) => s.boot === boottype && (!ONLY || ONLY.includes(s.id)));
       if (!list.length) continue;
       const page = await boot(br, srv.url, dev, boottype);
