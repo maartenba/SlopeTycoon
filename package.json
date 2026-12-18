@@ -38,6 +38,7 @@
     "test:perf": "PERF=1 vitest run --config vitest.perf.config.ts",
     "test:all": "npm test && npm run test:perf",
     "boot:shots": "vite-node scripts/boot-shots.ts",
+    "boot:time": "vite-node scripts/boot-time.ts",
     "shot": "vite-node scripts/shot.ts",
     "promo:towns": "vite-node scripts/promo/capture.ts --build-towns",
     "promo:capture": "vite-node scripts/promo/capture.ts",
