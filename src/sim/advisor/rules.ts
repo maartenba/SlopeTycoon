@@ -63,6 +63,8 @@ export interface RuleCtx {
 export interface Rule { id: string; /** Re-evaluated every in-game hour (cheap) instead of daily. */ cheap?: boolean; /** Dropped at once when it stops firing (state-based 'missing building' rules: no hysteresis). */ instant?: boolean; /** Player impact weight 1..3 (ranking). */ impact: 1 | 2 | 3; /** Days a rule that stopped firing stays quiet before it may come back (Advisor.mayEnter); default by severity. */ refireDays?: number; eval(c: RuleCtx): Advice | null }
 
 const rule = (id: string, impact: 1 | 2 | 3, ev: Rule['eval'], cheap = false, instant = true, refireDays?: number): Rule => ({ id, impact, eval: ev, cheap, instant, ...(refireDays !== undefined ? { refireDays } : {}) });
+/** A scenario that starts on an exact summer day and never reaches winter (Lakeside Summer): no ski or snow advice. */
+const summerOnly = (sim: Sim): boolean => sim.scenario?.def.startDay !== undefined && sim.scenario.def.startSeason === 'summer';
 const has = (sim: Sim, ...types: string[]): boolean => sim.buildings.all().some((b) => b.active && types.includes(b.type));
 const pct = (n: number): number => Math.round(n * 100);
 const liftTarget = (l: { id: number; bottom: Pt }): AdviceTarget => ({ x: l.bottom.x, y: l.bottom.y, kind: 'lift', id: l.id });
@@ -112,7 +114,7 @@ export const estimatedUpkeep = (sim: Sim): number => sim.buildings.all().reduce(
  */
 export const SUGGESTION_IDS: ReadonlySet<string> = new Set([
   'chapel.suggest', 'schirmbar.suggest', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
-  'carnival.available', 'concert.available', 'park.available', 'race.course.available', 'race.day.book',
+  'carnival.available', 'concert.available', 'park.available', 'race.course.available', 'race.day.book', 'race.mtb.book',
   'marketing.ready', 'marketing.parkJam', 'marketing.summerCamp', 'marketing.anglers', 'marketing.wellness', 'marketing.school', 'marketing.powder', 'marketing.trainIdle',
   'eco.centre', 'trees.nursery', 'eco.recycling', 'photo.viewpoint',
 ]);
@@ -153,7 +155,7 @@ export const RULES: readonly Rule[] = [
   // ---- piste quality ----
   rule('grooming.none', 2, (c) => {
     const p = c.pistes();
-    if (p.tiles < 30 || has(c.sim, 'groomerGarage', 'snowcatOutpost')) return null;
+    if (p.tiles < 30 || has(c.sim, 'groomerGarage', 'snowcatOutpost') || summerOnly(c.sim)) return null;
     const w = notWorking(c, 'grooming.none', 'warn', 'groomerGarage', 'snowcatOutpost');
     if (w) return w;
     const s = near(c, 'grooming.none', 'groomerGarage', anchors(c.sim).lodge);
@@ -267,7 +269,7 @@ export const RULES: readonly Rule[] = [
   })() : null), true, true),
   // ---- services / arrival ----
   rule('school.none', 2, (c) => {
-    if (has(c.sim, 'skiSchoolHQ')) return null;
+    if (has(c.sim, 'skiSchoolHQ') || summerOnly(c.sim)) return null;
     const n = familyCount(c.sim);
     if (n < (c.shown ? 4 : 6)) return null;
     const w = notWorking(c, 'school.none', 'info', 'skiSchoolHQ');
@@ -402,6 +404,13 @@ export const RULES: readonly Rule[] = [
     if (c.season !== 'winter' || sim.guestSim.store.count < (c.shown ? 10 : 15) || d.requirement() !== null || d.held > 0 || d.bookings.length || d.session || d.results.length) return null;
     const k = sim.race.courses().find((x) => !x.mtb && x.valid && x.open);
     return k ? { id: 'race.day.book', severity: 'info', ...TEXT.raceDayBook(sim.names.pisteName(k.run)), target: { x: k.run.top.x, y: k.run.top.y } } : null;
+  }),
+  // Downhill Race (0.14.0, Lakeside Summer): the summer twin of race.day.book: a valid, open downhill course and no race day ever booked, held or running. Never required by a goal (the scenario asks for a race day, the tip is generic).
+  rule('race.mtb.book', 1, (c) => {
+    const sim = c.sim, d = sim.raceDay;
+    if (c.season !== 'summer' || sim.guestSim.store.count < (c.shown ? 10 : 15) || d.requirement() !== null || d.held > 0 || d.bookings.length || d.session || d.results.length) return null;
+    const k = sim.race.courses().find((x) => x.mtb && x.valid);
+    return k ? { id: 'race.mtb.book', severity: 'info', ...TEXT.raceMtbBook(sim.courseName(k)), target: { x: k.run.top.x, y: k.run.top.y } } : null;
   }),
   // Snow park (0.9.0, docs/snow-park.md): a blue or harder run long enough and no park yet; a park that is nearly long enough; a worn park. Never required by a goal.
   rule('park.available', 1, (c) => {

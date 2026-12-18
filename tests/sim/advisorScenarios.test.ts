@@ -19,6 +19,8 @@ import { sentence } from '../../src/ui/text';
 import { tutorialSim, makeEngine } from '../tutorial/helpers';
 import { Queries } from '../../src/tutorial/queries';
 import { mainRun, paintRun, prepareCourse, prepareDownhill } from './race/helpers';
+/** A valid downhill course (reuses one another fixture made: a second set of huts cannot be placed). */
+const mtbCourseOnce = (s: Sim): number => { s.progression.unlockAll = true; const have = s.race.courses().find((k) => k.mtb && k.valid); if (have) return have.id; const { id } = prepareDownhill(s, 2, true); s.setRunCourse(id, true); s.tick(1); return id; };
 
 type Pt = { x: number; y: number };
 const make = (seed = 61, size: 64 | 128 | 256 = 64): Sim => {
@@ -439,6 +441,11 @@ const SCENARIOS: Scenario[] = [
       { name: 'a bike lift stands at the top again', apply: (s) => { s.lifts.all().forEach((l) => { l.kind = 'chair4'; }); } },
       { name: 'the player un-marks the course', apply: (s) => { for (const id of s.runSettings.courseIds()) s.setRunCourse(id, false); } },
     ],
+  },
+  {
+    id: 'race.mtb.book', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; mtbCourseOnce(s); guests(s, 20); s.game.date.day = seasonStartDay('summer') + 5; },
+    fixes: [{ name: 'a race day is booked', apply: (s) => { s.raceDay.bookings.push({ course: 1, day: 999 }); } }],
   },
   {
     id: 'tourist.office', daily: true,
