@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.14.0",
+    "date": "2026-12-18",
+    "highlights": [
+      "A new scenario, Lakeside Summer: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer…",
+      "Money and the tour goal can get tighter later: the owner played it and approved it; the scripted player ends with plenty of cash left, so the…",
+      "Hold a Downhill Race in summer: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.",
+      "Summer-only scenarios stay quiet about snow: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter."
+    ]
+  },
+  {
     "version": "0.13.2",
     "date": "2026-12-17",
     "highlights": [
@@ -20,15 +30,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "A tidier river mouth: the thin tan strip where a river runs into a pond is gone.",
       "Red crosses glow at night: the crosses on the first-aid post, Patrol Hub, Medical Centre and ambulances are clearly visible after dark, without…",
       "A softer jump shadow: the shadow under an airborne freestyler now fades out at its edge instead of ending in a hard disc."
-    ]
-  },
-  {
-    "version": "0.13.0",
-    "date": "2026-12-17",
-    "highlights": [
-      "A tenth scenario: Second Chance Peak: take over a run-down resort with a loan the last owner left behind: an old chair that breaks every week, no…",
-      "Early repayment matters: the starting loan came with no cash, and you can pay it off in full at any time. The objectives ask for 30 open days…",
-      "The bank means it: in this scenario the bank forecloses after 120 days more than $50,000 in the red (and there are no new loans)."
     ]
   }
 ];

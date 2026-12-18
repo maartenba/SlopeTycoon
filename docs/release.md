@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.13.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.14.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.14.0 (2026-12-18, macOS, Node v24.24.0)
+
+Lakeside Summer, the eleventh scenario (one summer, `startDay`, four summer facts, `scenario` save v4) and the Rudi `race.mtb.book` tip. No golden moved. Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3398.8 kB raw / 1201.2 kB gzip (0.13.2: 1199.9 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5537 passed, 144 skipped (544 files) |
+| Gate | `npm run gate:full` | 46 of 46 stages pass on the first attempt (no retries, no flaky), 6 slots, wall 24.8 min, run on the final 0.14.0 tree (only this table line was edited afterwards) |
 
 ## 0.13.2 (2026-12-17, macOS, Node v24.24.0)
 
