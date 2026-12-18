@@ -238,5 +238,10 @@
     "tagline": "one summer on the lake",
     "lead": "A new scenario, Lakeside Summer. There is no ski business here at all: you start on 1 June with a lodge, a car park, toilets and $180,000, and the summer ends on 30 September, so there is no winter to fall back on. You open trails and a handful of summer activities, put huts on a red bike trail and hold a Downhill Race, and book the Summer Music Festival. The gold medal also wants the Mountain Concert, which needs a gondola and can only start in the first ten days of September, plus a good number of tour riders. Rudi now points at the Downhill Race once a course stands. The money is loose and the tour-rider goal is a guess, and I will tighten both once more people have played it.",
     "shot": "season-summer"
+  },
+  "0.14.1": {
+    "tagline": "a tighter summer, and some checking",
+    "lead": "A small release. Lakeside Summer now starts with $145,000 instead of $180,000, because my scripted test player ended the summer with more than a hundred thousand dollars it never needed. It still wins, just less comfortably. I also sent that player through all eleven scenarios to see which ones are too easy or too hard: they all hold up, and the numbers are written down in the developer notes. On phones I checked the new scenario cards, Rudi, the Medical Centre and the lift's Evening setting on five screen sizes, and nothing needed fixing. I tried again to catch a freestyler in mid-air for a hero picture and the frames I got were too busy to use, so the site pictures stay as they are.",
+    "shot": "season-summer"
   }
 }

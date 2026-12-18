@@ -4,6 +4,29 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-18 (pre-release)
+
+### Highlights
+
+- **Lakeside Summer starts a little tighter**: you now begin with $145,000 instead of $180,000. The scripted test player still wins the bronze medal with room to spare and still ends with money in the bank, so the opening is no harder to survive, just less comfortable.
+- **All eleven scenarios checked again**: a scripted player was sent through every scenario. Every one is still winnable, none needed a change apart from Lakeside Summer, and the gold goals stay within reach.
+- **Phones checked once more**: the scenario cards of Second Chance Peak and Lakeside Summer, Rudi's advice, the Medical Centre and the lift's Evening hours were checked on five phone sizes. Nothing overlaps and every button is big enough to tap.
+
+### Changed
+
+- Scenario `lakeside-summer`: `startMoney` 180,000 -> 145,000 (budget bot: minimum cash $74k, final $98.5k, required set done on day 52 of 60, bronze; `docs/scenarios.md`).
+- The 0.14.0 What's new list lost an internal line that was not meant for players.
+
+### Added
+
+- `npm run boot:time` (start-up timing of the production build) and a bundle analysis in `docs/perf.md` (start-up is world generation, not download; no safe split-off found, size unchanged).
+- `mobile:audit2` states for the rescue and summer scenario cards, Rudi, the Medical Centre and the lift inspector (`docs/mobile-ui-v2.md` "0.14.1").
+- `scripts/shots/look-hero.ts` `lift` parameter (frames the rider and the shadow together). No clean airborne hero shot was found; the site shot is unchanged.
+
+### Known
+
+- With the budget opening the scripted player does not complete Family Valley or Powder Dreams (it cannot place their first buildings); the older $5M player wins both. A bot limit, not a scenario problem (`docs/scenarios.md` "0.14.1 all-scenario check").
+
 ## [0.14.0] - 2026-12-18 (pre-release)
 
 ### Highlights

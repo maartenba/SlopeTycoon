@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.14.1",
+    "date": "2026-12-18",
+    "highlights": [
+      "Lakeside Summer starts a little tighter: you now begin with $145,000 instead of $180,000. The scripted test player still wins the bronze medal with…",
+      "All eleven scenarios checked again: a scripted player was sent through every scenario. Every one is still winnable, none needed a change apart from…",
+      "Phones checked once more: the scenario cards of Second Chance Peak and Lakeside Summer, Rudi's advice, the Medical Centre and the lift's Evening…"
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-18",
     "highlights": [
@@ -18,17 +27,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Slanted river stretches keep the river's width: where a river runs diagonally it is now as wide as a straight stretch (it was about 40 % wider, so…",
       "Ambulance crosses at night, checked: I framed a parked ambulance after dark at last. Its roof and side crosses glow the same pink-red as the crosses…",
       "Jump shadow, checked: under a freestyler flying off a real kicker the shadow sits straight below the rider on screen, as it should; it only looks…"
-    ]
-  },
-  {
-    "version": "0.13.1",
-    "date": "2026-12-17",
-    "highlights": [
-      "Rudi speaks up early in Second Chance Peak: the Ski Patrol Hub tip (the objective asks for one) and a ticket-price tip now show in the first days…",
-      "Pond and lake reflections (High graphics): ponds and lakes now show a soft mirror of the wood, ridge or far bank behind them, fading into the sky…",
-      "A tidier river mouth: the thin tan strip where a river runs into a pond is gone.",
-      "Red crosses glow at night: the crosses on the first-aid post, Patrol Hub, Medical Centre and ambulances are clearly visible after dark, without…",
-      "A softer jump shadow: the shadow under an airborne freestyler now fades out at its edge instead of ending in a hard disc."
     ]
   }
 ];

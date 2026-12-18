@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.14.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.14.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.14.1 (2026-12-18, macOS, Node v24.24.0)
+
+Polish: Lakeside Summer starts with $145,000 (was $180,000), an all-scenario budget-bot check (findings in `docs/scenarios.md`), `npm run boot:time` and a bundle analysis (`docs/perf.md`, no change to the bundle), phone audit states for the 0.12-0.14 UI (`docs/mobile-ui-v2.md`), the 0.14.0 What's new list cleaned. No golden moved, no save change. Details: `CHANGELOG.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3398.4 kB raw / 1201.0 kB gzip (0.14.0: 1201.2 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5537 passed, 144 skipped (544 files) |
+| Gate | `npm run gate:full` | 46 of 46 stages pass, wall 39.8 min, 6 slots; `mobile:audit2` was FLAKY (first attempt: the Medical Centre state's own set-up toast, fixed in the audit script; the retry ran the fixed script and passed), no other retry; the lint fix of the same script was made after an earlier aborted run, which was re-run from the start. Run on the final 0.14.1 tree (only this table line was edited afterwards) |
 
 ## 0.14.0 (2026-12-18, macOS, Node v24.24.0)
 
