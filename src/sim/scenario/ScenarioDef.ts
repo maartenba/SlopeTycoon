@@ -14,12 +14,13 @@ import { PRESET_IDS, type TerrainPresetId } from '../../world/TerrainPresets';
 import { START_SEASONS, type StartSeason } from '../../game/difficulty';
 import { UNLOCKS, key as unlockKey } from '../../config/unlocks';
 import { GUEST_TYPE_NAMES } from '../guests/Guest';
+import { FESTIVAL_IDS } from '../../config/festivals';
 
 export type Deadline = { days: number } | { months: number } | { years: number };
 export const deadlineDays = (d: Deadline): number => ('days' in d ? d.days : 'months' in d ? d.months * DAYS_PER_MONTH : d.years * DAYS_PER_YEAR);
 
 /** Facts an objective can read. `arg` says what the optional argument means. `mono` = never decreases (a cap on it can fail for good). */
-export type FactArg = 'none' | 'building' | 'lift' | 'difficulty' | 'incident';
+export type FactArg = 'none' | 'building' | 'lift' | 'difficulty' | 'incident' | 'festival';
 export interface FactInfo { id: string; label: string; arg: FactArg; argRequired?: boolean; mono?: boolean; unit: 'count' | 'money' | 'stars' | 'percent' | 'tiles' | 'days' }
 
 export const FACTS = [
@@ -57,6 +58,10 @@ export const FACTS = [
   { id: 'weddings', label: 'Weddings held', arg: 'none', mono: true, unit: 'count' },
   { id: 'daysWithoutBreakdown', label: 'Open days without a lift breakdown', arg: 'none', unit: 'days' },
   { id: 'loansCleared', label: 'Starting loan repaid (1 = yes)', arg: 'none', mono: true, unit: 'count' },
+  { id: 'festivalsHeld', label: 'Festivals held (of one id)', arg: 'festival', argRequired: true, mono: true, unit: 'count' },
+  { id: 'mtbCourses', label: 'Valid downhill courses (of a trail difficulty 3-4)', arg: 'difficulty', unit: 'count' },
+  { id: 'summerActivities', label: 'Different summer activities', arg: 'none', unit: 'count' },
+  { id: 'tourRiders', label: 'Tour riders (rafting, canyoning, quad)', arg: 'none', mono: true, unit: 'count' },
   { id: 'level', label: 'Resort level (Career unlocks only)', arg: 'none', unit: 'count' },
 ] as const satisfies readonly FactInfo[];
 export type FactId = (typeof FACTS)[number]['id'];
@@ -121,6 +126,8 @@ export interface ScenarioDef {
   seed: number;
   preset: TerrainPresetId;
   startSeason: StartSeason;
+  /** 0.14.0: exact start day of the year (0..179, sim day 0 = 1 April; 30 = 1 June). Absent = the start of the season + 10 days. */
+  startDay?: number;
   difficulty?: DifficultyId;
   startMoney: number | null;
   startLoan: boolean;
@@ -138,8 +145,9 @@ export interface ScenarioDef {
 /**
  * v2 (0.10.0): `spa` / `spaLast` (cumulative spa visits). A v1 save loads (the counter starts from the visits the standing spas have served).
  * v3 (0.13.0): `clean` (open days since the last lift breakdown). A v1 / v2 save loads with 0.
+ * v4 (0.14.0): `tours` / `toursLast` (cumulative tour riders). A v1-v3 save loads with 0 (counting starts from the riders the standing bases have carried).
  */
-export const SCENARIO_VERSION = 3;
+export const SCENARIO_VERSION = 4;
 
 // ---------------------------------------------------------------------------------------------------------------------------- validator
 
@@ -183,10 +191,11 @@ export function validateScenario(raw: unknown): ValidationResult {
     if (info.arg === 'building') { if (typeof arg !== 'string' || !BUILDINGS[arg]) err(`${path}.arg`, `unknown building id '${String(arg)}'`); }
     else if (info.arg === 'lift') { if (typeof arg !== 'string' || !(arg in LIFTS)) err(`${path}.arg`, `unknown lift kind '${String(arg)}'`); }
     else if (info.arg === 'difficulty') { if (!num(arg) || ![1, 2, 3, 4].includes(arg)) err(`${path}.arg`, 'piste difficulty must be 1, 2, 3 or 4'); }
+    else if (info.arg === 'festival') { if (typeof arg !== 'string' || !(FESTIVAL_IDS as readonly string[]).includes(arg)) err(`${path}.arg`, `unknown festival id '${String(arg)}'`); }
     else if (info.arg === 'incident') { if (typeof arg !== 'string' || !(INCIDENT_KINDS as readonly string[]).includes(arg)) err(`${path}.arg`, `incident kind must be one of ${INCIDENT_KINDS.join(', ')}`); }
   };
 
-  const top = ['id', 'name', 'blurb', 'tagline', 'stars', 'mapSize', 'seed', 'preset', 'startSeason', 'difficulty', 'startMoney', 'startLoan', 'unlocks', 'starter', 'modifiers', 'objectives', 'deadline', 'medals', 'failure', 'score'];
+  const top = ['id', 'name', 'blurb', 'tagline', 'stars', 'mapSize', 'seed', 'preset', 'startSeason', 'startDay', 'difficulty', 'startMoney', 'startLoan', 'unlocks', 'starter', 'modifiers', 'objectives', 'deadline', 'medals', 'failure', 'score'];
   keys(raw, top, '');
   if (typeof raw.id !== 'string' || !/^[a-z][a-z0-9-]{2,31}$/.test(raw.id)) err('id', 'must be a lower-case slug (3..32 characters: a-z, 0-9, -)');
   str(raw, 'name', '', 40); str(raw, 'blurb', '', 280, 10); str(raw, 'tagline', '', 90, 3);
@@ -195,6 +204,7 @@ export function validateScenario(raw: unknown): ValidationResult {
   range(raw, 'seed', '', 0, 999_999_999, true);
   if (!(PRESET_IDS as readonly string[]).includes(raw.preset as string)) err('preset', `must be one of ${PRESET_IDS.join(', ')}`);
   if (!(START_SEASONS as readonly string[]).includes(raw.startSeason as string)) err('startSeason', `must be one of ${START_SEASONS.join(', ')}`);
+  if (raw.startDay !== undefined) range(raw, 'startDay', '', 0, 179, true);
   if (raw.difficulty !== undefined && !(DIFFICULTY_IDS as readonly string[]).includes(raw.difficulty as string)) err('difficulty', `must be one of ${DIFFICULTY_IDS.join(', ')}`);
   if (raw.startMoney !== null) range(raw, 'startMoney', '', 0, 5_000_000, true);
   if (typeof raw.startLoan !== 'boolean') err('startLoan', 'must be true or false');

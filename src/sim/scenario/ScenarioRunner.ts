@@ -16,6 +16,7 @@ import type { GameBus } from '../../core/events';
 import type { SeasonId } from '../../core/events';
 import { DAYS_PER_MONTH, DAYS_PER_YEAR } from '../../config/balance';
 import type { GoalFacts, GoalWorld } from '../goals/Goals';
+import { countSummerActivities } from '../../config/summer';
 import { deadlineDays, factInfo, SCENARIO_VERSION, type Comparator, type FactId, type ObjectiveDef, type ScenarioDef } from './ScenarioDef';
 
 export type Medal = 'none' | 'bronze' | 'silver' | 'gold';
@@ -53,6 +54,12 @@ export interface ScenarioWorld extends GoalWorld {
   weddingsHeld?(): number;
   /** 0.13.0: the loan the scenario started with is fully repaid. */
   startingLoanCleared?(): boolean;
+  /** 0.14.0 summer facts: absent in a fixture = 0. */
+  festivalsHeld?(id: string): number;
+  /** Valid downhill (MTB) courses; `difficulty` (3 red / 4 black) narrows to that trail difficulty. */
+  mtbCourses?(difficulty?: number): number;
+  /** Riders the standing tour bases (rafting, canyoning, quad) have carried so far. */
+  tourRiders?(): number;
 }
 
 export interface ObjState { met: boolean; failed: boolean; hold: number; metDay: number | null; value: number; progress: number }
@@ -69,6 +76,8 @@ export interface ScenarioSave {
   spa?: number; spaLast?: number;
   /** v3: open days since the last lift breakdown (absent in a v1 / v2 save). */
   clean?: number;
+  /** v4: cumulative tour riders and the standing bases' rider sum at the last sample (absent in a v1-v3 save). */
+  tours?: number; toursLast?: number;
   states: Record<string, ObjState>; finished: Omit<ScenarioResult, 'objectives'> | null;
 }
 
@@ -77,7 +86,7 @@ export const compare = (v: number, op: Comparator, t: number): boolean => (op ==
 const fmt = (n: number): string => Math.round(n).toLocaleString('en-US');
 
 /** Value of a fact right now. */
-export interface Counters { family: number; summer: number; openDays: number; happy: number; famHappy: number; /** Cumulative spa visits (survives a demolished spa); absent in fixtures. */ spa?: number; /** Open days without a lift breakdown (0.13.0). */ clean?: number }
+export interface Counters { family: number; summer: number; openDays: number; happy: number; famHappy: number; /** Cumulative spa visits (survives a demolished spa); absent in fixtures. */ spa?: number; /** Open days without a lift breakdown (0.13.0). */ clean?: number; /** Cumulative tour riders (survives a demolished base; 0.14.0). */ tours?: number }
 export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | undefined, c: Counters): number {
   const f = w.facts();
   switch (id) {
@@ -115,6 +124,10 @@ export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | un
     case 'weddings': return w.weddingsHeld?.() ?? 0;
     case 'daysWithoutBreakdown': return c.clean ?? 0;
     case 'loansCleared': return w.startingLoanCleared?.() ? 1 : 0;
+    case 'festivalsHeld': return w.festivalsHeld?.(String(arg)) ?? 0;
+    case 'mtbCourses': return w.mtbCourses?.(typeof arg === 'number' ? arg : undefined) ?? 0;
+    case 'summerActivities': return countSummerActivities(w.buildings().filter((b) => b.active).map((b) => b.type));
+    case 'tourRiders': return Math.max(c.tours ?? 0, w.tourRiders?.() ?? 0);
     case 'level': return w.level();
   }
 }
@@ -150,7 +163,7 @@ export const timeLabel = (elapsed: number, total: number): string => {
 
 export class ScenarioRunner {
   private startAbs = 0;
-  private spa = 0; private spaLast = -1; private clean = 0;
+  private spa = 0; private spaLast = -1; private clean = 0; private tours = 0; private toursLast = -1;
   private family = 0; private summer = 0; private openDays = 0; private belowDays = 0; private happy = 0; private famHappy = 0;
   sandbox = false;
   private states = new Map<string, ObjState>();
@@ -168,7 +181,7 @@ export class ScenarioRunner {
     bus.on('lift:broken', () => { if (!this.done && !this.sandbox) this.clean = 0; });
     bus.on('time:hour', (e) => {
       if (this.done || this.sandbox) return;
-      this.sampleSpa();
+      this.sampleSpa(); this.sampleTours();
       if (e.hour !== 12) return;
       const w = this.world();
       if (w.openNow()) { this.openDays++; this.clean++; }
@@ -191,6 +204,14 @@ export class ScenarioRunner {
     this.spaLast = s;
   }
 
+  /** Cumulative tour riders: same idea as the spa visits (a demolished base keeps what it carried). */
+  private sampleTours(): void {
+    const s = this.world().tourRiders?.() ?? 0;
+    if (this.toursLast < 0) this.tours = Math.max(this.tours, s);
+    else if (s > this.toursLast) this.tours += s - this.toursLast;
+    this.toursLast = s;
+  }
+
   onChange(fn: () => void): void { this.listeners.push(fn); }
   private changed(): void { for (const l of this.listeners) l(); }
 
@@ -204,13 +225,13 @@ export class ScenarioRunner {
   metSet(): Set<string> { return new Set([...this.states].filter(([, s]) => s.met).map(([id]) => id)); }
 
   private marginValue(): number { const m = this.def.score.margin; return m ? evalFact(this.world(), m.fact, m.arg, this.counters()) : 0; }
-  private counters(): Counters { return { family: this.family, summer: this.summer, openDays: this.openDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa, clean: this.clean }; }
+  private counters(): Counters { return { family: this.family, summer: this.summer, openDays: this.openDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa, clean: this.clean, tours: this.tours }; }
   score(): number { return computeScore(this.def, this.metSet(), this.done ? this.done.days : this.elapsed, this.marginValue()); }
 
   /** Daily evaluation. */
   evaluate(): void {
     if (this.done || this.sandbox) return;
-    this.sampleSpa();
+    this.sampleSpa(); this.sampleTours();
     const w = this.world(), elapsed = this.elapsed, total = deadlineDays(this.def.deadline), c = this.counters();
     for (const o of this.def.objectives) this.evalObjective(o, w, elapsed, c);
     // rating-below failure (consecutive days)
@@ -285,14 +306,14 @@ export class ScenarioRunner {
   serialize(): ScenarioSave {
     const states: Record<string, ObjState> = {};
     for (const [id, s] of this.states) states[id] = { ...s };
-    return { v: SCENARIO_VERSION, id: this.def.id, startAbs: this.startAbs, family: this.family, summer: this.summer, openDays: this.openDays, belowDays: this.belowDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa, spaLast: this.spaLast, clean: this.clean, sandbox: this.sandbox, states, finished: this.done ? { ...this.done } : null };
+    return { v: SCENARIO_VERSION, id: this.def.id, startAbs: this.startAbs, family: this.family, summer: this.summer, openDays: this.openDays, belowDays: this.belowDays, happy: this.happy, famHappy: this.famHappy, spa: this.spa, spaLast: this.spaLast, clean: this.clean, tours: this.tours, toursLast: this.toursLast, sandbox: this.sandbox, states, finished: this.done ? { ...this.done } : null };
   }
 
   /** Restore; returns false (and leaves the runner fresh) when the data belongs to another scenario or version. */
   load(d: unknown): boolean {
     const o = d as Partial<ScenarioSave> | null;
-    if (!o || o.id !== this.def.id || (o.v !== SCENARIO_VERSION && o.v !== 1 && o.v !== 2) || typeof o.startAbs !== 'number') return false;
-    this.startAbs = o.startAbs; this.family = o.family ?? 0; this.summer = o.summer ?? 0; this.openDays = o.openDays ?? 0; this.belowDays = o.belowDays ?? 0; this.happy = o.happy ?? 0; this.famHappy = o.famHappy ?? 0; this.spa = o.spa ?? 0; this.clean = o.clean ?? 0; this.spaLast = typeof o.spaLast === 'number' ? o.spaLast : -1; this.sandbox = !!o.sandbox;
+    if (!o || o.id !== this.def.id || (o.v !== SCENARIO_VERSION && o.v !== 1 && o.v !== 2 && o.v !== 3) || typeof o.startAbs !== 'number') return false;
+    this.startAbs = o.startAbs; this.family = o.family ?? 0; this.summer = o.summer ?? 0; this.openDays = o.openDays ?? 0; this.belowDays = o.belowDays ?? 0; this.happy = o.happy ?? 0; this.famHappy = o.famHappy ?? 0; this.spa = o.spa ?? 0; this.clean = o.clean ?? 0; this.tours = o.tours ?? 0; this.toursLast = typeof o.toursLast === 'number' ? o.toursLast : -1; this.spaLast = typeof o.spaLast === 'number' ? o.spaLast : -1; this.sandbox = !!o.sandbox;
     for (const ob of this.def.objectives) { const s = o.states?.[ob.id]; if (s) this.states.set(ob.id, { met: !!s.met, failed: !!s.failed, hold: s.hold ?? 0, metDay: s.metDay ?? null, value: s.value ?? 0, progress: s.progress ?? 0 }); }
     this.done = o.finished ? { ...o.finished } : null;
     return true;

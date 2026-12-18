@@ -292,6 +292,9 @@ export class TourSystem {
     };
   }
 
+  /** Riders this base has carried since it was built (pure read: no day roll, safe for observers such as the scenario facts). */
+  lifetimeRiders(a: Attraction): number { return this.st.get(a.id)?.totalRiders ?? 0; }
+
   /** Water tours: extra happiness a rider brings home from a thrilling run (rapids tiles on the route); exactly 0 for every other tour. */
   thrillBonus(a: Attraction): number {
     const s = this.st.get(a.id);

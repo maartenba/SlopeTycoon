@@ -249,6 +249,7 @@ export function createSim(opts: SimOptions) {
 
   const game: GameState = createGameState(seed, size, opts.money ?? startingMoney(cfg));
   if (opts.startDay !== undefined) game.date.day = opts.startDay;
+  else if (sdef?.startDay !== undefined) game.date.day = sdef.startDay; // 0.14.0: a scenario that starts on an exact day (Lakeside Summer: 1 June = sim day 30)
   else if (opts.startSeason && opts.startSeason !== 'winter') game.date.day = seasonStartDay(opts.startSeason) + oldDays(20);
   const bus = new EventBus<GameEvents>();
   const eventLog = new EventLog(bus);
@@ -1584,6 +1585,10 @@ export function createSim(opts: SimOptions) {
       hotSpringSpas: () => attractions.all().filter((a) => a.spec.kind === 'spa' && a.b.active && attractions.hotSpring(a)).length,
       weddingsHeld: () => weddingRef?.count ?? 0,
       startingLoanCleared: () => loans.startingCleared(),
+      // 0.14.0 summer facts (Lakeside Summer)
+      festivalsHeld: (id) => (events.history as Record<string, number>)[id] ?? 0,
+      mtbCourses: (d) => race.courses().filter((c) => c.mtb && c.valid && (d === undefined || c.run.difficulty === d)).length,
+      tourRiders: () => { let n = 0; for (const a of attractions.all()) if (a.spec.tour) n += tours.lifetimeRiders(a); return n; },
     });
     scenarioRef = new ScenarioRunner(sdef, sw, bus);
   }
