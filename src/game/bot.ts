@@ -152,7 +152,7 @@ export class Bot {
       ...this.policy?.starter, ...this.opt.starterOpts, funds: sim.game.money, lifts: 1, skipCore: true,
       extra: (kit) => {
         if (trails) for (const full of kit.pisteStroke) { const s = sweepBrush(interpolateStroke(full), 1, sim.size); sim.networks.paint(Layer.Hike, s); sim.networks.paint(Layer.Mtb, s); }
-        for (const type of BUDGET_OPENING) {
+        for (const type of this.policy?.budgetOpening ?? BUDGET_OPENING) {
           if (sim.game.money < BUILDINGS[type]!.cost * 1.1 + reserve) continue;
           if (!kit.placeConnected(type, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.x : kit.lc.x, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.y : kit.lc.y, 16)) continue;
         }
@@ -217,7 +217,7 @@ export class Bot {
   }
 
   /** Content bot only: whole-map site search for terrain-bound buildings (lake shore, river bank, rock face, forest), then the same road / footpath link as `build`. */
-  private buildFar(type: string): boolean {
+  buildFar(type: string): boolean {
     const sim = this.sim, def = BUILDINGS[type], c = this.edges();
     if (!def || !c) return false;
     const rail = def.overRail ? sim.networks.railEntry : null; // the station stands on the end of the rail stub
@@ -260,6 +260,8 @@ export class Bot {
   }
 
   private hasSummerAttraction(): boolean { return this.sim.buildings.all().some((b) => b.active && ['adventurePark', 'beach', 'boatRental', 'alpineFarm'].includes(b.type)); }
+  /** Scenario scripts: next to the lodge when it fits, otherwise a whole-map search for terrain-bound sites (lake shore, river, rock face, forest). */
+  place(type: string): boolean { return this.build(type) || (this.opt.content === 'all' ? false : this.buildFar(type)); }
   count(type: string): number { return this.sim.buildings.all().filter((b) => b.type === type).length; }
 
   /** Call once per in-game day (the harness does). */

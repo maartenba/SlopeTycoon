@@ -24,7 +24,7 @@ const play = (id: string, days: number): ReturnType<typeof createSim> => {
   return sim;
 };
 
-describe('scenario bots: 30-day smoke for all ten', () => {
+describe('scenario bots: 30-day smoke for all eleven', () => {
   for (const s of SCENARIOS) {
     it(`${s.id}: 30 days without errors; the clock and the objectives move`, () => {
       expect(policyFor(s.id), 'policy').toBeTruthy();

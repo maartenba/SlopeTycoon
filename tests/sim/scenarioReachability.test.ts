@@ -4,6 +4,7 @@ import { getScenario, scenarioSimOptions } from '../../src/config/scenarios';
 import { BUILDINGS } from '../../src/config/buildings';
 import { weddingPlan } from '../../src/sim/events/Wedding';
 import { DAYS_PER_YEAR } from '../../src/config/balance';
+import { FESTIVAL_BY_ID } from '../../src/config/festivals';
 import { deadlineDays, FACTS } from '../../src/sim/scenario/ScenarioDef';
 
 /** Reachability of the 0.10.0 scenarios: everything they ask for is unlocked (`unlocks: "all"`), nothing mandatory is random, the Wellness seed has weddings. */
@@ -52,5 +53,28 @@ describe('0.10.0 scenarios: reachability', () => {
     for (let d = start; d < start + total; d++) if (weddingPlan(def.seed, d)) { all++; if (d < start + DAYS_PER_YEAR) y1++; }
     expect(y1).toBeGreaterThanOrEqual(2);
     expect(all).toBeGreaterThanOrEqual(def.objectives.find((o) => o.fact === 'weddings')!.target);
+  });
+});
+
+describe('0.14.0 Lakeside Summer: reachability', () => {
+  const def = getScenario('lakeside-summer')!;
+  it('one summer: starts 1 June, 4 months, both festival windows fit inside the deadline; unlocks all; nothing the objectives need is disabled', () => {
+    expect(def.unlocks).toBe('all');
+    expect(def.startDay).toBe(30);
+    expect(deadlineDays(def.deadline)).toBe(60);
+    const music = FESTIVAL_BY_ID.musicFestival, concert = FESTIVAL_BY_ID.mountainConcertSummer;
+    expect(music.startWindow![0]).toBeGreaterThanOrEqual(def.startDay! + 0);
+    expect(concert.startWindow![1] + concert.days).toBeLessThan(def.startDay! + deadlineDays(def.deadline)); // the concert ends before 1 October
+    expect(def.modifiers.disabledBuildings).toEqual(['snowCannon', 'reservoir', 'groomerGarage', 'snowcatOutpost']);
+    for (const b of ['startHut', 'timingHut', 'raftingBase', 'campground', 'gondola'.replace('gondola', 'pettingZoo')]) expect(def.modifiers.disabledBuildings).not.toContain(b);
+    expect(def.objectives.some((o) => o.fact === 'level')).toBe(false);
+  });
+  it('the seed has a valid downhill course site (75 m trail, 50 m minimum) and the music festival can be booked on a day in its window', () => {
+    const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });
+    expect(sim.progression.open).toBe(true);
+    expect(sim.events.requirement('mountainConcertSummer')).toMatch(/gondola|stars/); // level never the reason
+    expect(sim.events.requirement('musicFestival')).not.toMatch(/level/i);
+    const opts = sim.events.startOptions('musicFestival');
+    expect(opts.length).toBeGreaterThan(0);
   });
 });

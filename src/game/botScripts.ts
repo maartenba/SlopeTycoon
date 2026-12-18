@@ -168,3 +168,51 @@ export const rescueScript = {
     }
   },
 };
+
+/**
+ * Lakeside Summer (0.14.0, docs/scenarios.md "Lakeside Summer"): what a sensible summer owner does beside the generic wish list, one step a day and only when the cash is there:
+ * the cheap summer activities (campground, zoo, tackle hut + pier, viewpoint, rafting base ...), a red downhill course on the main bike trail (both huts, marked) and a few Downhill
+ * Races on its weekends, the summer campaign and the Summer Music Festival as soon as 3 stars allow. No gondola: the Mountain Concert and the top-third trails stay for a person.
+ */
+const LAKESIDE_ACTIVITIES: ReadonlyArray<readonly [string, number]> = [['campground', 1.5], ['pettingZoo', 1.5], ['tackleHut', 1.5], ['viewpoint', 1.5], ['raftingBase', 1.4], ['crag', 1.4], ['fishingPier', 1.5], ['canyoningBase', 1.4], ['quadBase', 1.4]];
+export const lakesideScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot), n = sim.size;
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge') || sim.lifts.all().length === 0) return;
+    const has = (t: string): boolean => sim.buildings.all().some((b) => b.type === t && b.active);
+    const t = abs(sim);
+    // 1. the downhill course on the main bike trail: red, both huts beside its ends, marked
+    if (s.course === undefined && !s.failed.has('course') && cash(bot) > BUILDINGS.startHut!.cost + BUILDINGS.timingHut!.cost + RESERVE) {
+      const main = (): ReturnType<typeof sim.mtbRunIndex.runs>[number] | undefined => [...sim.mtbRunIndex.runs()].sort((a, b) => b.dropM - a.dropM)[0];
+      const run = main();
+      if (run) {
+        if (run.difficulty < 3) { sim.networks.paint(Layer.Mtb, run.tiles.map((x) => ({ x: x % n, y: (x / n) | 0 })), 2); sim.tick(1); }
+        const p = main()!.poly;
+        if (!has('startHut')) putBeside(sim, 'startHut', [p[1]!, p[0]!, p[2]!]);
+        if (!has('timingHut')) putBeside(sim, 'timingHut', [p[p.length - 2]!, p[p.length - 1]!, p[p.length - 3]!]);
+        sim.tick(1);
+        const id = sim.race.idOf(main()!);
+        if (has('startHut') && has('timingHut') && sim.setRunCourse(id, true).ok) s.course = id; else s.failed.add('course');
+      }
+    }
+    // 2. Downhill Races: at most three, on the first free weekend
+    if (s.course !== undefined && sim.raceDay.held + sim.raceDay.bookings.length < 3 && cash(bot) > RACE_DAY.cost + RESERVE) {
+      for (let d = t + RACE_DAY.leadDays; d < t + RACE_DAY.leadDays + 14; d++) if (!sim.raceDay.blocker(s.course, d)) { sim.bookRaceDay(s.course, d); break; }
+    }
+    // 3. the Summer Music Festival as soon as the rules allow it
+    if (!sim.events.booked.some((b) => b.id === 'musicFestival') && (sim.events.history.musicFestival ?? 0) < 1 && sim.events.requirement('musicFestival') === null && cash(bot) > 6_000 + RESERVE) {
+      for (const d of sim.events.startOptions('musicFestival')) if (!sim.events.blocker('musicFestival', d)) { sim.events.book('musicFestival', d); break; }
+    }
+    // 4. one activity a day, cheapest first, while the cash covers it
+    for (const [type, mult] of LAKESIDE_ACTIVITIES) {
+      if (has(type) || s.failed.has(type)) continue;
+      const def = BUILDINGS[type]!;
+      if (def.requires.some((r) => !has(r))) continue;
+      if (cash(bot) < def.cost * mult + RESERVE) break;
+      if (!bot.place(type)) s.failed.add(type);
+      break;
+    }
+    // 5. the summer campaign once something to see stands
+    if (!sim.marketing.blocker('summer') && cash(bot) > 12_000 + RESERVE && bot.count('campground') + bot.count('raftingBase') + bot.count('pettingZoo') > 0) sim.marketing.start('summer');
+  },
+};

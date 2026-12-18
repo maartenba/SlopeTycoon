@@ -5,7 +5,7 @@
  */
 import type { StarterOptions } from './starterResort';
 import type { Bot } from './bot';
-import { freestyleScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
+import { freestyleScript, lakesideScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
 
 /** [building type, max count at map size 64 / 128 / 256]. */
 export type Wish = readonly [string, readonly [number, number, number]];
@@ -18,6 +18,8 @@ export interface BotPolicy {
   wishes?: readonly Wish[];
   /** Winter campaigns in order (default budget, families, brand). */
   marketing?: readonly string[];
+  /** `respectBudget` opening services in order (default `BUDGET_OPENING`). */
+  budgetOpening?: readonly string[];
   /** Paint a hiking and a biking trail along every lift line in the opening. */
   trails?: boolean;
   /** Scenario content the generic wish list cannot do (mark a race course, a snow park, book events, a spa by the spring): called once after the opening chain and once a day. */
@@ -82,6 +84,14 @@ const POLICIES: Record<string, BotPolicy> = {
     marketing: ['budget', 'families', 'brand'],
     wishes: [['rental', [1, 1, 2]], ['cafe', [1, 2, 3]], ['parking', [1, 2, 2]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
     script: rescueScript,
+  },
+  // 0.14.0: one summer on the lake (docs/scenarios.md "Lakeside Summer"): trails along the lift, summer activities, a downhill course + race, the music festival
+  'lakeside-summer': {
+    id: 'lakeside-summer',
+    trails: true,
+    budgetOpening: ['ticketOffice', 'lodge', 'chalet'],
+    wishes: [['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['beach', [0, 1, 1]], ['adventurePark', [1, 1, 2]]],
+    script: lakesideScript,
   },
 };
 

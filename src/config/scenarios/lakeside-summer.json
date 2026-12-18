@@ -1,0 +1,152 @@
+{
+  "id": "lakeside-summer",
+  "name": "Lakeside Summer",
+  "tagline": "No snow cannons here. The only white stuff is on the rafting run.",
+  "blurb": "A lakeside valley with no ski business: one summer, four months, no winter to fall back on. Fill it with trails, the lake, a downhill race and a festival or two.",
+  "stars": 4,
+  "mapSize": 128,
+  "seed": 103,
+  "preset": "lakeland",
+  "startSeason": "summer",
+  "startDay": 30,
+  "difficulty": "normal",
+  "startMoney": 180000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": {
+    "buildings": [
+      "baseLodge",
+      "parking",
+      "toilets"
+    ]
+  },
+  "modifiers": {
+    "disabledBuildings": [
+      "snowCannon",
+      "reservoir",
+      "groomerGarage",
+      "snowcatOutpost"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "trails",
+      "title": "Open 34 tiles of hiking and biking trails",
+      "fact": "trailTiles",
+      "op": ">=",
+      "target": 34,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "activities",
+      "title": "Open 7 different summer activities",
+      "description": "Campground, zoo, rafting, climbing, fishing, viewpoint and more.",
+      "fact": "summerActivities",
+      "op": ">=",
+      "target": 7,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "race",
+      "title": "Hold a Downhill Race",
+      "description": "A red or black trail with a Start Hut and a Timing Hut.",
+      "fact": "raceDays",
+      "op": ">=",
+      "target": 1,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "music",
+      "title": "Hold the Summer Music Festival",
+      "fact": "festivalsHeld",
+      "arg": "musicFestival",
+      "op": ">=",
+      "target": 1,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "guests",
+      "title": "Welcome 550 guests",
+      "fact": "summerGuests",
+      "op": ">=",
+      "target": 550,
+      "weight": 25,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Hold 3.5 stars for 10 days",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 15,
+      "mandatory": true,
+      "hold": 10
+    },
+    {
+      "id": "concert",
+      "title": "Hold the Mountain Concert",
+      "description": "Needs a gondola or cable car; early September only.",
+      "fact": "festivalsHeld",
+      "arg": "mountainConcertSummer",
+      "op": ">=",
+      "target": 1,
+      "weight": 30
+    },
+    {
+      "id": "tours",
+      "title": "Carry 250 tour riders",
+      "fact": "tourRiders",
+      "op": ">=",
+      "target": 250,
+      "weight": 25
+    },
+    {
+      "id": "high",
+      "title": "15 trail tiles in the top third",
+      "fact": "highTrailTiles",
+      "op": ">=",
+      "target": 15,
+      "weight": 15
+    },
+    {
+      "id": "profit",
+      "title": "Make $40,000 in a month",
+      "fact": "monthlyProfit",
+      "op": ">=",
+      "target": 40000,
+      "weight": 20
+    }
+  ],
+  "deadline": {
+    "months": 4
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 130
+    },
+    "gold": {
+      "objectives": [
+        "concert",
+        "tours"
+      ],
+      "minScore": 175
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 20,
+    "margin": {
+      "fact": "summerGuests",
+      "par": 1000
+    }
+  }
+}
