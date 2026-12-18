@@ -4,6 +4,22 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Highlights
+
+- **A new scenario, Lakeside Summer**: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer activities, hold a Downhill Race and the Summer Music Festival; the gold medal also wants the Mountain Concert (it needs a gondola) and a good number of tour riders.
+- **Hold a Downhill Race in summer**: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.
+- **Summer-only scenarios stay quiet about snow**: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter.
+
+### Added
+
+- Scenario `lakeside-summer` (the eleventh, 4 stars, 128 / seed 103 lakeland, $180,000, village only, snowmaking + grooming buildings off; `docs/scenarios.md` "0.14.0 Lakeside Summer").
+- Scenario facts `festivalsHeld`, `mtbCourses`, `summerActivities`, `tourRiders`; optional scenario field `startDay` (a scenario may start on an exact day: `startSeason: 'summer'` alone starts on 11 June); `scenario` save module v4 (`tours` / `toursLast`, older saves load).
+- Rudi tip `race.mtb.book`; bot script `lakesideScript`, `scripts/analysis/summerSeedScan.ts`.
+
+### Known
+
+- The gold goal of 250 tour riders (the plan said 600) is a calibration guess: the scripted bot carries about 65. The playtest decides.
+
 ## [0.13.2] - 2026-12-17 (pre-release)
 
 ### Highlights

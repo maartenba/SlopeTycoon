@@ -1,8 +1,8 @@
 ---
 title: "Career & scenarios"
 order: 9
-summary: "Career levels and what they unlock, the goal chapters, the ten scenarios and the Resort of the Year report."
-description: "Slope Tycoon career mode: resort levels and what they unlock, the goal chapters, the ten scenarios and the yearly Resort of the Year report."
+summary: "Career levels and what they unlock, the goal chapters, the eleven scenarios and the Resort of the Year report."
+description: "Slope Tycoon career mode: resort levels and what they unlock, the goal chapters, the eleven scenarios and the yearly Resort of the Year report."
 screenshots: [ui-level-panel, ui-levelup, ui-scenarios, ui-year-report]
 ---
 ## Career or Sandbox?
@@ -48,6 +48,8 @@ Scenarios are hand-made challenges with a fixed map, season, starting situation 
 {{gen:scenarios}}
 
 Three of the scenarios are built around the later content. **Race Town** asks for a race course on a red or black run, club race days on the winter weekends and, for the gold medal, a World Cup (it needs 3.5 stars, a lodge and a course; the black-run course is the second gold goal). **Freestyle Valley** wants a snow park, a Halfpipe and a run of Park Jam days. **Wellness Retreat** wants a Hot Spring Spa (springs sit far up the mountain, so place one beside the spa with the Landscape tool), a Luxury Hotel, a chapel and a few thousand spa visits; weddings count as a bonus and only happen on Saturdays, so they are never required. Everything is unlocked from the start in these scenarios, so no resort level is needed.
+
+**Lakeside Summer** is a summer with no ski business at all. It starts on 1 June with a Base Lodge, a car park, toilets and $180,000 and ends on 30 September, so there is no winter to fall back on (the snowmaking and grooming buildings are switched off). Open trails, build summer activities (campground, petting zoo, tackle hut and pier, rafting, climbing, viewpoints and more), put a Start Hut and a Timing Hut on a red bike trail and hold a Downhill Race, and book the Summer Music Festival. The gold medal needs the Mountain Concert (it needs a gondola or cable car and can only start in the first ten days of September) and a good number of tour riders. Everything is unlocked from the start.
 
 **Second Chance Peak** is a rescue. The last owner left in a hurry and took the good snowcat; you get a creaking chair, a loan of $180,000 that came with no cash, $15,000 in the till, a hut instead of a restaurant, no patrol and tickets priced too high. It starts in autumn, so you have about three weeks before the snow. Do the planned **service** of the worn lifts (Operations: an overhaul alone leaves the overdue-service risk), build the Ski Patrol Hub, a groomer garage and snowmaking, bring the prices back to the market and add a restaurant. You can repay the loan in full at any time (Finance), and the bank forecloses only if you stay more than $50,000 in the red for 120 days. There are no new loans here.
 

@@ -35,6 +35,8 @@ The flag lives in the `runs` module (**v2**, optional `course` array of run ids;
 Run inspector: a **Make a race course** / **Not a race course** button (44 px, `data-role="run-course"`) with the one-line status under it (the reason when it cannot be marked, *Race course · 4 racers today · best 1:02.3* when it is). **Operations -> Runs** has a *Course* column (a flag toggle per run, the reason as tooltip). Placing the huts uses the normal building drawer (Recreation). Phones: the toggle lives in the run inspector sheet; no new floating card.
 
 ## Advisor, achievement
+(0.14.0) Rudi `race.mtb.book`: summer, a valid downhill course, 15 guests (10 once shown) and no race day ever booked, held or running; a suggestion, never required. Lakeside Summer asks for a Downhill Race, and its tip is generic.
+
 Rudi: `race.course.available` (Start Hut unlocked, a red / black run with 50 m of drop exists, no course yet, a settled resort with the money for both huts) `race.course.short` (0.8.3: a red / black run or MTB trail with a Start or Timing Hut already beside its top / foot and a drop 1-10 m under the minimum, `RACE.nearMissM`; "X drops 46 m: a race course needs 50 m", `RaceCourse.nearMiss()`, a pure read) and `race.course.ungroomed` (an open course with a quality below 0.5). No goal or chapter depends on a course. Achievement **Through the gates** (`through-the-gates`, fact `racerLaps`: 100 laps in one game).
 
 ## Economy
