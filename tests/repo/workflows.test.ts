@@ -26,8 +26,8 @@ describe('GitHub workflows', () => {
     expect(w.jobs.deploy!.permissions).toEqual({ pages: 'write', 'id-token': 'write' });
     expect(w.jobs.deploy!.environment?.name).toBe('github-pages');
     const b = w.jobs.build!.steps;
-    expect(b.some((s) => s.uses === 'actions/upload-pages-artifact@v3' && s.with?.path === './dist-site')).toBe(true);
-    expect(w.jobs.deploy!.steps.some((s) => s.uses === 'actions/deploy-pages@v4')).toBe(true);
+    expect(b.some((s) => s.uses === 'actions/upload-pages-artifact@v5' && s.with?.path === './dist-site')).toBe(true);
+    expect(w.jobs.deploy!.steps.some((s) => s.uses === 'actions/deploy-pages@v5')).toBe(true);
     const runs = b.map((s) => s.run).filter(Boolean);
     for (const r of ['npm ci', 'npm run typecheck', 'npm run lint', 'npm test', 'npm run build', 'npm run verify:pwa', 'npm run build:site', 'npm run site:check', 'npm run verify:site']) expect(runs).toContain(r);
     const site = b.find((x) => x.run === 'npm run build:site') as { env?: Record<string, string> };
@@ -44,7 +44,7 @@ describe('GitHub workflows', () => {
     const w = wf('site-shots');
     expect(Object.keys(w.on)).toEqual(['workflow_dispatch']);
     expect(JSON.stringify(w)).not.toContain('deploy-pages');
-    expect(w.jobs.shots!.steps.some((s) => s.uses === 'actions/upload-artifact@v4')).toBe(true);
+    expect(w.jobs.shots!.steps.some((s) => s.uses === 'actions/upload-artifact@v7')).toBe(true);
   });
   it('.nvmrc matches engines major', () => {
     expect(read('.nvmrc').trim()).toMatch(/^\d+$/);
