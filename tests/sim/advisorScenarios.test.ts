@@ -464,6 +464,23 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    id: 'tubing.build', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; setFamilies(s, 30); s.game.date.day = seasonStartDay('winter') + 5; s.game.money = 50_000; },
+    fixes: [
+      { name: 'a Snow Tubing Park stands', apply: (s) => { buildAt(s, 'tubingPark', lodge(s), { rmax: 24 }); } },
+      { name: 'cash drops below the threshold', apply: (s) => { s.game.money = 1_000; } },
+      { name: 'the season moves on', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
+    ],
+  },
+  {
+    id: 'tubing.snow', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; s.game.date.day = seasonStartDay('winter') + 5; buildAt(s, 'tubingPark', lodge(s), { rmax: 24 }); s.tick(1); const a = s.attractions.all().find((x) => x.spec.tubing)!; a.open = false; a.reason = 'Closed: no snow at 480 m'; },
+    fixes: [
+      { name: 'the snow comes back', apply: (s) => { const a = s.attractions.all().find((x) => x.spec.tubing)!; a.open = true; a.reason = undefined; } },
+      { name: 'the season moves on', apply: (s) => { s.game.date.day = seasonStartDay('summer') + 5; } },
+    ],
+  },
+  {
     id: 'schirmbar.suggest', daily: true,
     setup: (s) => { s.progression.unlockAll = true; guests(s, 30); s.game.date.day = seasonStartDay('winter') + 5; s.game.money = 50_000; },
     fixes: [

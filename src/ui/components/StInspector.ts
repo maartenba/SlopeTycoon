@@ -226,6 +226,14 @@ export class StInspector extends StElement {
       row.append(box, 'Closed (keep the bar shut even in good weather)');
       out.push(row, line(`Today: ${sb.guestsToday} / ${sb.dailyCap} guests, ${formatMoney(sb.incomeToday)}`), line('Serves 10:00 - 17:30, winter only. Closes in storms, heavy snow, rain, fog and high wind.', 'small'));
     }
+    if (a.tubing) {
+      const tb = a.tubing;
+      const row = document.createElement('label'); row.dataset.row = 'tubing-switch'; row.style.cssText = 'display:flex;align-items:center;gap:8px;min-height:var(--touch-min,0px)';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.className = 'toggle'; box.checked = tb.playerClosed; box.dataset.opt = 'tubingClosed'; box.setAttribute('aria-label', 'Closed');
+      box.addEventListener('change', () => this.attr?.setClosed?.(a.id, box.checked));
+      row.append(box, 'Closed (keep the lanes shut)');
+      out.push(row, line(`Today: ${tb.ridersToday} riders. Lifetime: ${tb.laps} laps (${formatMoney(a.unitPrice)} for 3 laps)`), line(`Open 09:00 - 17:00, winter only, with snow on the lanes. Closes in storms, heavy snow, rain, fog, high wind and a thaw.${tb.parks > 1 ? ` ${tb.parks} parks share the same guests.` : ''}`, 'small'));
+    }
     if (a.angling) {
       const row = document.createElement('label');
       row.append('Catch ', makeSelect([{ value: 'release', label: 'Catch & release' }, { value: 'keep', label: 'Keep (earns more, thins the stock)' }], a.angling.keep ? 'keep' : 'release', 'Catch setting', (v) => this.attr?.setKeep?.(a.id, v === 'keep')));

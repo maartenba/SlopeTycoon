@@ -1,3 +1,4 @@
+import { placePark } from '../game/tubingFixture';
 import { describe, expect, it } from 'vitest';
 import { createSim, type Sim } from '../../src/game/createSim';
 import { applySave, collectSave } from '../../src/game/saveState';
@@ -122,6 +123,8 @@ const CASES: Case[] = [
   { id: 'race.day.book', trigger: (s) => { courseOnce(s); guests(s, 20); setDay(s, seasonStartDay('winter') + 5); }, calm: (s) => { courseOnce(s); guests(s, 20); setDay(s, seasonStartDay('winter') + 5); s.raceDay.bookings.push({ course: 1, day: 999 }); } },
   { id: 'tourist.office', trigger: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 1_000; } },
   { id: 'photo.viewpoint', trigger: (s) => { guests(s, 20); placeSite(s, findSite(s, 'viewpoint', anchors(s).lodge, { rmax: 14 })!); s.tick(1); }, calm: (s) => { guests(s, 20); } },
+  { id: 'tubing.build', trigger: (s) => { s.progression.unlockAll = true; setFamilies(s, 30); setDay(s, seasonStartDay('winter') + 5); s.game.money = 50_000; if (!s.buildings.all().some((b) => b.active && b.type === 'skiSchoolHQ')) s.buildings.add('skiSchoolHQ', 3, 3); }, calm: (s) => { s.progression.unlockAll = true; setFamilies(s, 30); setDay(s, seasonStartDay('summer') + 5); s.game.money = 50_000; } },
+  { id: 'tubing.snow', trigger: (s) => { s.progression.unlockAll = true; s.game.money = 50_000; const id = placePark(s); expect(id).toBeDefined(); s.tick(1); const a = s.attractions.get(id!)!; a.open = false; a.reason = 'Closed: no snow at 480 m'; }, calm: (s) => { s.progression.unlockAll = true; s.game.money = 50_000; const id = placePark(s); expect(id).toBeDefined(); s.tick(1); const a = s.attractions.get(id!)!; a.open = false; a.reason = 'Closed: thaw'; } },
   { id: 'schirmbar.suggest', trigger: (s) => { s.progression.unlockAll = true; guests(s, 30); setDay(s, seasonStartDay('winter') + 5); s.game.money = 50_000; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 30); setDay(s, seasonStartDay('summer') + 5); s.game.money = 50_000; } },
   { id: 'carnival.available', trigger: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; s.game.date.day = 150; }, calm: (s) => { s.progression.unlockAll = true; guests(s, 20); s.game.money = 50_000; s.game.date.day = 20; } },
   { id: 'rental.boards', cheap: true, trigger: (s) => { rentalShort(s, 6); }, calm: (s) => { rentalShort(s, 0); } },

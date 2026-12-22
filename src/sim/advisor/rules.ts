@@ -113,7 +113,7 @@ export const estimatedUpkeep = (sim: Sim): number => sim.buildings.all().reduce(
  * (Advisor.ranked), so a growing resort gets one gentle idea, not five.
  */
 export const SUGGESTION_IDS: ReadonlySet<string> = new Set([
-  'chapel.suggest', 'schirmbar.suggest', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
+  'chapel.suggest', 'schirmbar.suggest', 'tubing.build', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
   'carnival.available', 'concert.available', 'park.available', 'race.course.available', 'race.day.book', 'race.mtb.book',
   'marketing.ready', 'marketing.parkJam', 'marketing.summerCamp', 'marketing.anglers', 'marketing.wellness', 'marketing.school', 'marketing.powder', 'marketing.trainIdle',
   'eco.centre', 'trees.nursery', 'eco.recycling', 'photo.viewpoint',
@@ -483,6 +483,23 @@ export const RULES: readonly Rule[] = [
     if (sim.buildings.all().some((b) => b.type === 'schirmbar') || sim.progression.locked('building', 'schirmbar') || sim.game.money < BUILDINGS.schirmbar!.cost + (c.shown ? 1_500 : 3_000)) return null;
     return { id: 'schirmbar.suggest', severity: 'info', ...TEXT.schirmbarTip(), panel: { drawer: 'buildings', item: 'schirmbar' } };
   }),
+  // Snow Tubing Park (0.16.0, docs/snow-tubing.md): a winter resort at level 2+ whose guests are a good share families, with a Ski School and no park yet: a cheap family venue. Opens the drawer only (never builds a gated item).
+  rule('tubing.build', 1, (c) => {
+    const sim = c.sim, st = sim.guestSim.store;
+    if (c.season !== 'winter' || summerOnly(sim) || st.count < (c.shown ? 15 : 25) || !has(sim, 'skiSchoolHQ')) return null;
+    if (sim.buildings.all().some((b) => b.type === 'tubingPark') || sim.progression.locked('building', 'tubingPark') || sim.game.money < BUILDINGS.tubingPark!.cost + (c.shown ? 1_500 : 3_000)) return null;
+    let n = 0, fam = 0;
+    for (let i = 0; i < st.limit; i++) if (st.alive[i]) { n++; if (st.type[i] === GuestType.Family) fam++; }
+    if (n < 10 || fam < 0.25 * n) return null;
+    return { id: 'tubing.build', severity: 'info', ...TEXT.tubingBuild(), panel: { drawer: 'buildings', item: 'tubingPark' } };
+  }),
+  // A park shut for lack of snow in the middle of winter: snowmaking near it (never fires for a thaw or a storm, those are the weather).
+  rule('tubing.snow', 1, (c) => {
+    const sim = c.sim;
+    if (c.season !== 'winter') return null;
+    const p = sim.attractions.all().find((a) => a.spec.tubing && a.b.active && !a.open && /no snow/i.test(a.reason ?? ''));
+    return p ? { id: 'tubing.snow', severity: 'info', ...TEXT.tubingSnow(), target: { x: Math.floor(p.b.x + p.b.w / 2), y: Math.floor(p.b.y + p.b.h / 2) } } : null;
+  }, true, true),
   // Carnival (M7.4, docs/festivals.md): late February; the Events calendar books it. Same pattern as the concerts.
   rule('carnival.available', 1, (c) => {
     const sim = c.sim, ev = sim.events, def = FESTIVAL_BY_ID.carnival;
