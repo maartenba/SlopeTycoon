@@ -18,15 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - name: Re-shoot (Chrome is preinstalled on ubuntu-latest; the harness finds /usr/bin/google-chrome)
         run: npm run site:shots -- ${{ inputs.only != '' && format('--only {0}', inputs.only) || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site-shots
           path: site/assets/shots/
