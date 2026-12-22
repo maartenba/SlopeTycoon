@@ -2,6 +2,8 @@ import { appealFor, gearOfType } from '../../config/guestTypes';
 import type { GameState } from '../../core/GameState';
 import type { GameBus, WeatherKind } from '../../core/events';
 import { schirmbarStatus } from './Schirmbar';
+import { tubingStatus } from './TubingPark';
+import { TUBING, tubingCrowd } from '../../config/tubing';
 import { DAYS_PER_YEAR } from '../../config/balance';
 import { NIGHTLY_RATE, type LedgerCategory } from '../../config/prices';
 import { hourOfDay, seasonOf, weekdayOf } from '../Clock';
@@ -64,6 +66,8 @@ export interface AttractionDeps {
   springs?: () => ReadonlyArray<{ x: number; y: number }>;
   /** Schirmbar (M7.8): today's weather for its open rule (kind, wind, fog). Absent = fair weather. */
   weatherNow?: () => { kind: WeatherKind; wind: number; fog: number };
+  /** Snow Tubing Park (0.16.0): is a thaw story running (closes the park)? Absent = never. */
+  thawNow?: () => boolean;
   /** Tackle & bait huts (Phase 6 Task 49, docs/anglers.md): fish stock + the per-hut plan (water in reach, places, ice, noise). Absent = a hut is closed ("no water"). */
   angling?: { stock: FishStock; planner: AnglingPlanner };
 }
@@ -130,7 +134,14 @@ export class AttractionSystem implements GuestAttractionPort {
   unitPrice(id: number): number { return this.items.get(id)?.unitPrice() ?? 0; }
   appeal(id: number, type: number): number {
     const a = this.items.get(id), v = (a ? appealFor(a.spec, a.b.type, type) : undefined) ?? 0.25;
+    if (a && a.spec.tubing) return v * this.tubingFactor();
     return a && a.spec.kind === 'spa' ? v * this.spaFactor(a) : v;
+  }
+  /** Snow Tubing Park pull factor: several parks share the same guests (`tubingCrowd`). Derived from the live buildings, never saved. */
+  private tubingFactor(): number {
+    let n = 0;
+    for (const x of this.items.values()) if (x.spec.tubing && x.b.active) n++;
+    return tubingCrowd(n);
   }
   /** Thermal Spa pull factor (docs/spa.md): the Hot Spring bonus, divided by the crowd when several spas share the guests. Derived from the live buildings, never saved. */
   private spaFactor(a: Attraction): number {
@@ -325,6 +336,7 @@ export class AttractionSystem implements GuestAttractionPort {
     if (a.spec.extra === 'lake' && this.d.lakeFrozen?.(a.b)) return { open: false, reason: 'Closed: the lake is frozen' };
     if (a.def.staff > 0 && a.staff <= 0 && !a.spec.optionalStaff) return { open: false, reason: 'Closed: no staff' };
     if (a.spec.schirmbar) { const v = schirmbarStatus({ season: seasonOf({ day: this.day }), weather: this.d.weatherNow?.() ?? { kind: 'clear', wind: 0, fog: 0 }, playerClosed: a.playerClosed }); if (!v.open) return v; }
+    if (a.spec.tubing) { const v = tubingStatus({ season: seasonOf({ day: this.day }), weather: this.d.weatherNow?.() ?? { kind: 'clear', wind: 0, fog: 0 }, thaw: this.d.thawNow?.() ?? false, playerClosed: a.playerClosed }); if (!v.open) return v; }
     if (a.spec.sky) { const r = this.skyClosedReason(a); if (r) return { open: false, reason: r }; }
     if (a.spec.angling) { const r = this.anglingClosed(a); if (r) return { open: false, reason: r }; }
     if (a.spec.tour) { const r = this.d.tours?.closed(a); if (r) return { open: false, reason: r }; }
@@ -350,6 +362,14 @@ export class AttractionSystem implements GuestAttractionPort {
   setSchirmbarClosed(id: number, closed: boolean): { open: boolean; reason?: string } | null {
     const a = this.refreshOpen(id);
     if (!a || !a.spec.schirmbar) return null;
+    a.playerClosed = closed;
+    return { open: this.refreshOpen(id)!.open, reason: a.reason };
+  }
+
+  /** Snow Tubing Park: the player's Closed switch. Returns the fresh verdict (null when the building is no park). */
+  setTubingClosed(id: number, closed: boolean): { open: boolean; reason?: string } | null {
+    const a = this.refreshOpen(id);
+    if (!a || !a.spec.tubing) return null;
     a.playerClosed = closed;
     return { open: this.refreshOpen(id)!.open, reason: a.reason };
   }
@@ -387,6 +407,7 @@ export class AttractionSystem implements GuestAttractionPort {
         if (spec.eveningShift) n.hourScale = () => eveningPremium(this.hour);
         if (spec.tour) n.tourInfo = () => this.d.tours?.info(n) ?? null;
         if (spec.schirmbar) n.schirmbarInfo = () => ({ playerClosed: n.playerClosed, guestsToday: this.usesToday(n), incomeToday: n.stats.todayDay === this.absDay ? Math.round((n.stats.todayRev ?? 0) * 100) / 100 : 0, dailyCap: spec.dailyCap ?? 0 });
+        if (spec.tubing) n.tubingInfo = () => ({ playerClosed: n.playerClosed, ridersToday: this.usesToday(n), laps: n.stats.served * TUBING.laps, parks: [...this.items.values()].filter((x) => x.spec.tubing && x.b.active).length });
         if (spec.grantsGear) n.rentalInfo = () => this.rentalStock();
         if (spec.angling) n.anglingInfo = () => this.anglingInfo(b.id);
         if (cur) { n.keep = cur.keep; n.playerClosed = cur.playerClosed; n.price = cur.price; n.staff = cur.staff; n.stats = cur.stats; n.users = cur.users; n.queue = cur.queue; n.open = cur.open; n.reported = cur.reported; }
@@ -436,7 +457,7 @@ export class AttractionSystem implements GuestAttractionPort {
       for (const u of a.users) {
         if (u.end > tick) { still.push(u); continue; }
         a.stats.served++;
-        if (a.spec.kind === 'toilet' || a.spec.dailyCap !== undefined) { a.stats.today = (a.stats.todayDay === this.absDay ? a.stats.today ?? 0 : 0) + 1; a.stats.todayDay = this.absDay; }
+        if (a.spec.kind === 'toilet' || a.spec.dailyCap !== undefined || a.spec.tubing) { a.stats.today = (a.stats.todayDay === this.absDay ? a.stats.today ?? 0 : 0) + 1; a.stats.todayDay = this.absDay; }
         this.release(u.id, tick, a);
         if (a.spec.mishap) this.mishap(a, u.id, tick);
       }

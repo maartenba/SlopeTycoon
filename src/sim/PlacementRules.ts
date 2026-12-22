@@ -112,7 +112,7 @@ export interface SlopeCheck { ok: boolean; spread: number; reason?: string }
 export const GENTLE_MIN_RISE = 2;
 export const GENTLE_MAX_RISE = 6;
 
-function gentle(grid: Grid, x: number, y: number, w: number, h: number): boolean {
+function gentle(grid: Grid, x: number, y: number, w: number, h: number, band?: { riseMin: number; riseMax: number }, rot = 0): 'ok' | 'bad' | 'reversed' {
   const alongX = w > h;
   const len = alongX ? w : h, wid = alongX ? h : w;
   const hv = (a: number, c: number): number => (alongX ? grid.getCorner(x + a, y + c) : grid.getCorner(x + c, y + a));
@@ -120,18 +120,23 @@ function gentle(grid: Grid, x: number, y: number, w: number, h: number): boolean
   for (let a = 0; a <= len; a++) {
     let mn = Infinity, mx = -Infinity, sum = 0;
     for (let c = 0; c <= wid; c++) { const v = hv(a, c); mn = Math.min(mn, v); mx = Math.max(mx, v); sum += v; }
-    if (mx - mn > 1) return false; // cross-slope
+    if (mx - mn > 1) return 'bad'; // cross-slope
     avg.push(sum / (wid + 1));
   }
   const rise = avg[len]! - avg[0]!;
   const sign = Math.sign(rise);
-  if (Math.abs(rise) < GENTLE_MIN_RISE || Math.abs(rise) > GENTLE_MAX_RISE) return false;
-  for (let a = 1; a <= len; a++) if ((avg[a]! - avg[a - 1]!) * sign < 0) return false;
-  return true;
+  const lo = band?.riseMin ?? GENTLE_MIN_RISE, hi = band?.riseMax ?? GENTLE_MAX_RISE;
+  if (Math.abs(rise) < lo || Math.abs(rise) > hi) return 'bad';
+  for (let a = 1; a <= len; a++) if ((avg[a]! - avg[a - 1]!) * sign < 0) return 'bad';
+  if (band) { // fall-line site (Snow Tubing Park): the local +z end (booth, runout) must be the LOW end; local +z = grid +y (rot 0), -x (1), -y (2), +x (3)
+    const r = ((rot % 4) + 4) % 4, zSign = alongX ? (r === 3 ? 1 : -1) : (r === 0 ? 1 : -1);
+    if (rise * zSign > 0) return 'reversed';
+  }
+  return 'ok';
 }
 
 /** Slope rule of a site (flattening is decided by the caller). */
-export function checkSlope(site: SiteRule, grid: Grid, x: number, y: number, w: number, h: number): SlopeCheck {
+export function checkSlope(site: SiteRule, grid: Grid, x: number, y: number, w: number, h: number, rot = 0): SlopeCheck {
   let min = Infinity, max = -Infinity;
   for (let vy = y; vy <= y + h; vy++) for (let vx = x; vx <= x + w; vx++) {
     const v = grid.getCorner(vx, vy);
@@ -140,7 +145,10 @@ export function checkSlope(site: SiteRule, grid: Grid, x: number, y: number, w: 
   }
   const spread = max - min;
   if (site.slopeKind === 'gentleSlope') {
-    return gentle(grid, x, y, w, h) ? { ok: true, spread } : { ok: false, spread, reason: 'Needs a gentle, uniform slope' };
+    const g = gentle(grid, x, y, w, h, site.fallLine, rot);
+    if (g === 'ok') return { ok: true, spread };
+    if (g === 'reversed') return { ok: false, spread, reason: 'The lanes must run downhill: rotate it (R)' };
+    return { ok: false, spread, reason: site.fallLine ? `Needs a gentle slope: ${site.fallLine.riseMin}-${site.fallLine.riseMax} half-steps of drop along the lanes` : 'Needs a gentle, uniform slope' };
   }
   if (spread > site.maxSlope) return { ok: false, spread, reason: site.slopeMessage ?? 'Too steep' };
   return { ok: true, spread };
@@ -179,7 +187,8 @@ export function describeRules(typeId: string): string[] {
   }
   out.push(d.pisteRule === 'forbid' ? 'Cannot be built on a piste' : d.pisteRule === 'allow' ? 'May be built on a piste' : 'Not on a piste tile; sits beside one');
   const s = d.site;
-  if (s.slopeKind === 'gentleSlope') out.push('Needs a gentle, uniform slope (not flat)');
+  if (s.fallLine) out.push(`Needs a gentle slope along the lanes (${s.fallLine.riseMin}-${s.fallLine.riseMax} half-steps of drop), the booth at the low end`);
+  else if (s.slopeKind === 'gentleSlope') out.push('Needs a gentle, uniform slope (not flat)');
   else if (!Number.isFinite(s.maxSlope)) out.push('Any slope');
   else if (s.maxSlope <= 1) out.push('Flat ground');
   else out.push(`Gentle slope (max ${s.maxSlope} half-steps)`);

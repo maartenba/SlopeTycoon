@@ -1,3 +1,4 @@
+import { TUBING } from './tubing';
 import { FOREST_SITE, type ViewpointSpec } from './viewpoints';
 
 export type BuildingCategory =
@@ -25,6 +26,8 @@ export interface SiteRule {
   slopeMessage?: string;
   /** 0.9.1: the mesh lies on the footprint's best-fit plane (pitch + roll) instead of a flat pad with a plinth, like the Magic Carpet (the Halfpipe rides the fall line). */
   follow?: boolean;
+  /** Tubing Park: the footprint's long axis must RISE this many half-steps [min, max] from the local +z end (the runout / booth) to the top, cross-slope <= 1; refused with 'The lanes must run downhill: rotate it' when the ground falls the other way. Absent = the standard gentle-slope band. */
+  fallLine?: { riseMin: number; riseMax: number };
   /** Mean footprint corner height bounds (half-steps). */
   minAltitude?: number;
   maxAltitude?: number;
@@ -242,6 +245,8 @@ export const BUILDINGS: Record<string, BuildingDef> = Object.fromEntries([
   b('timingHut', 'Timing Hut', 'recreation', 2, 1, 14000, 30, { access: 'pisteEdge', altAccess: ['path', 'trail'], pisteRule: 'edge', site: HUT, placeTip: 'Place the Timing Hut beside the foot of a red or black run or trail' }, { staff: 1 }),
   // Halfpipe (0.9.0, docs/snow-park.md): a 3 x 8 snow pipe beside a snow park run (within 3 tiles of it); the park's freestylers pay a little more and throw more tricks. Shaped by the park's groomer pass. Winter only.
   b('halfpipe', 'Halfpipe', 'recreation', 3, 8, 12000, 22, { access: 'pisteEdge', altAccess: ['path'], pisteRule: 'edge', site: { maxSlope: 8, slopeKind: 'any', autoFlatten: 'default', follow: true, slopeMessage: 'The halfpipe needs a gentle slope' }, placeTip: 'Place the Halfpipe beside a snow park run: it needs a park within 3 tiles to count' }, { staff: 1 }),
+  // Snow Tubing Park (0.16.0, docs/snow-tubing.md; owner decisions 2026-12-22): 4 x 8, three groomed lanes down the fall line (the booth and runout at the low +z end, rotate with R) and a built-in carpet back up. Level 2, $9,500, $12 for three laps; several parks share demand.
+  b('tubingPark', 'Snow Tubing Park', 'recreation', 4, 8, 9500, 28, { access: 'path', altAccess: ['road'], placeTip: 'Place the park down a gentle snowy slope with the booth at the bottom (rotate with R) and a footpath beside it: tubes slide down three lanes, the carpet brings them back', site: { maxSlope: 4, slopeKind: 'gentleSlope', autoFlatten: 'never', fallLine: { riseMin: TUBING.riseMin, riseMax: TUBING.riseMax }, slopeMessage: 'Needs a gentle snowy slope' } }, { needs: ['snow'], staff: 2, capacity: TUBING.capacity }),
   // Grass Strip (owner decision: a cheap airfield, NOT the Altiport): a flat mown strip with a windsock, the plane's base for the Skydive Centre.
   b('grassStrip', 'Grass Strip', 'transport', 7, 2, 6000, 10, { access: 'road', altAccess: ['path'], maxCount: 1, site: { maxSlope: 2, slopeMessage: 'The strip must be flat' }, placeTip: 'Place the grass strip on flat ground beside a road or a footpath: the jump plane takes off from it' }, {}),
   // Skydive Centre: office + hangar beside the strip; daytime jumps in clear weather ($95 a jump). Needs the Grass Strip.

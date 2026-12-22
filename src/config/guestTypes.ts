@@ -173,7 +173,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     id: 'senior', label: 'Senior', seasons: { winter: 0.05, spring: 0.05, summer: 0.04, autumn: 0.06 }, minLevel: 2, requires: ['heatedTerrace', 'cafe', 'toilets'], fallback: 'couple', segment: 'couple',
     weather: { rain: 0.5, storm: 0.1, snow: 0.8, heavySnow: 0.5 }, dayMult: { weekday: 1.4, weekend: 0.7 },
     // `pool` = a lodging with the pool amenity (Luxury Hotel); `tour` = sleigh / guided tours (M6.5); the viewpoint is a hiking goal (`viewBonus`), not an attraction.
-    appeal: { heatedTerrace: 1.5, terrace: 1.5, cafe: 1.4, restaurant: 1.0, pool: 1.5, lodging: 0.9, tour: 1.3, zoo: 0.8, farm: 0.8, beach: 0.6, boats: 0.7, shop: 0.7, hike: 0.3, bar: 0.3, rink: 0.3, carpet: 0.1, kidsGround: 0.1, playground: 0.1, adventure: 0.05, stunt: 0.05, climbing: 0.05 },
+    appeal: { tubing: 0.4, heatedTerrace: 1.5, terrace: 1.5, cafe: 1.4, restaurant: 1.0, pool: 1.5, lodging: 0.9, tour: 1.3, zoo: 0.8, farm: 0.8, beach: 0.6, boats: 0.7, shop: 0.7, hike: 0.3, bar: 0.3, rink: 0.3, carpet: 0.1, kidsGround: 0.1, playground: 0.1, adventure: 0.05, stunt: 0.05, climbing: 0.05 },
     group: [1, 2], budget: [350, 650], overnight: 0.55, skill: [0.45, 0.55, 0, 0], maxSkill: 1, pref: [25, 0],
     needs: { fatigue: 1.5, urge: 2 }, viewBonus: 1.5, foodPrefer: ['heatedTerrace', 'cafe'], eatBonus: 0.35,
     look: { top: 15, topShare: 0.6, colour: 0xb39ddb, age: 3, ageShare: 0.9, noHelmet: true }, // brown cardigans, grey / white hair
@@ -182,10 +182,10 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     // A class on a day trip: 1 teacher + 8-15 children arriving by coach, weekdays only, outside the holidays, in the low season (Dec 1-8, January) and in summer. They are a kids group of the
     // Families system (one teacher, the kids go to the ski school / kids ground / playground / petting zoo). Cheap day: small budgets, no overnight stay.
     id: 'school', label: 'School group', seasons: { winter: 0.02, summer: 0.015 }, minLevel: 2, fallback: 'family', segment: 'budget',
-    requiresIn: { winter: ['skiSchoolHQ', 'kidsGround', 'magicCarpet'], summer: ['playground', 'pettingZoo', 'campground'] },
+    requiresIn: { winter: ['skiSchoolHQ', 'kidsGround', 'magicCarpet', 'tubingPark'], summer: ['playground', 'pettingZoo', 'campground'] },
     when: (c) => c.weekday !== undefined && c.weekday < 5 && !c.holiday && (c.season === 'summer' || c.month === 0 || (c.month === 11 && (c.dom ?? 99) <= 8)),
     weather: { rain: 0.5, storm: 0.05, heavySnow: 0.6 },
-    appeal: { skiSchoolHQ: 1.4, carpet: 1.4, kidsGround: 1.4, playground: 1.4, zoo: 1.2, rink: 0.9, beach: 0.7, farm: 0.7, restaurant: 0.4, shop: 0.3, bar: 0, adventure: 0.2, stunt: 0.2 },
+    appeal: { tubing: 1.4, skiSchoolHQ: 1.4, carpet: 1.4, kidsGround: 1.4, playground: 1.4, zoo: 1.2, rink: 0.9, beach: 0.7, farm: 0.7, restaurant: 0.4, shop: 0.3, bar: 0, adventure: 0.2, stunt: 0.2 },
     group: [9, 16], budget: [70, 130], overnight: 0, pref: [10, 10], kidGroup: { adults: 1 },
     look: { top: 1, topShare: 1, colour: 0xf08a24 }, // matching orange bibs
   },
@@ -194,7 +194,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     // winter, 40 % of those four in the shoulder seasons), so the volume is unchanged. They love the Stunt Park, wide pistes and renting a board; they sulk on flats and catwalks.
     id: 'snowboarder', label: 'Snowboarder', seasons: {}, minLevel: 1, fallback: 'adventure', segment: 'adventure',
     convert: { from: ['solo', 'couple', 'budget', 'adventure'], share: { winter: 0.42, spring: 0.4, autumn: 0.375 } },
-    appeal: { stunt: 1.5, rental: 0.7, bar: 0.7, adventure: 0.6, restaurant: 0.5, rink: 0.4, kidsGround: 0.05, playground: 0.05, carpet: 0.05 },
+    appeal: { tubing: 0.1, stunt: 1.5, rental: 0.7, bar: 0.7, adventure: 0.6, restaurant: 0.5, rink: 0.4, kidsGround: 0.05, playground: 0.05, carpet: 0.05 },
     group: [1, 3], budget: [160, 330], overnight: 0.4, skill: [0.15, 0.3, 0.35, 0.2], pref: [3, 4],
     flats: { flatHit: 0.1, flatPick: 1.4, widePick: 0.4 },
     look: { top: 9, topShare: 0.55, colour: 0xa24bd1, gear: 'board', beanie: 0.7 }, // purple jackets, beanies, a board
@@ -204,7 +204,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     // loves a mountain hut. Never goes at danger >= 4 even if the route is open (decided in `Decider`, checked at the goal list). Small, bright and recognisable.
     id: 'tourer', label: 'Ski tourer', seasons: { winter: 0.04, spring: 0.025 }, minLevel: 2, requires: [COND_BACKCOUNTRY], fallback: 'adventure', segment: 'adventure', tourer: true,
     weather: { rain: 0.3, storm: 0, heavySnow: 0.6, snow: 0.9, cloudy: 0.95 },
-    appeal: { mountainHut: 1.5, hut: 1.5, restaurant: 0.5, terrace: 0.5, cafe: 0.6, rental: 0.1, shop: 0.2, stunt: 0.05, rink: 0.05, kidsGround: 0.05, playground: 0.05, carpet: 0.05, bar: 0.4 },
+    appeal: { tubing: 0.1, mountainHut: 1.5, hut: 1.5, restaurant: 0.5, terrace: 0.5, cafe: 0.6, rental: 0.1, shop: 0.2, stunt: 0.05, rink: 0.05, kidsGround: 0.05, playground: 0.05, carpet: 0.05, bar: 0.4 },
     group: [1, 3], budget: [100, 190], overnight: 0.3, skill: [0, 0.1, 0.4, 0.5], pref: [8, 0],
     look: { top: 0, topShare: 0.85, colour: 0xe53935, gear: 'ski', pack: true }, // red shells, a backpack, touring skis
   },
@@ -214,7 +214,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     id: 'sledder', label: 'Sledder', seasons: { winter: 0.06, summer: 0.04 }, minLevel: 2, fallback: 'couple', segment: 'budget',
     requiresIn: { winter: [COND_SLED], summer: [COND_COASTER] },
     weather: { rain: 0.5, storm: 0.05, heavySnow: 0.7, cloudy: 0.95 },
-    appeal: { sledRental: 1.5, alpineCoaster: 1.5, tour: 0.6, terrace: 0.8, cafe: 0.8, restaurant: 0.7, bar: 0.4, kidsGround: 0.4, playground: 0.5, rink: 0.6, shop: 0.5, rental: 0.05, stunt: 0.05, adventure: 0.5, carpet: 0.3 },
+    appeal: { tubing: 1.0, sledRental: 1.5, alpineCoaster: 1.5, tour: 0.6, terrace: 0.8, cafe: 0.8, restaurant: 0.7, bar: 0.4, kidsGround: 0.4, playground: 0.5, rink: 0.6, shop: 0.5, rental: 0.05, stunt: 0.05, adventure: 0.5, carpet: 0.3 },
     group: [2, 5], budget: [90, 190], overnight: 0.25, skill: [0.85, 0.15, 0, 0], maxSkill: 1, pref: [10, 0],
     look: { top: 8, topShare: 0.7, colour: 0xff7043, beanie: 0.85 }, // bright orange jackets, bobble hats
   },
@@ -233,7 +233,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     // The arrival weight is scaled by the courses' quality (`Spawner.raceDemand`) and capped per course.
     id: 'racer', label: 'Racer', seasons: { winter: 0.06 }, minLevel: 3, requires: ['@raceCourse'], fallback: 'adventure', segment: 'adventure', racer: true,
     weather: { rain: 0.2, storm: 0, heavySnow: 0.4, snow: 0.9 },
-    appeal: { restaurant: 0.8, terrace: 0.5, cafe: 0.5, lodging: 0.6, rental: 0.1, bar: 0.4, stunt: 0.3, adventure: 0.4, kidsGround: 0.02, playground: 0.02, carpet: 0.02, rink: 0.1 },
+    appeal: { tubing: 0.1, restaurant: 0.8, terrace: 0.5, cafe: 0.5, lodging: 0.6, rental: 0.1, bar: 0.4, stunt: 0.3, adventure: 0.4, kidsGround: 0.02, playground: 0.02, carpet: 0.02, rink: 0.1 },
     group: [1, 3], budget: [180, 360], overnight: 0.35, skill: [0, 0, 0.3, 0.7], pref: [2, 0],
     look: { top: 2, topShare: 0.9, colour: 0xf2c14e, gear: 'ski', helmet: true }, // yellow race bibs, helmets (`top` indexes CLOTH_COLORS: 2 = yellow)
   },
@@ -251,7 +251,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     // The arrival weight is scaled by the parks' shape (`Spawner.parkDemand`) and capped per park.
     id: 'freestyler', label: 'Freestyler', seasons: { winter: 0.05 }, minLevel: 3, requires: ['@snowPark'], fallback: 'adventure', segment: 'adventure', freestyler: true,
     weather: { rain: 0.2, storm: 0, heavySnow: 0.4, snow: 0.9 },
-    appeal: { stunt: 1.2, rental: 0.6, bar: 0.9, adventure: 0.6, restaurant: 0.5, terrace: 0.5, cafe: 0.4, kidsGround: 0.02, playground: 0.02, carpet: 0.02, rink: 0.2 },
+    appeal: { tubing: 0.1, stunt: 1.2, rental: 0.6, bar: 0.9, adventure: 0.6, restaurant: 0.5, terrace: 0.5, cafe: 0.4, kidsGround: 0.02, playground: 0.02, carpet: 0.02, rink: 0.2 },
     group: [1, 4], budget: [150, 300], overnight: 0.35, skill: [0, 0.1, 0.45, 0.45], pref: [2, 0],
     look: { top: 10, topShare: 0.8, colour: 0xd63fa0, helmet: true, beanie: 0.3 }, // magenta jackets, helmets; skis OR board by hash (GuestRenderer) (`top` indexes CLOTH_COLORS: 10 = magenta, 0xd63fa0)
   },

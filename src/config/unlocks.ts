@@ -50,6 +50,8 @@ export const UNLOCKS: readonly UnlockDef[] = [
   { kind: 'building', id: 'startHut', level: 3 },
   { kind: 'building', id: 'timingHut', level: 3 },
   { kind: 'building', id: 'schirmbar', level: 2 },
+  // Level 2 (owner decision 2026-12-22; docs/snow-tubing.md): the Snow Tubing Park, a winter family venue. Optional: no goal or Advisor build action requires it (Rudi only opens the drawer).
+  { kind: 'building', id: 'tubingPark', level: 2 },
   { kind: 'building', id: 'landingField', level: 2 },
   { kind: 'building', id: 'grassStrip', level: 3 },
   { kind: 'building', id: 'skydiveCentre', level: 3 },

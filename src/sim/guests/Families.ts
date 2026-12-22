@@ -8,7 +8,7 @@ import { GState, GuestType, Leave, type GuestStore } from './Guest';
 import { addLessonXp } from './Skill';
 import type { WorldBuilding } from './GuestWorld';
 
-export type KidsKind = 'skiSchool' | 'kidsGround' | 'playground' | 'pettingZoo' | 'childcare';
+export type KidsKind = 'skiSchool' | 'kidsGround' | 'playground' | 'pettingZoo' | 'tubing' | 'childcare';
 export interface KidsArea { id: number; kind: KidsKind; x: number; y: number; w: number; h: number; capacity: number; open: boolean }
 export interface LunchSpot { id: number; kind: 'restaurant' | 'hut' | 'playground' | 'rink' | 'beach'; x: number; y: number; w: number; h: number }
 /** Source of kid-friendly destinations (Task 23's attraction registry can replace the default Buildings adapter). */
@@ -17,7 +17,7 @@ export interface KidsAreaProvider {
   lunchSpots(): LunchSpot[];
 }
 
-export const KIDS_NAMES: Record<KidsKind, string> = { skiSchool: 'Ski School', kidsGround: 'Kids Ground', playground: 'Playground', pettingZoo: 'Petting Zoo', childcare: 'childcare' };
+export const KIDS_NAMES: Record<KidsKind, string> = { skiSchool: 'Ski School', kidsGround: 'Kids Ground', playground: 'Playground', pettingZoo: 'Petting Zoo', tubing: 'Tubing Park', childcare: 'childcare' };
 const FOOD_KIND: Record<string, LunchSpot['kind']> = { baseLodge: 'restaurant', lodge: 'restaurant', cafe: 'restaurant', heatedTerrace: 'restaurant', mountainHut: 'hut' };
 
 /**
@@ -34,6 +34,7 @@ export function buildingKidsProvider(buildings: () => Iterable<WorldBuilding>, s
         if (b.type === 'skiSchoolHQ') mk('skiSchool', 30, snow);
         else if (b.type === 'kidsGround') mk('kidsGround', 25, snow);
         else if (b.type === 'playground') mk('playground', 25, !snow);
+        else if (b.type === 'tubingPark') mk('tubing', 18, snow);
         else if (b.type === 'pettingZoo') mk('pettingZoo', 20, !snow);
         else if (b.type === 'baseLodge') mk('childcare', 6, !snow);
       }
@@ -274,7 +275,7 @@ export class Families {
 
   private pickVenue(f: Family): KidsArea | null {
     const all = this.provider.areas();
-    const order: KidsKind[] = ['skiSchool', 'kidsGround', 'playground', 'pettingZoo', 'childcare'];
+    const order: KidsKind[] = ['skiSchool', 'kidsGround', 'playground', 'pettingZoo', 'tubing', 'childcare'];
     const used = new Map<number, number>();
     for (const o of this.groups.values()) if (o.venue && o.phase === FamilyPhase.AtVenue) used.set(o.venue.id, (used.get(o.venue.id) ?? 0) + o.kids.length);
     for (const k of order) {

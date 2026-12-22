@@ -58,6 +58,8 @@ export interface AttractionSpec {
   schirmbar?: boolean;
   /** Hard cap on guests served per day (Schirmbar); absent = none. Saved in the stats (`today`, `todayDay`). */
   dailyCap?: number;
+  /** Snow Tubing Park (0.16.0): winter-only, weather / thaw closures and the player's Closed switch (`tubingStatus`). */
+  tubing?: boolean;
   /** Tackle & bait hut (Phase 6 Task 49): a visit is a fishing trip (rod + bait extras, catches at the end; docs/anglers.md). */
   angling?: boolean;
 }
@@ -95,6 +97,8 @@ export interface AttractionInfo {
   spa?: { bathers: number; slots: number; heatPerDay: number; steam: boolean; hotSpring: boolean; spas: number };
   /** Schirmbar (docs/schirmbar.md): the player's switch, guests and income of today, the daily cap. */
   schirmbar?: { playerClosed: boolean; guestsToday: number; incomeToday: number; dailyCap: number };
+  /** Snow Tubing Park (docs/snow-tubing.md): the player's switch, riders today, lifetime laps, tubes in the lanes, the ticket (3 laps). */
+  tubing?: { playerClosed: boolean; ridersToday: number; laps: number; parks: number };
 }
 
 export interface InstanceSave { id: number; price: number; staff: number; stats: AttractionStats; open?: boolean; reason?: string; reported?: boolean; keep?: boolean; /** Schirmbar: closed by the player (additive; old saves have none). */ closed?: boolean }
@@ -114,6 +118,8 @@ export class Attraction {
   anglingInfo: (() => AttractionInfo['angling'] | undefined) | undefined;
   /** Schirmbar inspector data (set by the attraction system). */
   schirmbarInfo: (() => AttractionInfo['schirmbar']) | undefined;
+  /** Tubing park inspector data (set by the attraction system). */
+  tubingInfo: (() => AttractionInfo['tubing']) | undefined;
   /** Rental: stock of skis / boards (set by the attraction system). */
   rentalInfo: (() => RentalStockInfo) | undefined;
   /** Tour bases: inspector data (set by the attraction system). */
@@ -191,6 +197,7 @@ export class Attraction {
       ...(this.spec.kind === 'zoo' ? { zoo: { fed: this.stats.fed ?? 0, feedPrice: ZOO_FEED.price } } : {}),
       ...(this.rentalInfo ? { rental: this.rentalInfo() } : {}),
       ...(this.schirmbarInfo ? { schirmbar: this.schirmbarInfo() } : {}),
+      ...(this.tubingInfo ? { tubing: this.tubingInfo() } : {}),
       ...(this.anglingInfo ? { angling: this.anglingInfo() } : {}),
     };
   }

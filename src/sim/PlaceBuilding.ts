@@ -175,7 +175,7 @@ export function validatePlacement(env: PlacementEnv, type: string, x: number, y:
     if (net && def.pisteRule !== 'allow' && net.pisteAt(i, j)) { bad('Cannot build on a piste'); }
   }
 
-  const sl = checkSlope(site, grid, x, y, w, h);
+  const sl = checkSlope(site, grid, x, y, w, h, rot);
   out.spread = sl.spread;
   if (!sl.ok) {
     const policy = autoFlattenPolicy(type);

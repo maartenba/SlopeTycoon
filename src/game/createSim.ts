@@ -16,6 +16,7 @@ import { sunTimes } from '../sim/Daylight';
 import { Energy } from '../sim/Energy';
 import { poolHeatCost, SPA } from '../config/energy';
 import { SPA_USE } from '../config/spa';
+import { TUBING } from '../config/tubing';
 import { Eco } from '../sim/meta/Eco';
 import { BUILDINGS } from '../config/buildings';
 import { CLOSED_BUILDING_UPKEEP_SHARE, HEIGHT_UNIT, OFFSEASON_RELIEF, REMOTE_SUPPLY_MULT, oldDays } from '../config/balance';
@@ -746,6 +747,7 @@ export function createSim(opts: SimOptions) {
     mishap: (a, id) => { const s = guestSim.store, i = s.slotOf(id); return i >= 0 && !!safety.incidents.report('injury', s.x[i]!, s.y[i]!, Sev.Minor, id); },
     angling: { stock: fishStock, planner: anglingPlanner },
     weatherNow: () => ({ kind: weather.current.kind, wind: weather.current.wind, fog: weather.current.fog }), // Schirmbar open rule (docs/schirmbar.md)
+    thawNow: (): boolean => wxStories.has('thaw'), // Snow Tubing Park closes in a thaw (docs/snow-tubing.md)
     tours,
     springs: () => rivers.allSprings(), // Hot Spring Spa bonus (docs/spa.md): derived each time, never saved
     exitFor,
@@ -895,7 +897,8 @@ export function createSim(opts: SimOptions) {
         // Bakery breakfast (M7.4): an active bakery within reach of an active lodging adds a small capped bonus, once
         const bakery = buildings.all().some((b) => b.active && b.type === 'bakery' && buildings.all().some((l) => l.active && BAKERY.lodgings.includes(l.type) && Math.hypot(l.x + l.w / 2 - (b.x + b.w / 2), l.y + l.h / 2 - (b.y + b.h / 2)) <= BAKERY.radius));
         const spaBonus = buildings.all().some((b) => b.active && b.type === 'spa') ? SPA_USE.facilities : 0; // Thermal Spa: a flat wellness term, capped OVERALL (one spa or five), 0 without one
-        return { score: bakery || spaBonus ? Math.min(100, f.score + (bakery ? BAKERY.facilities : 0) + spaBonus) : f.score, hint: f.hint };
+        const tubeBonus = buildings.all().some((b) => b.active && b.type === 'tubingPark') ? TUBING.facilities : 0; // Snow Tubing Park: a small family-venue term, capped OVERALL, 0 without a park
+        return { score: bakery || spaBonus || tubeBonus ? Math.min(100, f.score + (bakery ? BAKERY.facilities : 0) + spaBonus + tubeBonus) : f.score, hint: f.hint };
       },
     }), scenery: (() => { const sc = nature.scenery() + (buildings.all().some((b) => b.type === 'chapel' && b.active) ? CHAPEL.charm : 0) /* village charm (0.7.1): one connected chapel */, pen = energy.sceneryPenalty(); return Math.min(1, pen > 0 ? Math.max(0, sc - pen) : sc); })(), sustainability: ((): { score: number; hint: string } => { const p = sustain.measure(); return { score: p.score, hint: sustainHint(p) }; })() }),
   });
@@ -1333,6 +1336,8 @@ export function createSim(opts: SimOptions) {
     }
     return n;
   };
+  /** Energy dollars the carpet motors of the active Snow Tubing Parks burn on a winter day (docs/snow-tubing.md); exactly 0 without a park. */
+  const tubingEnergyToday = (): number => { if (seasonOf(game.date) !== 'winter') return 0; let n = 0; for (const x of buildings.all()) if (x.active && x.type === 'tubingPark') n += TUBING.energyPerDay; return n; };
   const finance = new Finance({
     economy, loans, ticketing, bus, startupGraceDays: 14, autoBankruptcyDays: sdef?.failure.foreclosure?.days ?? diff.foreclosureDays, autoBankruptcyFloor: sdef?.failure.foreclosure?.floor ?? diff.foreclosureFloor,
     costs: () => {
@@ -1364,7 +1369,7 @@ export function createSim(opts: SimOptions) {
       for (const id of [...closedDays.keys()]) if (!seen.has(id)) closedDays.delete(id);
       // green power: the generators' capped offset comes off the lift energy line (nothing changes without generators)
       // heated pools (Luxury Hotel, docs/hotels.md): booked on the energy line AND counted as demand, so solar / wind / hydro offset them like the lifts (exactly 0 without a hotel)
-      const nt = night.settle(), pool = poolHeatToday() + nt.energy;
+      const nt = night.settle(), pool = poolHeatToday() + nt.energy + tubingEnergyToday();
       const offset = energy.settleDay(lo.energy + pool + (economy.dayBuckets().expense.snowmaking ?? 0), lo.energy + pool);
       return { buildings: b, lifts: l, staff: (st + nt.staff + staff.extraWagesPerDay()) * staff.wageMult() + staffUpgrades.upkeepPerDay(), energy: offset > 0 ? lo.energy + pool - offset : lo.energy + pool };
     },
@@ -1624,6 +1629,7 @@ export function createSim(opts: SimOptions) {
         get racerLaps(): number { return race.total; },
         get parkTricks(): number { return park.tricks; },
         get spaVisits(): number { let n = 0; for (const a of attractions.all()) if (a.b.type === 'spa') n += a.stats.served; return n; },
+        get tubingLaps(): number { let n = 0; for (const a of attractions.all()) if (a.spec.tubing) n += a.stats.served * TUBING.laps; return n; },
         get masked(): number { if (!events.carnivalOn() || rating.stars < CARNIVAL.trophyStars) return 0; const st = guestSim.store; let n = 0; for (let i = 0; i < st.limit; i++) if (st.alive[i] && costumed(st.id[i]!)) n++; return n; },
         get suites(): number { let m = 0; for (const a of attractions.all()) if (a.b.type === 'luxuryHotel') m = Math.max(m, attractions.rooms.occupied(a.id)); return m; },
         get summerShare(): number { if (!r || r.partial) return 0; let all = 0, s = 0; for (const x of r.months) { all += x.income; if (x.month >= 2 && x.month <= 5) s += x.income; } return all > 0 ? Math.round((100 * s) / all * 10) / 10 : 0; },
