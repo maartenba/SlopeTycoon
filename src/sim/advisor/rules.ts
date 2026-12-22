@@ -608,7 +608,7 @@ export const RULES: readonly Rule[] = [
   // Night skiing (0.12.0, docs/night-skiing.md): suggest lighting a run once there are guests to ski the evening, and warn about a lit run no lift serves in the evening.
   rule('night.lit', 1, (c) => {
     const sim = c.sim;
-    if (seasonProgress(sim.game.date).season !== 'winter' || !(sim.progression.open || sim.progression.level >= NIGHT.level) || sim.night.litCount() > 0 || sim.guestSim.store.count < 25) return null;
+    if (seasonProgress(sim.game.date).season !== 'winter' || !(sim.progression.open || sim.progression.level >= NIGHT.level) || sim.night.litCount() > 0 || (sim.guestSim.store.count < 25 && sim.scenario?.def.modifiers.night === undefined)) return null; // a night scenario (After Work Hill, 0.15.0) needs the tip from day one, before the guests come
     if (!sim.runIndex.runs().some((r) => sim.night.reasonFor(r) === null)) return null;
     return { id: 'night.lit', severity: 'info', ...TEXT.nightLit(), panel: { drawer: 'pistes' } };
   }),
