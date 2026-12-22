@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.14.2",
+    "date": "2026-12-22",
+    "highlights": [
+      "Fairer scenarios: the easiest scenarios were being won with most of the time left over, so their goals are now a little bigger. Safe Slopes asks for…",
+      "Alpine Giant has less idle money: you start with $150,000 in cash and a $300,000 loan, instead of $250,000 and $400,000.",
+      "Still winnable: a scripted test player wins every one of these with at least a sixth of the time to spare, and the gold goals stay for people who…",
+      "Family Valley and Powder Dreams checked properly: the test player now builds what those scenarios need, so both were tuned against a real result for…"
+    ]
+  },
+  {
     "version": "0.14.1",
     "date": "2026-12-18",
     "highlights": [
@@ -18,15 +28,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "A new scenario, Lakeside Summer: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer…",
       "Hold a Downhill Race in summer: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.",
       "Summer-only scenarios stay quiet about snow: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter."
-    ]
-  },
-  {
-    "version": "0.13.2",
-    "date": "2026-12-17",
-    "highlights": [
-      "Slanted river stretches keep the river's width: where a river runs diagonally it is now as wide as a straight stretch (it was about 40 % wider, so…",
-      "Ambulance crosses at night, checked: I framed a parked ambulance after dark at last. Its roof and side crosses glow the same pink-red as the crosses…",
-      "Jump shadow, checked: under a freestyler flying off a real kicker the shadow sits straight below the rider on screen, as it should; it only looks…"
     ]
   }
 ];

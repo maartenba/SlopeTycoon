@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.14.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.14.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.14.2 (2026-12-22, macOS, Node v24.24.0)
+
+Fairer scenarios: the budget bot's opening now builds what Family Valley and Powder Dreams need, and the targets of Safe Slopes, Race Town, Freestyle Valley, Family Valley, Powder Dreams and Alpine Giant are nudged (`docs/scenarios.md` "0.14.2"). No golden moved, no save change.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3398.7 kB raw / 1201.1 kB gzip (0.14.1: 1201.0 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5542 passed, 144 skipped (544 files; one voice-test semicolon in the devlog fixed, re-run green) |
+| Gate | `npm run gate:full` | 46 of 46 stages pass, wall 37.8 min, 6 slots; `mobile:audit2` and `desktop:diff` were FLAKY (first attempt failed under load, retry passed; no UI file changed in this release); run on the final tree (only this table was added afterwards) |
 
 ## 0.14.1 (2026-12-18, macOS, Node v24.24.0)
 

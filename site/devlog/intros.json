@@ -243,5 +243,10 @@
     "tagline": "a tighter summer, and some checking",
     "lead": "A small release. Lakeside Summer now starts with $145,000 instead of $180,000, because my scripted test player ended the summer with more than a hundred thousand dollars it never needed. It still wins, just less comfortably. I also sent that player through all eleven scenarios to see which ones are too easy or too hard: they all hold up, and the numbers are written down in the developer notes. On phones I checked the new scenario cards, Rudi, the Medical Centre and the lift's Evening setting on five screen sizes, and nothing needed fixing. I tried again to catch a freestyler in mid-air for a hero picture and the frames I got were too busy to use, so the site pictures stay as they are.",
     "shot": "season-summer"
+  },
+  "0.14.2": {
+    "tagline": "fairer scenarios",
+    "lead": "A small release about difficulty. I ran my scripted test player through every scenario and several were won with most of the time left over, so I raised their goals: Safe Slopes, Race Town, Freestyle Valley, Family Valley and Powder Dreams ask for more guests or more event days, and Alpine Giant starts with less idle cash. The test player had never actually been able to build the ski school or the snow cannons in Family Valley and Powder Dreams, which is why those two looked impossible on paper. Now it does, and both were tuned against a real result. It is still a scripted player that books everything at once, so a person will be slower, and First Tracks stays easy on purpose. Tell me if one now feels too tight.",
+    "shot": "season-summer"
   }
 }

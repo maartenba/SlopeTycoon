@@ -4,6 +4,23 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-22 (pre-release)
+
+### Highlights
+
+- **Fairer scenarios**: the easiest scenarios were being won with most of the time left over, so their goals are now a little bigger. Safe Slopes asks for 2,700 guests, Race Town for 16 club race days, Freestyle Valley for 16 Park Jam days, Family Valley for 3,500 family guests and Powder Dreams for 2,500 guests.
+- **Alpine Giant has less idle money**: you start with $150,000 in cash and a $300,000 loan, instead of $250,000 and $400,000.
+- **Still winnable**: a scripted test player wins every one of these with at least a sixth of the time to spare, and the gold goals stay for people who play cleverly. First Tracks stays as gentle as before.
+- **Family Valley and Powder Dreams checked properly**: the test player now builds what those scenarios need, so both were tuned against a real result for the first time.
+
+### Changed
+
+- Scenario targets: `safe-slopes` guests 1,000 -> 2,700; `race-town` club race days 4 -> 16; `freestyle-valley` Park Jam days 6 -> 16 (optional 12 -> 24); `family-valley` family guests 1,500 -> 3,500 and silver floor 140 -> 160; `powder-dreams` guests 1,200 -> 2,500 and open days 45 -> 55; `alpine-giant` `startMoney` 250,000 -> 150,000 and starting debt 400,000 -> 300,000. Before / after table in `docs/scenarios.md` "0.14.2".
+
+### Fixed
+
+- The budget-respecting test player (`respectBudget`) never built the Ski School, reservoir or snow cannons, so it could not finish Family Valley or Powder Dreams. Its opening now names them per scenario policy (`Bot.budgetSnowmaking`).
+
 ## [0.14.1] - 2026-12-18 (pre-release)
 
 ### Highlights
