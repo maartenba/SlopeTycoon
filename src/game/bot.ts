@@ -13,7 +13,7 @@ import { LIFTS } from '../config/lifts';
 import { placeBuilding } from '../sim/PlaceBuilding';
 import { Layer, NetKind, interpolateStroke, sweepBrush, type NetKindId, type Rect } from '../world/Networks';
 import { autoFlattenDefault } from '../sim/PlacementRules';
-import { buildStarterResort, type StarterOptions, type StarterReport } from './starterResort';
+import { buildStarterResort, type ResortKit, type StarterOptions, type StarterReport } from './starterResort';
 import { monthIndex, seasonOf } from '../sim/Clock';
 import { DAYS_PER_MONTH } from '../config/balance';
 import type { Sim } from './createSim';
@@ -153,12 +153,31 @@ export class Bot {
       extra: (kit) => {
         if (trails) for (const full of kit.pisteStroke) { const s = sweepBrush(interpolateStroke(full), 1, sim.size); sim.networks.paint(Layer.Hike, s); sim.networks.paint(Layer.Mtb, s); }
         for (const type of this.policy?.budgetOpening ?? BUDGET_OPENING) {
+          if (type === 'reservoir' || type === 'snowCannon') { this.budgetSnowmaking(kit, type, reserve); continue; }
           if (sim.game.money < BUILDINGS[type]!.cost * 1.1 + reserve) continue;
           if (!kit.placeConnected(type, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.x : kit.lc.x, type === 'parking' || type === 'chalet' || type === 'groomerGarage' || type === 'patrolHub' ? kit.roadTile.y : kit.lc.y, 16)) continue;
         }
         kit.settle();
       },
     });
+  }
+
+  /**
+   * `respectBudget` opening tokens `reservoir` / `snowCannon` (0.14.2): the snowmaking the full starter builds (skipCore skips it), placed the same way (reservoir at the piste middle, cannons along the
+   * first piste), each only while the cash covers it. Cannon count = the policy's `starter.cannons` (default 6, the Powder Dreams objective).
+   */
+  private budgetSnowmaking(kit: ResortKit, type: string, reserve: number): void {
+    const sim = this.sim, stroke = kit.pisteStroke[0] ?? [];
+    const mid = stroke[Math.floor(stroke.length / 2)] ?? kit.lc;
+    if (type === 'reservoir') { if (sim.game.money >= BUILDINGS.reservoir!.cost * 1.1 + reserve) kit.place('reservoir', mid.x, mid.y, 18); return; }
+    if (!sim.buildings.all().some((b) => b.type === 'reservoir')) return;
+    const want = this.policy?.starter?.cannons ?? 6, cost = BUILDINGS.snowCannon!.cost;
+    let made = 0;
+    for (let k = 1; k <= want * 3 && made < want; k++) {
+      if (sim.game.money < cost * 1.1 + reserve) break;
+      const t = stroke[Math.min(stroke.length - 1, Math.floor((stroke.length * (k % (want + 1) + 1)) / (want + 2)))];
+      if (t && kit.place('snowCannon', t.x, t.y, 2)) made++;
+    }
   }
 
   takeLoan(id: 'starter' | 'small' | 'medium' | 'large'): boolean {

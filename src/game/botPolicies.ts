@@ -31,6 +31,8 @@ const POLICIES: Record<string, BotPolicy> = {
   // families first: kids' ground + playground + family lodging before shops and bars
   'family-valley': {
     id: 'family-valley',
+    // the ski school comes with the opening (the playground and the kids' ground need it; the budget opening skips the full starter that normally places it)
+    budgetOpening: ['ticketOffice', 'parking', 'lodge', 'skiSchoolHQ', 'groomerGarage', 'patrolHub', 'firstAid', 'chalet', 'toilets'],
     marketing: ['families', 'budget', 'brand'],
     wishes: [['playground', [1, 2, 2]], ['kidsGround', [1, 2, 3]], ['apartment', [1, 2, 3]], ['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['parking', [1, 2, 2]], ['rental', [1, 1, 2]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
   },
@@ -38,6 +40,8 @@ const POLICIES: Record<string, BotPolicy> = {
   'powder-dreams': {
     id: 'powder-dreams',
     starter: { cannons: 10 },
+    // reservoir + cannons right after the village basics (the budget opening skips the snowmaking of the full starter); 10 cannons only while the cash lasts
+    budgetOpening: ['ticketOffice', 'parking', 'lodge', 'reservoir', 'snowCannon', 'groomerGarage', 'patrolHub', 'firstAid', 'chalet', 'toilets'],
     marketing: ['budget', 'brand', 'families'],
     wishes: [['reservoir', [1, 2, 2]], ['rental', [1, 1, 2]], ['chalet', [2, 3, 4]], ['parking', [1, 2, 2]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
   },

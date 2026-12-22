@@ -82,6 +82,28 @@ describe('scenario bots: 0.10.0 content scenarios (budget-respecting scripted pl
   }
 });
 
+describe('scenario bots: 0.14.2 budget opening places the policy buildings', () => {
+  // Root cause of the old "Family Valley / Powder Dreams not complete" artefact: the budget opening skips the full starter (school, reservoir, cannons), so the playground / kids' ground
+  // (they require the ski school) and the cannon objective were never reachable. The policies' `budgetOpening` now names them.
+  it('family-valley: ski school, playground and kids ground stand within 60 days, from the real start cash', () => {
+    const def = getScenario('family-valley')!, sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), bot = new Bot(sim, { respectBudget: true });
+    expect(sim.game.money).toBeLessThanOrEqual(150_000);
+    for (let d = 0; d < 60; d++) { bot.daily(); sim.tick(240); }
+    const has = (t: string): number => sim.buildings.all().filter((b) => b.type === t).length;
+    expect(has('skiSchoolHQ')).toBeGreaterThanOrEqual(1);
+    expect(has('playground')).toBeGreaterThanOrEqual(1);
+    expect(has('kidsGround')).toBeGreaterThanOrEqual(1);
+    expect(sim.game.money).toBeGreaterThan(0);
+  }, 120_000);
+  it('powder-dreams: reservoir and at least 6 cannons stand after the opening, from the real start cash', () => {
+    const def = getScenario('powder-dreams')!, sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), bot = new Bot(sim, { respectBudget: true });
+    expect(sim.buildings.all().some((b) => b.type === 'reservoir')).toBe(true);
+    expect(sim.buildings.all().filter((b) => b.type === 'snowCannon').length).toBeGreaterThanOrEqual(6);
+    expect(sim.game.money).toBeGreaterThan(30_000);
+    expect(bot.report).not.toBeNull();
+  }, 120_000);
+});
+
 describe.skipIf(!FULL)('scenario bots: full sweep (BALANCE=1)', () => {
   for (const s of SCENARIOS) {
     it(`${s.id}: bot result (printed)`, () => {
