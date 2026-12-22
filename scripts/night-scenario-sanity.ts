@@ -49,7 +49,7 @@ try {
   });
   console.log(JSON.stringify(start));
   check('opens 1 December (day 120) with one T-bar, one blue run, $90,000, no debt, 60 days', start.id === 'after-work-hill' && start.day === 120 && start.total === 60 && start.lifts.join() === 'tbar' && start.runs === 1 && start.diff === 2 && start.cash === 90000 && start.debt === 0, start);
-  check('the scenario numbers are live (cap 0.35, 50 % stay) and every unlock is open', start.cap === 0.35 && start.stay === 50 && start.open === true, start);
+  check('the scenario numbers are live (cap 0.35, 60 % stay) and every unlock is open', start.cap === 0.35 && start.stay === 60 && start.open === true, start);
   check('the card shows every objective title', start.missing.length === 0, start.missing);
 
   // ---- light a run (open from day one), Auto lift ----
@@ -118,7 +118,7 @@ try {
   const RUNTIME = new Set(['sys.guests', 'sys.ops', 'networks', 'lifts']);
   const diff = Object.keys(before.parts).filter((k) => before.parts[k] !== after.parts[k] && !RUNTIME.has(k));
   check('every saved part identical after reload (night included)', diff.length === 0, diff);
-  check('the lit run, the evening counters, the scenario numbers and the objective values came back', after.lit === 1 && after.rides === before.rides && after.share === before.share && after.cap === 0.35 && after.stay === 50 && after.obj === before.obj, { before: before.obj, after: after.obj });
+  check('the lit run, the evening counters, the scenario numbers and the objective values came back', after.lit === 1 && after.rides === before.rides && after.share === before.share && after.cap === 0.35 && after.stay === 60 && after.obj === before.obj, { before: before.obj, after: after.obj });
   check('no console errors', errors.length === 0, [...new Set(errors)].slice(0, 8));
 } finally { await br.close(); srv.stop(); }
 console.log(fails.length ? `FAILED: ${fails.join('; ')}` : 'nightscen sanity OK');

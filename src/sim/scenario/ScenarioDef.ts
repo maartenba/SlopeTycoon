@@ -115,7 +115,7 @@ export interface ScenarioModifiers {
   /** Multipliers on injuries and avalanche loading (0.2..4). */
   eventBias?: { incidents?: number; avalanche?: number };
   /** 0.15.0 (After Work Hill), scenario-only night skiing overrides; absent = the Career numbers in `NIGHT`. `capShare`: the evening ticket may be this share of the day's lift income (0.12..0.5); `stayShare`: percent of staying day guests who ski the evening (35..70). */
-  night?: { capShare?: number; stayShare?: number };
+  night?: { capShare?: number; stayShare?: number; ticketShare?: number };
 }
 
 /** 'rescue' (0.13.0): the run-down resort of Second Chance Peak (`src/game/rescueResort.ts`). */
@@ -238,7 +238,7 @@ export function validateScenario(raw: unknown): ValidationResult {
     keys(m, ['snowMultiplier', 'guestMix', 'costMultipliers', 'disabledBuildings', 'noLoans', 'startingDebt', 'startRating', 'weatherHarsh', 'bearsMax', 'eventBias', 'night'], 'modifiers');
     if (m.night !== undefined) {
       if (!isObj(m.night)) err('modifiers.night', 'must be an object');
-      else { keys(m.night, ['capShare', 'stayShare'], 'modifiers.night'); if (m.night.capShare !== undefined) range(m.night, 'capShare', 'modifiers.night.', 0.12, 0.5); if (m.night.stayShare !== undefined) range(m.night, 'stayShare', 'modifiers.night.', 35, 70); }
+      else { keys(m.night, ['capShare', 'stayShare', 'ticketShare'], 'modifiers.night'); if (m.night.ticketShare !== undefined) range(m.night, 'ticketShare', 'modifiers.night.', 0.5, 1.2); if (m.night.capShare !== undefined) range(m.night, 'capShare', 'modifiers.night.', 0.12, 0.5); if (m.night.stayShare !== undefined) range(m.night, 'stayShare', 'modifiers.night.', 35, 70); }
     }
     if (m.startRating !== undefined) range(m, 'startRating', 'modifiers.', 0.5, 5);
     if (m.snowMultiplier !== undefined) range(m, 'snowMultiplier', 'modifiers.', 0.2, 3);

@@ -17,6 +17,8 @@ describe('night modifiers: validator', () => {
     expect(mk((d) => { d.modifiers.night!.capShare = 0.05; })).toMatch(/capShare/);
     expect(mk((d) => { d.modifiers.night!.capShare = 0.9; })).toMatch(/capShare/);
     expect(mk((d) => { d.modifiers.night!.stayShare = 20; })).toMatch(/stayShare/);
+    expect(mk((d) => { d.modifiers.night!.ticketShare = 0.2; })).toMatch(/ticketShare/);
+    expect(mk((d) => { d.modifiers.night!.ticketShare = 2; })).toMatch(/ticketShare/);
     expect(mk((d) => { d.modifiers.night!.stayShare = 99; })).toMatch(/stayShare/);
     expect(mk((d) => { (d.modifiers.night as Record<string, unknown>).fogShare = 1; })).toMatch(/unknown key 'fogShare'/);
     expect(mk((d) => { (d.starter as { lift: { kind: string } }).lift.kind = 'rocket'; })).toMatch(/starter\.lift\.kind/);

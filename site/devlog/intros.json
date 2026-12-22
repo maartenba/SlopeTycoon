@@ -248,5 +248,10 @@
     "tagline": "fairer scenarios",
     "lead": "A small release about difficulty. I ran my scripted test player through every scenario and several were won with most of the time left over, so I raised their goals: Safe Slopes, Race Town, Freestyle Valley, Family Valley and Powder Dreams ask for more guests or more event days, and Alpine Giant starts with less idle cash. The test player had never actually been able to build the ski school or the snow cannons in Family Valley and Powder Dreams, which is why those two looked impossible on paper. Now it does, and both were tuned against a real result. It is still a scripted player that books everything at once, so a person will be slower, and First Tracks stays easy on purpose. Tell me if one now feels too tight.",
     "shot": "season-summer"
+  },
+  "0.15.0": {
+    "tagline": "the evenings count",
+    "lead": "A new scenario, After Work Hill, is a small town hill where the evenings under the floodlights are the whole point. You get a drag lift, a blue run and one winter to turn the after-work crowd into money. While building it I found that in the normal game the guests who planned to stay for the lights were sent home a quarter of an hour too early, so they now stay, in Career as well. Evening tickets still stop at a share of the day's lift income. The scenario evenings turned out smaller than I hoped, so the gold goal asks for a modest share of income.",
+    "shot": "night-skiing"
   }
 }

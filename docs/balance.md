@@ -503,3 +503,6 @@ Mean within +-1 % and every seed-year within +-8 %; **one seed-year is still bey
 ## 0.13.0 Second Chance Peak
 
 **No golden moved.** Verified 2026-12-17 against `0aedd8d`: `tests/sim/staff.test.ts` (`GOLDEN_STARTER`, `GOLDEN_BOT`) and the year-report snapshot are unchanged in the diff and pass. The only test edits are scenario tests (counts / names). An earlier build note saying "7 of 9 goldens untouched" was wrong: all of them are untouched. The new scenario is only reached through its own starter, so the plain bot never sees it.
+
+## 0.15.0 Career evening gap (2026-12-22)
+`GuestSim.nightClose` also reads `LiftOps.nightCloseToday`, so day guests who ski the evening no longer leave in the quarter of an hour before a lift's night hours begin (`docs/night-skiing.md` "The gap before the night hours"). It only acts when a run is lit and a lift runs night hours, and the plain `Bot` lights nothing, so **no golden moved** (verified: the whole unit suite incl. `tests/sim/staff.test.ts` and the year report passes unchanged; `npm run test:balance` is part of the release gate). `analysis:night` moved from 1.47x to 5.12x tickets over lighting cost (0.33 % -> 1.14 % of income); the guard band is now 4-6x. The 12 % cap is unchanged.

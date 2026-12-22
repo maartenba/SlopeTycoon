@@ -36,15 +36,15 @@ describe('After Work Hill: the start', () => {
     expect(runs[0]!.poly.length).toBeGreaterThanOrEqual(NIGHT.minPoly); // long enough to floodlight
     expect(sim.night.litCount()).toBe(0);
   });
-  it('the numbers: the evening ticket cap 0.35 and 50 % of day guests stay here; Career and other scenarios keep 0.12 and 35 %', () => {
+  it('the numbers: the evening ticket cap 0.35, 60 % of day guests stay and the evening ticket is 0.95 of the day ticket here; Career and other scenarios keep 0.12, 35 % and 0.78', () => {
     const sim = mk();
-    expect(sim.night.capShare).toBe(0.35); expect(sim.guestSim.decider.nightStay).toBe(50);
+    expect(sim.night.capShare).toBe(0.35); expect(sim.guestSim.decider.nightStay).toBe(60); expect(sim.night.ticketShare).toBe(0.95);
     const career = createSim({ size: 64, seed: 5, now: () => 0 });
-    expect(career.night.capShare).toBe(NIGHT.capShare); expect(career.guestSim.decider.nightStay).toBe(NIGHT.stayShare);
+    expect(career.night.capShare).toBe(NIGHT.capShare); expect(career.night.ticketShare).toBe(NIGHT.ticketShare); expect(career.guestSim.decider.nightStay).toBe(NIGHT.stayShare);
     const other = createSim({ ...scenarioSimOptions(getScenario('first-tracks')!), now: () => 0 });
     expect(other.night.capShare).toBe(NIGHT.capShare); expect(other.guestSim.decider.nightStay).toBe(NIGHT.stayShare);
   });
-  it('the lights come on: Auto evening hours count a lit run, and only this kind of scenario keeps its evening guests through the gap before the night hours begin', () => {
+  it('the lights come on: Auto evening hours count a lit run, and the evening guests stay through the gap before the night hours begin (Career too since 0.15.0)', () => {
     const sim = mk();
     const lift = sim.lifts.all()[0]!, run = sim.runIndex.runs()[0]!;
     expect(sim.liftOps.nightCloseToday(10)).toBe(0); // nothing lit yet
@@ -53,6 +53,13 @@ describe('After Work Hill: the start', () => {
     expect(sim.liftOps.nightCloseToday(10), 'a lift that will run night hours today').toBe(NIGHT.autoClose);
     expect(sim.liftOps.nightCloseNow(10), 'but not yet: still day hours').toBe(0);
     expect(sim.liftOps.nightCloseToday(NIGHT.autoClose + 0.5)).toBe(0);
+  });
+  it('Career: the same gap fix applies (a lit run on an Auto lift keeps the evening guests through the gap)', () => {
+    const c = createSim({ size: 64, seed: 5, now: () => 0, starterResort: true, mode: 'sandbox' });
+    const run = c.runIndex.runs().find((r) => c.night.reasonFor(r) === null)!;
+    c.game.money = 500_000; c.game.date.day = 125;
+    expect(c.setRunLit(c.names.pisteId(run), true).ok).toBe(true);
+    expect(c.liftOps.nightCloseToday(10)).toBeGreaterThan(0);
   });
 });
 
@@ -95,7 +102,7 @@ describe('After Work Hill: save at 19:30 and reload', () => {
     applySave(sim, structuredClone(modules));
     const differing = (): string[] => { const x = stateHash(sim).parts, y = stateHash(r).parts; return Object.keys(x).filter((k) => x[k] !== y[k]); };
     expect(differing()).toEqual([]);
-    expect(r.night.capShare).toBe(0.35); expect(r.guestSim.decider.nightStay).toBe(50);
+    expect(r.night.capShare).toBe(0.35); expect(r.guestSim.decider.nightStay).toBe(60); expect(r.night.ticketShare).toBe(0.95);
     expect(r.night.eveningShare()).toBe(sim.night.eveningShare());
     expect(JSON.stringify(r.scenario!.serialize())).toBe(JSON.stringify(sim.scenario!.serialize()));
     for (let d = 0; d < 6; d++) { r.ops.quality.attachTraffic(); r.tick(240); sim.ops.quality.attachTraffic(); sim.tick(240); }

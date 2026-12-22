@@ -26,7 +26,8 @@
   "modifiers": {
     "night": {
       "capShare": 0.35,
-      "stayShare": 50
+      "stayShare": 60,
+      "ticketShare": 0.95
     }
   },
   "objectives": [
@@ -42,19 +43,19 @@
     },
     {
       "id": "rides",
-      "title": "Give 300 evening rides",
+      "title": "Give 400 evening rides",
       "fact": "eveningRides",
       "op": ">=",
-      "target": 300,
+      "target": 400,
       "weight": 20,
       "mandatory": true
     },
     {
       "id": "income",
-      "title": "Earn $5,000 from evening tickets",
+      "title": "Earn $8,000 from evening tickets",
       "fact": "eveningIncome",
       "op": ">=",
-      "target": 5000,
+      "target": 8000,
       "weight": 25,
       "mandatory": true
     },
@@ -79,11 +80,11 @@
     },
     {
       "id": "share",
-      "title": "Evenings: 9 % of a month's lift income",
+      "title": "Evenings: 12 % of a month's lift income",
       "description": "Evening tickets against all lift income of the last closed month.",
       "fact": "eveningShare",
       "op": ">=",
-      "target": 9,
+      "target": 12,
       "weight": 30
     },
     {
@@ -121,7 +122,7 @@
   "medals": {
     "bronze": {},
     "silver": {
-      "minScore": 180
+      "minScore": 185
     },
     "gold": {
       "objectives": [
@@ -139,7 +140,7 @@
     "marginBonus": 20,
     "margin": {
       "fact": "eveningIncome",
-      "par": 12000
+      "par": 15000
     }
   }
 }

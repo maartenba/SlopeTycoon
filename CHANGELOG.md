@@ -4,25 +4,29 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-22 (pre-release)
+
 ### Highlights
 
 - **A new scenario, After Work Hill**: a small town hill where the evenings under the floodlights are the business. One winter, 1 December to 31 March, a drag lift, a blue run and $90,000. Light your runs, keep the lifts turning after dark and make the evening tickets pay.
-- **More evening guests in that scenario**: half of the day guests stay for the lights and the evening ticket can be up to 35 % of the day's lift income. Career keeps its own, smaller numbers.
+- **Evening skiers now stay for the lights**: guests who planned to ski the evening used to be sent home a quarter of an hour before the night lifts started. They stay now, in Career as well, so a floodlit run is busier. The evening ticket still stops at its share of the day's lift income.
+- **More evening guests in After Work Hill**: 60 % of the day guests stay for the lights, the evening ticket is almost the price of the day ticket and can be up to 35 % of the day's lift income.
 - **Rudi mentions the lights from day one** in After Work Hill, before the first guests arrive.
 
 ### Added
 
 - Scenario `after-work-hill` (the twelfth, 3 stars, 128 / seed 35 balanced, $90,000, starter `lift`; `docs/scenarios.md` "0.15.0 After Work Hill").
-- Scenario facts `litRuns`, `eveningRides`, `eveningIncome`, `eveningShare`; scenario modifier `night {capShare, stayShare}`; scenario starter field `lift {kind, difficulty}`. The `scenario` save module stays v4; the `night` module gets optional `mt` / `ls` (the evening share bookkeeping, written only when > 0).
+- Scenario facts `litRuns`, `eveningRides`, `eveningIncome`, `eveningShare`; scenario modifier `night {capShare, stayShare, ticketShare}`; scenario starter field `lift {kind, difficulty}`. The `scenario` save module stays v4; the `night` module gets optional `mt` / `ls` (the evening share bookkeeping, written only when > 0).
 - `npm run nightscen:sanity` (real page, includes a save at 19:30 + reload), `scripts/analysis/nightSeedScan.ts`, bot script `afterWorkScript`.
 
 ### Changed
 
+- Career: day guests who ski the evening stay through the gap before the night hours (`LiftOps.nightCloseToday`). Evening tickets are about 3.5 times higher with the same 12 % cap; `analysis:night` guard band 1.4-1.7x -> 4-6x (`docs/night-skiing.md`). No golden moved.
 - Rudi `night.lit` shows from day one in a scenario with night numbers (it needed 25 guests at once). Career is unchanged.
 
 ### Known
 
-- Evenings are 7-10 % of the lift income in the scripted runs whatever the infrastructure, so the gold evening share is 9 %, not the 20 % the owner asked for, and the evening goals are small (300 rides, $5,000). Day guests are sent home in the quarter of an hour between their leave hour and the end of the lift's day hours in Career; After Work Hill keeps them (`LiftOps.nightCloseToday`), Career is left as it is until the owner decides. The playtest decides.
+- The evening is a modest part of the income in After Work Hill (about 11-17 % of the lift income in the scripted runs), so the gold evening share is 12 %, not the 20 % first asked for.
 
 ## [0.14.2] - 2026-12-22 (pre-release)
 

@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.14.2 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.15.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.15.0 (2026-12-22, macOS, Node v24.24.0)
+
+After Work Hill, the twelfth scenario (night skiing: scenario-only cap / stay / ticket numbers, four evening facts, a starter lift), and the Career evening gap fix (day guests stay through the quarter of an hour before the night hours; the 12 % cap stays). No golden moved, no save version change (`night` gets optional `mt` / `ls`). Details: `CHANGELOG.md`, `docs/night-skiing.md`, `docs/scenarios.md`.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3403.4 kB raw / 1202.6 kB gzip (0.14.2: 1201.1 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5563 passed, 145 skipped (547 files, run before the version bump; the gate's `test` stage re-ran it on the final tree) |
+| Gate | `npm run gate:full` | all stages pass, wall 32.3 min, 6 slots; `touch:e2e` was FLAKY (first attempt: the harness vite server exited at start, retry passed); run on the final tree (only this table was added afterwards) |
 
 ## 0.14.2 (2026-12-22, macOS, Node v24.24.0)
 

@@ -1171,6 +1171,7 @@ export function createSim(opts: SimOptions) {
   });
   const nightStay = sdef?.modifiers.night?.stayShare ?? NIGHT.stayShare;
   if (sdef?.modifiers.night?.capShare !== undefined) night.capShare = sdef.modifiers.night.capShare;
+  if (sdef?.modifiers.night?.ticketShare !== undefined) night.ticketShare = sdef.modifiers.night.ticketShare;
   guestSim.decider.nightStay = nightStay;
   bus.on('finance:monthClosed', () => night.closeMonth(economy.lastReport()?.income.lifts ?? 0));
   const setRunLit = (id: number, on: boolean): { ok: boolean; reason?: string; cost?: number } => {
@@ -1289,8 +1290,7 @@ export function createSim(opts: SimOptions) {
     serviceFactor: () => { const m = 0.6 + 0.4 * staff.breakdownFactor(); return { time: staffUpgrades.mod('liftRepairTime') * m, cost: (0.5 + 0.5 * staffUpgrades.mod('liftBreakdown')) * m }; },
   });
   // Night skiing wiring (0.12.0): who skis the evening, the evening ticket, mast energy, the dark runs, the groomers' hold.
-  const nightHold = sdef?.modifiers.night !== undefined; // 0.15.0: a night scenario's evening skiers stay through the gap before the night hours begin (LiftOps.nightCloseToday)
-  guestSim.nightClose = () => { const h = hourOfDay(game.date); return liftOps.nightCloseNow(h) || (nightHold ? liftOps.nightCloseToday(h) : 0); };
+  guestSim.nightClose = () => { const h = hourOfDay(game.date); return liftOps.nightCloseNow(h) || liftOps.nightCloseToday(h); };
   ops.grooming.tileHold = (i) => {
     if (!night.litCount()) return false;
     const h = hourOfDay(game.date), c = liftOps.nightCloseNow(h);

@@ -65,6 +65,8 @@ export class NightSkiing {
   tickets = 0; ticketsIncome = 0;
   /** Cap on the evening ticket as a share of the day's lift income. `NIGHT.capShare` (Career); a scenario may raise it (`modifiers.night.capShare`, set by createSim, never saved). */
   capShare: number = NIGHT.capShare;
+  /** The evening ticket as a share of the day ticket: `NIGHT.ticketShare`; a scenario may change it (`modifiers.night.ticketShare`, set by createSim, never saved). */
+  ticketShare: number = NIGHT.ticketShare;
   /** Evening-ticket dollars of the running month and the share (percent of the lift income) of the last closed month (0.15.0, the scenario fact `eveningShare`). */
   private monthTickets = 0; private lastShare = 0;
   /** Lifetime cost of lighting ($): masts installed (net of refunds) + the energy + night-shift staff settled each day. Statistics / the economy guard. */
@@ -157,7 +159,7 @@ export class NightSkiing {
   ticketFor(dayPrice: number, today: number, liftIncomeToday: number): number {
     this.roll(today);
     this.todayLifts = Math.max(this.todayLifts, liftIncomeToday);
-    const want = Math.round(dayPrice * NIGHT.ticketShare * 100) / 100;
+    const want = Math.round(dayPrice * this.ticketShare * 100) / 100;
     const room = this.capShare * Math.max(liftIncomeToday, this.todayLifts) - this.todayTickets;
     if (want <= 0 || room < want) return 0;
     this.todayTickets += want; this.monthTickets += want; this.tickets++; this.ticketsIncome += want;

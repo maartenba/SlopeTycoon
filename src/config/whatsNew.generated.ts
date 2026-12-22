@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.15.0",
+    "date": "2026-12-22",
+    "highlights": [
+      "A new scenario, After Work Hill: a small town hill where the evenings under the floodlights are the business. One winter, 1 December to 31 March, a…",
+      "Evening skiers now stay for the lights: guests who planned to ski the evening used to be sent home a quarter of an hour before the night lifts…",
+      "More evening guests in After Work Hill: 60 % of the day guests stay for the lights, the evening ticket is almost the price of the day ticket and can…",
+      "Rudi mentions the lights from day one in After Work Hill, before the first guests arrive."
+    ]
+  },
+  {
     "version": "0.14.2",
     "date": "2026-12-22",
     "highlights": [
@@ -19,15 +29,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Lakeside Summer starts a little tighter: you now begin with $145,000 instead of $180,000. The scripted test player still wins the bronze medal with…",
       "All eleven scenarios checked again: a scripted player was sent through every scenario. Every one is still winnable, none needed a change apart from…",
       "Phones checked once more: the scenario cards of Second Chance Peak and Lakeside Summer, Rudi's advice, the Medical Centre and the lift's Evening…"
-    ]
-  },
-  {
-    "version": "0.14.0",
-    "date": "2026-12-18",
-    "highlights": [
-      "A new scenario, Lakeside Summer: one summer on a lake, 1 June to 30 September, with no ski business to fall back on. Open trails, build summer…",
-      "Hold a Downhill Race in summer: Rudi now points at the Downhill Race once a valid downhill course stands and none was ever booked.",
-      "Summer-only scenarios stay quiet about snow: Rudi does not talk about groomers or the ski school in a scenario that never reaches winter."
     ]
   }
 ];
