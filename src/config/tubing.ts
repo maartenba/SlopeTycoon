@@ -19,6 +19,8 @@ export const TUBING = {
   riseMin: 2, riseMax: 4,
   /** Several parks share the same guests: each one's pull is divided by `1 + crowd x (parks - 1)` (1 park = untouched, 2 = 0.8, 3 = 0.71). */
   crowd: 0.25,
+  /** Added to the park's activity score (a daytime family treat: the type appeal still decides who goes; tuned with `npm run analysis:roi`). */
+  pull: 2.0,
   /** Carpet motor, energy dollars a winter day per active park (counted as demand, so solar / wind / hydro offset it). */
   energyPerDay: 1.5,
   /** Facilities facet bonus (points out of 100) while at least one park is active, capped overall (0 without a park, so other worlds are bit-identical). */

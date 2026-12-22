@@ -500,6 +500,9 @@ Mean within +-1 % and every seed-year within +-8 %; **one seed-year is still bey
 
 **Safety effect** (`npm run analysis:medical -- --sizes 256 --seeds 61,5,7 --bots plain,all`, 180 days, identical games with and without one centre, the price refunded at day 0 so the bot is not delayed): where cover was missing (seeds 5 and 7) hospitalised 7 / 3 / 2 / 3 -> 1 / 1 / 0 / 0, mean response 152 / 116 / 105 / 61 -> 14 / 15 / 13 / 12 ticks, safety rating part 50 -> 83-90, income +12 to +22 %. That income is the penalty of unanswered incidents (the same you would remove with two or three more huts and hubs), not a new income source; where cover was already fine (seed 61, and every 128 map) income is within -3 % / +3 % (chaos floor: a control Shop or Toilets gives +0.7 / +1.4 %) and the net cash difference is the upkeep, about -$8k a year. Mean over the 128 pairs -0.2 %.
 
+## 0.16.0 Snow Tubing Park (2026-12-22)
+**Only the staff `progression` golden moved** (`tests/sim/staff.test.ts` `GOLDEN_BOT.progression` `016993a5` -> `39a1a0bc`): the Snow Tubing Park is a new level-2 unlock row, and the progression hash covers the unlock table. Every other part of the golden (core, grid, buildings, sys.attractions, sys.economy, sys.rating, sys.guests, families, ...) is unchanged: the plain bot builds no park, every park term (appeal crowd, rating +1.5, energy, the Decider pull, the Families venue) is exactly 0 / absent without one. ROI guard in `docs/snow-tubing.md`.
+
 ## 0.13.0 Second Chance Peak
 
 **No golden moved.** Verified 2026-12-17 against `0aedd8d`: `tests/sim/staff.test.ts` (`GOLDEN_STARTER`, `GOLDEN_BOT`) and the year-report snapshot are unchanged in the diff and pass. The only test edits are scenario tests (counts / names). An earlier build note saying "7 of 9 goldens untouched" was wrong: all of them are untouched. The new scenario is only reached through its own starter, so the plain bot never sees it.

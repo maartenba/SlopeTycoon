@@ -1,6 +1,6 @@
 # Sled runs, Alpine Coaster and the Sledder (Phase 7, M7.3)
 
-Player guide: `site/guide/sled-runs.md`. Tour system: `docs/tours.md`, `docs/winter-tours.md`. Guest types: `docs/guest-types.md` ("Sledder").
+Player guide: `site/guide/sled-runs.md`. **Not the Snow Tubing Park** (`docs/snow-tubing.md`, 0.16.0): tubing is ONE building with three fixed lanes inside a 4 x 8 footprint and a carpet back up (no painted layer, no tour queue or departures, short repeat laps, a family venue in the Families system); a sled run is a long painted descent for a Sledder group. Tour system: `docs/tours.md`, `docs/winter-tours.md`. Guest types: `docs/guest-types.md` ("Sledder").
 
 ## 1. Audit: what "sled" meant before M7.3
 | Where | What | Decision |

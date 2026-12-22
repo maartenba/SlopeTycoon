@@ -20,6 +20,7 @@ import type { ViewpointSite } from '../attractions/Viewpoint';
 import { NEEDS } from './Needs';
 import { Touring } from './Tourer';
 import { SPA_USE } from '../../config/spa';
+import { TUBING } from '../../config/tubing';
 import { seasonOf } from '../Clock';
 
 /** Current activity of a guest (stored in GuestStore.act). */
@@ -582,7 +583,7 @@ export class Decider {
         if (!port.canUse(b.id, i)) continue;
         const price = port.unitPrice(b.id);
         if (price > s.budget[i]!) continue;
-        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (b.type === 'spa' ? 0.3 * fatigue + this.spaPull(fatigue, hour) : 0) + (skiLifts.length ? 0 : 0.35) + noise() });
+        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (b.type === 'spa' ? 0.3 * fatigue + this.spaPull(fatigue, hour) : 0) + (b.type === 'tubingPark' ? TUBING.pull : 0) + (skiLifts.length ? 0 : 0.35) + noise() });
       }
       if (this.other.length) out.push({ kind: 'activity', building: rng.pick(this.other), score: 0.25 + (skiLifts.length ? 0 : 0.35) + noise() });
     } else {

@@ -13,6 +13,15 @@ Not everybody wants to ski. Three **winter-only** attractions give couples, fami
 
 A **Sleigh Stable** ($5,500, $12 a day, one staff member) sends a **horse-drawn sleigh with six seats** out and back along the **roads and footpaths** that touch it. The ticket is **$25**, a ride takes about an hour and a half and leaves every two hours from 10:00 to 16:00 (with at least two riders on board). The horse wears a collar of bells, and when the camera is close you hear them, very quietly. Couples, families and seniors like it best. It is quiet and costs nothing in sustainability.
 
+## Snow Tubing Park (level 2)
+
+A **Snow Tubing Park** ($9,500, $28 a day, two staff) is a family venue in the same **Recreation** tab: **three groomed lanes** down a gentle slope and a **carpet** that brings the tubes back up. A ticket is **$12 for three laps**; it is open **09:00 to 17:00, in winter only**. Families, couples and school classes love it, Seniors only watch, and freestylers and racers walk past.
+
+- **Place it on a gentle snowy slope** with a **footpath or road** beside it. The ground has to fall **along the lanes** by a small, even amount and the **ticket booth must be at the low end**: if the slope is the wrong way round the ghost says so, rotate it with **R**. A flat, too steep or lopsided slope, a piste or the water refuse it.
+- **It needs snow on the lanes** (natural or from cannons). It closes in **storms, heavy snow, rain, high wind, fog and a thaw**, and you can switch it off from its card (**Closed**). The card shows today's riders and the lifetime laps.
+- **You can build several**, but they share the same guests, so a second park earns far less than the first.
+- Rudi suggests one when many of your guests are families, and the **Tube time** trophy counts a thousand laps.
+
 ## Snowshoe Hut (level 2)
 
 {{fig:winter-snowshoe}}

@@ -4,6 +4,18 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+Planned as 0.16.0 (no version bump yet).
+
+### Added
+
+- **Snow Tubing Park** (level 2, $9,500, `docs/snow-tubing.md`): one 4 x 8 winter family venue with three groomed lanes, a carpet back up and instanced tubes and riders (2 draw calls). $12 for three laps, 09:00-17:00, needs snow on the lanes, closes in storms, heavy snow, rain, wind, fog and a thaw. Several parks share the guests. New site rule `fallLine` (a gentle slope along the lanes with the booth at the low end).
+- Families and School groups use it as a winter kids venue; Seniors only watch (appeal 0.4). Rating +1.5 Facilities points (capped), a carpet-motor energy cost, Rudi tips `tubing.build` / `tubing.snow`, the *Tube time* trophy (1,000 laps), a quiet crowd murmur nearby, an inspector card with a Closed switch.
+- `npm run tubing:sanity` (real page: refusals, build, a weekday with families and a class, a thaw, save + reload).
+
+### Changed
+
+- Only the staff `progression` golden moved (a new unlock row, `docs/balance.md` "0.16.0").
+
 ## [0.15.0] - 2026-12-22 (pre-release)
 
 ### Highlights
