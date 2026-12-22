@@ -227,7 +227,7 @@ describe('scenario in the sim', () => {
   it('createSim wires the runner, rules and start state from the definition', () => {
     const s = mk('alpine-giant');
     expect(s.scenario).toBeTruthy(); expect(s.config.scenario).toBe('alpine-giant'); expect(s.size).toBe(256);
-    expect(s.loans.totalDebt()).toBe(400_000); expect(s.game.money).toBe(250_000 + 400_000);
+    expect(s.loans.totalDebt()).toBe(300_000); expect(s.game.money).toBe(150_000 + 300_000);
     expect(s.progression.mode).toBe('sandbox');
     expect(s.goals.paused).toBe(true);
     const f = mk('first-tracks'); expect(f.size).toBe(64); expect(f.config.scenario).toBe('first-tracks');

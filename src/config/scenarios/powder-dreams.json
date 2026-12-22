@@ -18,10 +18,10 @@
   "objectives": [
     {
       "id": "open",
-      "title": "Keep the lifts open for 45 days",
+      "title": "Keep the lifts open for 55 days",
       "fact": "openDays",
       "op": ">=",
-      "target": 45,
+      "target": 55,
       "weight": 40,
       "mandatory": true
     },
@@ -37,10 +37,10 @@
     },
     {
       "id": "guests",
-      "title": "Welcome 1,200 guests",
+      "title": "Welcome 2,500 guests",
       "fact": "lifetimeGuests",
       "op": ">=",
-      "target": 1200,
+      "target": 2500,
       "weight": 30,
       "mandatory": true
     },

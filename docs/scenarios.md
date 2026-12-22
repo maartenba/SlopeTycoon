@@ -46,16 +46,16 @@ Module `scenario` v4 (v4 0.14.0 `tours`; v3 0.13.0 `clean`; v2 0.10.0 spa visits
 | # | id | map | seed | preset | start | deadline | stars | rules | required objectives | bonus (medals) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `first-tracks` | 64 | 54 | gentle | winter | 1 year | 1 | none | 500 guests, 3 stars | ski school, month with $20k profit, 3,000 guests, month with $30k profit |
-| 2 | `family-valley` | 128 | 90 | gentle | winter | 2 years | 2 | guest mix: family x2.5, solo / adventure x0.6 | 1,500 family guests, ski school, kids' ground, playground, 3.5 stars | 4 stars, family happiness 85% for a month, 6,000 family guests, $120k profit over 12 months |
-| 3 | `powder-dreams` | 128 | 153 | peaks | winter | 1 year | 3 | snowfall x0.3 | lifts open 45 days, 6 snow cannons, 1,200 guests | groom 15 nights, 3.5 stars, lifts open 100 days, 4,000 guests |
+| 2 | `family-valley` | 128 | 90 | gentle | winter | 2 years | 2 | guest mix: family x2.5, solo / adventure x0.6 | 3,500 family guests, ski school, kids' ground, playground, 3.5 stars | 4 stars, family happiness 85% for a month, 6,000 family guests, $120k profit over 12 months |
+| 3 | `powder-dreams` | 128 | 153 | peaks | winter | 1 year | 3 | snowfall x0.3 | lifts open 55 days, 6 snow cannons, 2,500 guests | groom 15 nights, 3.5 stars, lifts open 100 days, 4,000 guests |
 | 4 | `summer-escape` | 128 | 80 | lakeland | summer | 6 months | 3 | none | 25 trail tiles, Alpine Farm, 400 summer guests | 20 MTB tiles, 4 stars, 20 trail tiles in the top third, 800 summer guests |
-| 5 | `freestyle-valley` | 128 | 77 | balanced | winter | 2 years | 3 | guest mix: adventure x1.5, $70k | a snow park (by 45 days = 3 months), a Halfpipe, 6 Park Jam days, 3.5 stars | 2 snow parks, 12 Park Jam days, 8,000 guests, guests 80 % happy for a month |
+| 5 | `freestyle-valley` | 128 | 77 | balanced | winter | 2 years | 3 | guest mix: adventure x1.5, $70k | a snow park (by 45 days = 3 months), a Halfpipe, 16 Park Jam days, 3.5 stars | 2 snow parks, 24 Park Jam days, 8,000 guests, guests 80 % happy for a month |
 | 6 | `wellness-retreat` | 128 | 173 | lakeland | winter | 2 years | 3 | guest mix: couple x1.5, VIP x1.4, solo x0.7, adventure x0.6, $120k, weddings ON | a Hot Spring Spa, a Luxury Hotel, a chapel, 1,200 spa visits (cumulative: a demolished spa keeps its visits), 3.5 stars | 4 weddings (random, bonus only), a second spa, $250k profit over 12 months |
-| 7 | `safe-slopes` | 128 | 97 | peaks | winter | 1 year | 4 | harsh weather x1.5, incidents x2.5, avalanche loading x3, 4 bears | patrol hub, 2 first-aid huts, ranger station, 1,000 guests, under 60 incidents | fewer than 3 in hospital, nobody in hospital, 3.5 stars |
-| 8 | `race-town` | 128 | 140 | peaks | winter | 2 years | 4 | $90k | a race course on a red / black run (by 60 days = 4 months), 4 Club Race days, 3.5 stars | the World Cup (bonus, gold), a black-run course, $150k profit, 8,000 guests, 4 stars for a month |
+| 7 | `safe-slopes` | 128 | 97 | peaks | winter | 1 year | 4 | harsh weather x1.5, incidents x2.5, avalanche loading x3, 4 bears | patrol hub, 2 first-aid huts, ranger station, 2,700 guests, under 60 incidents | fewer than 3 in hospital, nobody in hospital, 3.5 stars |
+| 8 | `race-town` | 128 | 140 | peaks | winter | 2 years | 4 | $90k | a race course on a red / black run (by 60 days = 4 months), 16 Club Race days, 3.5 stars | the World Cup (bonus, gold), a black-run course, $150k profit, 8,000 guests, 4 stars for a month |
 | 9 | `lakeside-summer` | 128 | 103 | lakeland | summer (1 Jun, `startDay` 30) | 4 months (to 30 Sep) | 4 | $145k, village only (Base Lodge, parking, toilets), snowmaking + grooming buildings off | 34 trail tiles, 7 summer activities, a Downhill Race, the Summer Music Festival, 550 guests, 3.5 stars for 10 days | the Mountain Concert (gold), 250 tour riders (gold), 15 top-third trail tiles, $40k in a month |
 | 10 | `second-chance-peak` | 128 | 61 | balanced | autumn (11 Oct) | 2 years | 4 | $15k cash, a $180k loan (9 %, 36 months) that came with NO cash, rating seeded to 2 stars, foreclosure after 120 days below -$50k, no new loans | the old chair 30 open days without a breakdown, a patrol hub (by 6 months), 4 stars for 15 days, guests 75 % happy for 15 days, repay the starting loan, $80k profit over 12 months | 4.5 stars, 12 profit months, 8,000 / 12,000 guests |
-| 11 | `alpine-giant` | 256 | 46 | balanced | winter | 3 years | 5 | $250k cash + $400k starting debt (6.5 %, 10 years) | 10,000 guests, $40k profit over 12 months | repay the bank, 4 stars, 18,000 guests, $100k profit over 12 months |
+| 11 | `alpine-giant` | 256 | 46 | balanced | winter | 3 years | 5 | $150k cash + $300k starting debt (6.5 %, 10 years) | 10,000 guests, $40k profit over 12 months | repay the bank, 4 stars, 18,000 guests, $100k profit over 12 months |
 
 All three use `unlocks: 'all'` (owner answer 2026-12-03): the level gates of the race days, Park Jam and the World Cup are not asked in a level-free scenario (`progression.open`), and no mandatory objective depends on a randomness (weddings are a bonus). The World Cup still needs 3.5 stars, a Base Lodge and a course, a $15,000 booking inside the festival start window (6 January to 15 February by `formatGameDate`, sim days 140-164 of the year; the cup runs 3 days and needs 5 days notice, so one chance per winter).
 
@@ -192,3 +192,22 @@ Findings (nothing else changed, goldens untouched):
 * **Family Valley and Powder Dreams "not complete" is a bot artefact, not a hard scenario**: with the `respectBudget` opening the policy's own buildings are not placed ("cannot place playground / kidsGround", no cannon field), although min cash stays above $70k. The older $5M bot wins both (silver 150 and bronze 130, required sets on day 62 / 49). Making the budget opening place those buildings is a bot task for later (a first attempt with a `budgetOpening` list could not place them, reverted).
 * **Easy on paper** (bot margin 84-90 %, lots of idle cash): first-tracks (the tutorial-level scenario, by design), safe-slopes, race-town, freestyle-valley. These are scripted players that book everything at once; a person is slower and the playtests (2026-12-03) found them fine. Left alone.
 * Alpine Giant ends with $731k idle on a $650k start; margin 15 % is tight on time, loose on money; left alone.
+
+## 0.14.2 fairer scenarios (budget bot)
+
+**Bot root cause (Family Valley / Powder Dreams "not complete").** The `respectBudget` opening builds the first lift, its piste and `BUDGET_OPENING` services with `skipCore`, which skips the full starter's ski school, reservoir and cannons. Family Valley's playground and kids' ground `requires` the Ski School (so `bot.build` failed on every monthly try, and the school objective was never met), and nothing in the budget bot ever placed a reservoir or a snow cannon for Powder Dreams. It was not the placement search, the access or the footprint (`bot.build('playground')` works as soon as a school stands). Fix: the policies' `budgetOpening` now names them (`skiSchoolHQ` for Family Valley; `reservoir` + `snowCannon` for Powder Dreams, placed like the starter by `Bot.budgetSnowmaking`). Default opening and the goldens are untouched (tests/game/scenarioBots.test.ts "0.14.2").
+
+**Nudges** (target: budget bot bronze, 15-40 % of the deadline left, cash > 0, no gold; the $5M bot still wins every one, bronze):
+
+| scenario | change | before (margin / final cash) | after (margin / min cash / final cash) | $5M bot |
+|---|---|---|---|---|
+| first-tracks | none (beginner) | day 18 / 180, 90 % / $285k | unchanged | - |
+| family-valley | 3,500 family guests (was 1,500); silver floor 160 (was 140) | not complete (bot) / $401k | day 230 / 360, 36 % / $76k / $421k, bronze | day 225, 38 %, bronze |
+| powder-dreams | 2,500 guests (was 1,200), 55 open days (was 45) | not complete (bot) / $251k | day 134 / 180, 26 % / $56k / $234k, bronze | day 109, 39 %, bronze |
+| safe-slopes | 2,700 guests (was 1,000) | day 28 / 180, 84 % / $223k | day 119 / 180, 34 % / $67k / $223k, bronze | day 88, 51 %, bronze |
+| race-town | 16 club race days (was 4) | day 35 / 360, 90 % / $295k | day 238 / 360, 34 % / $9.9k / $295k, bronze | day 231, 36 %, bronze |
+| freestyle-valley | 16 Park Jam days (was 6); optional 24 (was 12) | day 42 / 360, 88 % / $194k | day 231 / 360, 36 % / $9.6k / $194k, bronze | day 231, 36 %, bronze |
+| alpine-giant | start cash $150k (was $250k), starting debt $300k (was $400k) | day 457 / 540, 15 % / $731k | day 457 / 540, 15 % / $90k / $631k, bronze | day 390, 28 %, bronze |
+
+Unchanged and not in the table: summer-escape (49 %), wellness-retreat (72 %, left alone), second-chance-peak (39 %), lakeside-summer (13 %). Alpine Giant's time margin was already in range; the idle cash is what was trimmed ($450k in total instead of $650k, loans repaid early). The reachability tests (`tests/game/scenarioBots.test.ts`) now run the budget bot on eight scenarios (>= 15 % of the deadline left, cash >= 0, win, no silver). Goldens: none moved (the scenario files and the budget bot are not part of any golden).
+

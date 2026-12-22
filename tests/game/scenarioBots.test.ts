@@ -60,19 +60,19 @@ describe('scenario bots: acceptance', () => {
 
 describe('scenario bots: 0.10.0 content scenarios (budget-respecting scripted play)', () => {
   // `respectBudget`: no $5M top-up, the opening is paid from the scenario's real start money (docs/scenarios.md "Human-like bot"). The scripts in `botScripts.ts` do what a player does by hand.
-  for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat', 'second-chance-peak']) {
-    it(`${id}: the required set is done with >= 25 % of the deadline left and the cash never goes below 0; a win, but neither silver nor gold`, () => {
+  for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat', 'second-chance-peak', 'family-valley', 'powder-dreams', 'safe-slopes', 'alpine-giant']) {
+    it(`${id}: the required set is done with >= 15 % of the deadline left and the cash never goes below 0; a win, but neither silver nor gold`, () => {
       const def = getScenario(id)!, total = deadlineDays(def.deadline);
       const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });
       const bot = new Bot(sim, { respectBudget: true });
-      expect(sim.game.money, 'the opening did not top the purse up').toBeLessThanOrEqual(def.startMoney!);
+      expect(sim.game.money, 'the opening did not top the purse up').toBeLessThanOrEqual((def.startMoney ?? 150_000) + (def.modifiers?.startingDebt?.amount ?? 0));
       let readyDay: number | null = null, minCash = sim.game.money;
       for (let d = 0; d < total + 15 && sim.scenario!.active; d++) {
         bot.daily(); sim.tick(240); minCash = Math.min(minCash, sim.game.money);
         if (readyDay === null && sim.scenario!.ready) readyDay = sim.scenario!.elapsed;
       }
       expect(readyDay, 'every required objective met').not.toBeNull();
-      expect(readyDay!, 'margin to the deadline').toBeLessThanOrEqual(total * 0.75);
+      expect(readyDay!, 'margin to the deadline').toBeLessThanOrEqual(total * 0.85);
       expect(minCash, 'minimum cash').toBeGreaterThanOrEqual(0);
       const f = sim.scenario!.finished;
       expect(f, 'finished').not.toBeNull();

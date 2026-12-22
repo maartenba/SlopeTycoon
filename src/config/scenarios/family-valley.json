@@ -22,10 +22,10 @@
   "objectives": [
     {
       "id": "families",
-      "title": "Welcome 1,500 family guests",
+      "title": "Welcome 3,500 family guests",
       "fact": "familyGuests",
       "op": ">=",
-      "target": 1500,
+      "target": 3500,
       "weight": 30,
       "mandatory": true
     },
@@ -108,7 +108,7 @@
   "medals": {
     "bronze": {},
     "silver": {
-      "minScore": 140
+      "minScore": 160
     },
     "gold": {
       "objectives": [

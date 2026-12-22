@@ -8,13 +8,13 @@
   "seed": 46,
   "preset": "balanced",
   "startSeason": "winter",
-  "startMoney": 250000,
+  "startMoney": 150000,
   "startLoan": false,
   "unlocks": "all",
   "starter": "empty",
   "modifiers": {
     "startingDebt": {
-      "amount": 400000,
+      "amount": 300000,
       "ratePct": 6.5,
       "termMonths": 120
     }

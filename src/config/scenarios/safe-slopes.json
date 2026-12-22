@@ -53,10 +53,10 @@
     },
     {
       "id": "guests",
-      "title": "Welcome 1,000 guests",
+      "title": "Welcome 2,700 guests",
       "fact": "lifetimeGuests",
       "op": ">=",
-      "target": 1000,
+      "target": 2700,
       "weight": 30,
       "mandatory": true
     },

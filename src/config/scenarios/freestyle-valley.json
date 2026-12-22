@@ -42,10 +42,10 @@
     },
     {
       "id": "jams",
-      "title": "Hold 6 Park Jam days",
+      "title": "Hold 16 Park Jam days",
       "fact": "parkJams",
       "op": ">=",
-      "target": 6,
+      "target": 16,
       "weight": 30,
       "mandatory": true
     },
@@ -68,10 +68,10 @@
     },
     {
       "id": "jams12",
-      "title": "Hold 12 Park Jam days",
+      "title": "Hold 24 Park Jam days",
       "fact": "parkJams",
       "op": ">=",
-      "target": 12,
+      "target": 24,
       "weight": 30
     },
     {
