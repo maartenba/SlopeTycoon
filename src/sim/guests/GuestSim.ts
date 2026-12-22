@@ -463,7 +463,7 @@ export class GuestSim {
         if (!s.overnight[i] && hour >= lh && this.exc.has(i) && hour < lh + 2) { if (!this.isPhotog(i) && this.exc.map.get(i)!.e < this.exc.map.get(i)!.tOut) this.exc.turnBack(i); } // a photographer on the way out keeps walking: the light is the point
         else if (!s.overnight[i] && hour >= lh) {
           // après-ski share of day guests stays for a drink until ~19:00-20:00 (winter) when a venue is serving
-          if (!(venuesOpen && hour < apresEnd(s.id[i]!, state.date.day) && isApres(s.id[i]!, s.type[i]!, state.date.day)) && !(nightUntil > hour && nightSkier(s.id[i]!, state.date.day, false))) { this.startLeaving(i, Leave.Closing); st = GState.Leaving; }
+          if (!(venuesOpen && hour < apresEnd(s.id[i]!, state.date.day) && isApres(s.id[i]!, s.type[i]!, state.date.day)) && !(nightUntil > hour && nightSkier(s.id[i]!, state.date.day, false, this.decider.nightStay))) { this.startLeaving(i, Leave.Closing); st = GState.Leaving; }
         }
         else if (s.overnight[i]) {
           if (absDay >= s.leaveDay[i]! && hour >= 9 && !night) { this.startLeaving(i, Leave.Satisfied); st = GState.Leaving; }

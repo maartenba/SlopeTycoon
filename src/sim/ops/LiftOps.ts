@@ -418,6 +418,12 @@ export class LiftOps {
   runningAtNight(l: LiftData, hr = this.hourNow): boolean { const o = this.ops(l); return l.open && this.nightClose(l, o) > 0 && (o.nightTo !== undefined || this.d.nightLit?.(l) === true) /* Auto only counts with a lit run */ && o.from <= o.to && hr >= o.to && hr < this.nightClose(l, o); }
   /** The latest close among lifts running their night hours right now (0 = none). */
   nightCloseNow(hr = this.hourNow): number { let c = 0; for (const l of this.d.lifts()) if (this.runningAtNight(l, hr)) c = Math.max(c, this.nightClose(l)); return c; }
+  /**
+   * 0.15.0 (After Work Hill): the latest close among open lifts that WILL run night hours today, also before their day hours have ended (0 = none). The evening skiers of a scenario with
+   * `modifiers.night` stay through the gap between the day guests' leave hour (sunset - 0.5 h) and the end of the lift's day hours (sunset - 0.25 h); `nightCloseNow` is 0 there, so without this the
+   * 50 % of day guests who "stay" would all have walked to the car park a quarter of an hour before the lights come on. Career does not use it (docs/night-skiing.md).
+   */
+  nightCloseToday(hr = this.hourNow): number { let c = 0; for (const l of this.d.lifts()) { const o = this.ops(l), close = this.nightClose(l, o); if (l.open && close > hr && o.from <= o.to && (o.nightTo !== undefined || this.d.nightLit?.(l) === true)) c = Math.max(c, close); } return c; }
   /** Set a lift's night close: 0 = Off (explicit), 19..21 = a time. Quantised. Always a manual choice. */
   setNightHours(id: number, to: number): void {
     const l = this.find(id); if (!l) return; const o = this.ops(l);

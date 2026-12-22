@@ -236,6 +236,8 @@ export class Decider {
   day = 0; eveningStart = 16;
   /** Night skiing (0.12.0): while a night lift runs until this hour, evening skiers keep skiing instead of starting their evening. */
   nightUntil = 0;
+  /** Share (%) of staying day guests who ski the evening (`NIGHT.stayShare`; a scenario may raise it, set by createSim). */
+  nightStay: number = NIGHT.stayShare;
   /** Weather snow / storm flag for the Thermal Spa pull (set by GuestSim each tick; 0 / 1). */
   snowy = 0;
   /** Thermal Spa pull (docs/spa.md) on top of the type appeal: grows with tiredness, the cold (season + snowy weather) and the evening window. A pure function of the guest + the date: no rng draw. */
@@ -494,7 +496,7 @@ export class Decider {
     const noise = (): number => rng.next() * 0.25;
     const rel = this.relief(s, i);
     if (s.type[i]! >= 6 && extraDef(s.type[i]!)?.photographer && !(rel && rel.score > 3)) { const ph = this.choosePhoto(s, i, rng, hour); if (ph) return ph; } // the light comes first
-    if (hour >= this.eveningStart && (s.overnight[i] || isApres(s.id[i]!, s.type[i]!, this.day)) && !(this.nightUntil > hour && nightSkier(s.id[i]!, this.day, !!s.overnight[i]))) { const ev = this.chooseEvening(s, i, rng, hour); return rel && rel.score > ev.score ? rel : ev; }
+    if (hour >= this.eveningStart && (s.overnight[i] || isApres(s.id[i]!, s.type[i]!, this.day)) && !(this.nightUntil > hour && nightSkier(s.id[i]!, this.day, !!s.overnight[i], this.nightStay))) { const ev = this.chooseEvening(s, i, rng, hour); return rel && rel.score > ev.score ? rel : ev; }
     if (rel) out.push(rel);
 
     if (this.food.length) {
@@ -527,7 +529,7 @@ export class Decider {
     if (skiLifts.length) {
       const lift = this.pickSkiLift(skill, x, y, rng, i, s.type[i]! >= 6 ? extraDef(s.type[i]!)?.flats : undefined)!;
       out.push({
-        kind: 'ski', lift, score: (pref === Pref.Ski ? 1.1 : 0.3) - 0.7 * fatigue + (this.nightUntil > hour && hour >= this.leaveHour && nightSkier(s.id[i]!, this.day, !!s.overnight[i]) ? NIGHT.skiPull * (1 + fatigue) : 0) + 0.25 * snowPreference(skill, lift.topDepth) + 0.2 * this.pisteQualityScore(skill) + noise(),
+        kind: 'ski', lift, score: (pref === Pref.Ski ? 1.1 : 0.3) - 0.7 * fatigue + (this.nightUntil > hour && hour >= this.leaveHour && nightSkier(s.id[i]!, this.day, !!s.overnight[i], this.nightStay) ? NIGHT.skiPull * (1 + fatigue) : 0) + 0.25 * snowPreference(skill, lift.topDepth) + 0.2 * this.pisteQualityScore(skill) + noise(),
         offPiste: (skill >= 3 || (skill >= 2 && coreOf(s.type[i]!) === GuestType.Adventure)) && lift.topDepth > 0.9 && rng.chance(0.25 * this.offPisteScale()),
       });
     }

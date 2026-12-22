@@ -1,0 +1,145 @@
+{
+  "id": "after-work-hill",
+  "name": "After Work Hill",
+  "tagline": "The city clocks off at five. The lights come on at six.",
+  "blurb": "A small town hill with a drag lift and a blue run. The daytime crowd is thin, the evening crowd is not: light the runs, keep the lifts turning after dark and make the evenings pay. One winter, four months.",
+  "stars": 3,
+  "mapSize": 128,
+  "seed": 35,
+  "preset": "balanced",
+  "startSeason": "winter",
+  "difficulty": "normal",
+  "startMoney": 90000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": {
+    "buildings": [
+      "baseLodge",
+      "parking",
+      "toilets"
+    ],
+    "lift": {
+      "kind": "tbar",
+      "difficulty": 1
+    }
+  },
+  "modifiers": {
+    "night": {
+      "capShare": 0.35,
+      "stayShare": 50
+    }
+  },
+  "objectives": [
+    {
+      "id": "lit",
+      "title": "Floodlight a run",
+      "description": "Run inspector > Floodlit; the lift keeps turning on Evening Auto.",
+      "fact": "litRuns",
+      "op": ">=",
+      "target": 1,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "rides",
+      "title": "Give 300 evening rides",
+      "fact": "eveningRides",
+      "op": ">=",
+      "target": 300,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "income",
+      "title": "Earn $5,000 from evening tickets",
+      "fact": "eveningIncome",
+      "op": ">=",
+      "target": 5000,
+      "weight": 25,
+      "mandatory": true
+    },
+    {
+      "id": "guests",
+      "title": "Welcome 1,400 guests",
+      "fact": "lifetimeGuests",
+      "op": ">=",
+      "target": 1400,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Hold 3.5 stars for 10 days",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 15,
+      "mandatory": true,
+      "hold": 10
+    },
+    {
+      "id": "share",
+      "title": "Evenings: 9 % of a month's lift income",
+      "description": "Evening tickets against all lift income of the last closed month.",
+      "fact": "eveningShare",
+      "op": ">=",
+      "target": 9,
+      "weight": 30
+    },
+    {
+      "id": "lit2",
+      "title": "Two runs floodlit by day 25",
+      "description": "One lit run in three, so you need six runs by then.",
+      "fact": "litRuns",
+      "op": ">=",
+      "target": 2,
+      "weight": 25,
+      "by": {
+        "days": 25
+      }
+    },
+    {
+      "id": "profit",
+      "title": "Make $15,000 in a month",
+      "fact": "monthlyProfit",
+      "op": ">=",
+      "target": 15000,
+      "weight": 20
+    },
+    {
+      "id": "groom",
+      "title": "Groom 30 nights",
+      "fact": "groomedNights",
+      "op": ">=",
+      "target": 30,
+      "weight": 15
+    }
+  ],
+  "deadline": {
+    "months": 4
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 180
+    },
+    "gold": {
+      "objectives": [
+        "share",
+        "lit2"
+      ],
+      "minScore": 195
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 20,
+    "margin": {
+      "fact": "eveningIncome",
+      "par": 12000
+    }
+  }
+}

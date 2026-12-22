@@ -15,10 +15,10 @@ const base = (): ScenarioDef => clone(SCENARIOS[0]!);
 const errs = (raw: unknown): string => validateScenario(raw).errors.join(' | ');
 
 describe('scenario schema validator', () => {
-  it('all eleven shipped scenarios are valid, unique and in the picker order', () => {
-    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'freestyle-valley', 'wellness-retreat', 'safe-slopes', 'race-town', 'lakeside-summer', 'second-chance-peak', 'alpine-giant']);
+  it('all twelve shipped scenarios are valid, unique and in the picker order', () => {
+    expect(SCENARIOS.map((s) => s.id)).toEqual(['first-tracks', 'family-valley', 'powder-dreams', 'summer-escape', 'freestyle-valley', 'wellness-retreat', 'after-work-hill', 'safe-slopes', 'race-town', 'lakeside-summer', 'second-chance-peak', 'alpine-giant']);
     const stars = SCENARIOS.map((s) => s.stars); expect(stars, 'easy to hard').toEqual([...stars].sort((a, b) => a - b));
-    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(11);
+    expect(new Set(SCENARIOS.map((s) => s.seed + ':' + s.mapSize)).size).toBe(12);
     for (const s of SCENARIOS) { const r = validateScenario(s); expect(r.errors, s.id).toEqual([]); expect(r.ok).toBe(true); }
   });
   it('rejects an unknown key (top level, nested, objective) with the path', () => {

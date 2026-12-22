@@ -5,7 +5,8 @@
  */
 import type { Bot } from './bot';
 import { placeBuilding } from '../sim/PlaceBuilding';
-import { Layer } from '../world/Networks';
+import { Layer, interpolateStroke, sweepBrush } from '../world/Networks';
+import { buildStarterResort } from './starterResort';
 import { RACE_DAY } from '../config/race';
 import { PARK } from '../config/park';
 import { BUILDINGS } from '../config/buildings';
@@ -214,5 +215,66 @@ export const lakesideScript = {
     }
     // 5. the summer campaign once something to see stands
     if (!sim.marketing.blocker('summer') && cash(bot) > 12_000 + RESERVE && bot.count('campground') + bot.count('raftingBase') + bot.count('pettingZoo') > 0) sim.marketing.start('summer');
+  },
+};
+
+/**
+ * After Work Hill (0.15.0, docs/scenarios.md "After Work Hill"): what an owner of the town hill does, one step a day and only when the cash is there (the 5M bot just never waits):
+ * the ticket office and a restaurant, the second piste beside the T-bar (a lit run needs only one, but gold needs six runs), floodlights on the longest run served, the patrol and the
+ * groomers, then more lifts (each with a piste on both sides) until there are six runs, and the second lit run. Lifts keep their default Evening Auto.
+ */
+const NIGHT_BUILD: ReadonlyArray<readonly [string, number]> = [['ticketOffice', 1.3], ['lodge', 1.4], ['patrolHub', 1.3], ['groomerGarage', 1.3], ['snowcatOutpost', 1.3], ['firstAid', 1.3], ['chalet', 1.4]];
+export const afterWorkScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot), n = sim.size;
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge') || sim.lifts.all().length === 0) return;
+    if (!s.priced) { s.priced = true; sim.pricing.reset('dayPass'); }
+    const free = !bot.opt.respectBudget; // the 5M bot never waits for cash
+    const money = (): number => (free ? 1e9 : cash(bot));
+    const has = (t: string): boolean => sim.buildings.all().some((b) => b.type === t);
+    // 1. the other side of every lift gets a piste of its own (a second run between the same two stations)
+    for (const l of sim.lifts.all()) {
+      const key = `side${l.id}`;
+      if (s.failed.has(key)) continue;
+      if (money() < 1_500 + RESERVE / 2) break;
+      const dx = l.bottom.x - l.top.x, dy = l.bottom.y - l.top.y, len = Math.hypot(dx, dy) || 1;
+      const strokes = ([1, -1] as const).map((side) => {
+        const nx = (-dy / len) * side, ny = (dx / len) * side, off = 3;
+        const a = { x: Math.round(l.top.x + 1 + nx * off), y: Math.round(l.top.y + 1 + ny * off) }, b = { x: Math.round(l.bottom.x + 1 + nx * off), y: Math.round(l.bottom.y + 1 + ny * off) };
+        const full = interpolateStroke([a, a, b]), stroke = sweepBrush(full, 2, n);
+        return { stroke, existing: stroke.filter((t) => sim.networks.pisteAt(t.x, t.y)).length };
+      }).sort((x, y) => x.existing - y.existing);
+      const pick = strokes[0]!;
+      if (pick.existing > pick.stroke.length / 3) { s.failed.add(key); continue; }
+      const before = sim.runIndex.runs().length;
+      sim.networks.paint(Layer.Ski, pick.stroke, 1); sim.tick(1);
+      s.failed.add(key); // one try per lift (the key only says 'done')
+      if (sim.runIndex.runs().length > before) break; // one new piste a day
+    }
+    // 2. floodlights: the longest unlit run a lift serves, while the rules allow another
+    const lit = (): number => sim.night.litCount();
+    if (lit() < Math.max(1, Math.min(4, Math.floor(sim.runIndex.runs().length / 3))) && money() > 3_000 + RESERVE / 2) {
+      const cand = [...sim.runIndex.runs()].filter((r) => !r.disconnected && !r.loop && !r.synthetic && r.poly.length >= 6 && !sim.runSettings.isLit(sim.names.pisteId(r))).sort((a, b) => b.poly.length - a.poly.length)[0];
+      if (cand) sim.setRunLit(sim.names.pisteId(cand), true);
+    }
+    // 3. the services, in order, one a day
+    for (const [type, mult] of NIGHT_BUILD) {
+      if (has(type) || s.failed.has(type)) continue;
+      if (money() < BUILDINGS[type]!.cost * mult + RESERVE) break;
+      if (!bot.build(type)) s.failed.add(type);
+      break;
+    }
+    // 4. more lifts (a piste each, the other side later by step 1) until six runs stand: a chairlift once the cash is there
+    const lifts = sim.lifts.all().length;
+    if (lifts < 4 && sim.runIndex.runs().length < 6 && has('snowcatOutpost') && !s.failed.has('lift') && money() > (lifts === 1 ? 22_000 : lifts === 2 ? 42_000 : 46_000) + RESERVE) {
+      const cash0 = sim.game.money, top = 5_000_000;
+      sim.game.money = top;
+      const rep = buildStarterResort(sim, { funds: top, lifts: 1, liftKinds: [lifts === 1 ? 'tbar' : 'chair4'], pisteDifficulties: [lifts === 1 ? 1 : 2], skipCore: true });
+      const spent = top - sim.game.money;
+      sim.game.money = cash0 - spent;
+      if (rep.lifts.length === 0) { s.failed.add('lift'); sim.game.money = cash0; } else sim.tick(1);
+    }
+    // 5. the evening campaign when nobody knows yet
+    if (!sim.marketing.blocker('budget') && money() > 14_000 + RESERVE && lit() > 0 && !s.failed.has('mk')) { sim.marketing.start('budget'); s.failed.add('mk'); }
   },
 };

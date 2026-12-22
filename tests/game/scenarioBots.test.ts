@@ -24,7 +24,7 @@ const play = (id: string, days: number): ReturnType<typeof createSim> => {
   return sim;
 };
 
-describe('scenario bots: 30-day smoke for all eleven', () => {
+describe('scenario bots: 30-day smoke for all twelve', () => {
   for (const s of SCENARIOS) {
     it(`${s.id}: 30 days without errors; the clock and the objectives move`, () => {
       expect(policyFor(s.id), 'policy').toBeTruthy();
@@ -60,7 +60,7 @@ describe('scenario bots: acceptance', () => {
 
 describe('scenario bots: 0.10.0 content scenarios (budget-respecting scripted play)', () => {
   // `respectBudget`: no $5M top-up, the opening is paid from the scenario's real start money (docs/scenarios.md "Human-like bot"). The scripts in `botScripts.ts` do what a player does by hand.
-  for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat', 'second-chance-peak', 'family-valley', 'powder-dreams', 'safe-slopes', 'alpine-giant']) {
+  for (const id of ['race-town', 'freestyle-valley', 'wellness-retreat', 'second-chance-peak', 'family-valley', 'powder-dreams', 'safe-slopes', 'alpine-giant', 'after-work-hill']) {
     it(`${id}: the required set is done with >= 15 % of the deadline left and the cash never goes below 0; a win, but neither silver nor gold`, () => {
       const def = getScenario(id)!, total = deadlineDays(def.deadline);
       const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 });

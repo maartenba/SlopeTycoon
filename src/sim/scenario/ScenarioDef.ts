@@ -62,6 +62,10 @@ export const FACTS = [
   { id: 'mtbCourses', label: 'Valid downhill courses (of a trail difficulty 3-4)', arg: 'difficulty', unit: 'count' },
   { id: 'summerActivities', label: 'Different summer activities', arg: 'none', unit: 'count' },
   { id: 'tourRiders', label: 'Tour riders (rafting, canyoning, quad)', arg: 'none', mono: true, unit: 'count' },
+  { id: 'litRuns', label: 'Floodlit runs', arg: 'none', unit: 'count' },
+  { id: 'eveningRides', label: 'Evening rides on the lit runs', arg: 'none', mono: true, unit: 'count' },
+  { id: 'eveningIncome', label: 'Evening ticket income', arg: 'none', mono: true, unit: 'money' },
+  { id: 'eveningShare', label: 'Evening tickets as a share of last month\'s lift income', arg: 'none', unit: 'percent' },
   { id: 'level', label: 'Resort level (Career unlocks only)', arg: 'none', unit: 'count' },
 ] as const satisfies readonly FactInfo[];
 export type FactId = (typeof FACTS)[number]['id'];
@@ -110,10 +114,12 @@ export interface ScenarioModifiers {
   bearsMax?: number;
   /** Multipliers on injuries and avalanche loading (0.2..4). */
   eventBias?: { incidents?: number; avalanche?: number };
+  /** 0.15.0 (After Work Hill), scenario-only night skiing overrides; absent = the Career numbers in `NIGHT`. `capShare`: the evening ticket may be this share of the day's lift income (0.12..0.5); `stayShare`: percent of staying day guests who ski the evening (35..70). */
+  night?: { capShare?: number; stayShare?: number };
 }
 
 /** 'rescue' (0.13.0): the run-down resort of Second Chance Peak (`src/game/rescueResort.ts`). */
-export type StarterSpec = 'empty' | 'prebuilt' | 'rescue' | { buildings: string[] };
+export type StarterSpec = 'empty' | 'prebuilt' | 'rescue' | { buildings: string[]; /** 0.15.0: ONE lift of this kind with one piste of this stored difficulty (0 green .. 3 black) beside the village, built like the starter resort's first lift. */ lift?: { kind: string; difficulty: number } };
 
 export interface ScenarioDef {
   id: string;
@@ -216,7 +222,11 @@ export function validateScenario(raw: unknown): ValidationResult {
   const st = raw.starter;
   if (st === 'empty' || st === 'prebuilt' || st === 'rescue') { /* ok */ }
   else if (isObj(st)) {
-    keys(st, ['buildings'], 'starter');
+    keys(st, ['buildings', 'lift'], 'starter');
+    if (st.lift !== undefined) {
+      if (!isObj(st.lift)) err('starter.lift', 'must be {kind, difficulty}');
+      else { keys(st.lift, ['kind', 'difficulty'], 'starter.lift'); if (typeof st.lift.kind !== 'string' || !(st.lift.kind in LIFTS)) err('starter.lift.kind', `unknown lift kind '${String(st.lift.kind)}'`); range(st.lift, 'difficulty', 'starter.lift.', 0, 3, true); }
+    }
     if (!Array.isArray(st.buildings) || st.buildings.length === 0 || st.buildings.length > 24) err('starter.buildings', 'must be a list of 1..24 building ids');
     else for (const b of st.buildings) if (typeof b !== 'string' || !BUILDINGS[b]) err('starter.buildings', `unknown building id '${String(b)}'`);
   } else err('starter', "must be 'empty', 'prebuilt', 'rescue' or {buildings:[...]}");
@@ -225,7 +235,11 @@ export function validateScenario(raw: unknown): ValidationResult {
   if (!isObj(raw.modifiers)) err('modifiers', 'must be an object (may be empty)');
   else {
     const m = raw.modifiers;
-    keys(m, ['snowMultiplier', 'guestMix', 'costMultipliers', 'disabledBuildings', 'noLoans', 'startingDebt', 'startRating', 'weatherHarsh', 'bearsMax', 'eventBias'], 'modifiers');
+    keys(m, ['snowMultiplier', 'guestMix', 'costMultipliers', 'disabledBuildings', 'noLoans', 'startingDebt', 'startRating', 'weatherHarsh', 'bearsMax', 'eventBias', 'night'], 'modifiers');
+    if (m.night !== undefined) {
+      if (!isObj(m.night)) err('modifiers.night', 'must be an object');
+      else { keys(m.night, ['capShare', 'stayShare'], 'modifiers.night'); if (m.night.capShare !== undefined) range(m.night, 'capShare', 'modifiers.night.', 0.12, 0.5); if (m.night.stayShare !== undefined) range(m.night, 'stayShare', 'modifiers.night.', 35, 70); }
+    }
     if (m.startRating !== undefined) range(m, 'startRating', 'modifiers.', 0.5, 5);
     if (m.snowMultiplier !== undefined) range(m, 'snowMultiplier', 'modifiers.', 0.2, 3);
     if (m.weatherHarsh !== undefined) range(m, 'weatherHarsh', 'modifiers.', 0, 2);

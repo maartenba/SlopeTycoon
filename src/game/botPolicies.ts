@@ -5,7 +5,7 @@
  */
 import type { StarterOptions } from './starterResort';
 import type { Bot } from './bot';
-import { freestyleScript, lakesideScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
+import { afterWorkScript, freestyleScript, lakesideScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
 
 /** [building type, max count at map size 64 / 128 / 256]. */
 export type Wish = readonly [string, readonly [number, number, number]];
@@ -96,6 +96,13 @@ const POLICIES: Record<string, BotPolicy> = {
     budgetOpening: ['ticketOffice', 'lodge', 'chalet'],
     wishes: [['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['lodge', [1, 2, 3]], ['shop', [1, 2, 3]], ['beach', [0, 1, 1]], ['adventurePark', [1, 1, 2]]],
     script: lakesideScript,
+  },
+  // 0.15.0: one winter of evenings (docs/scenarios.md "After Work Hill"): the script lights runs, adds pistes and lifts and keeps the services coming; the generic wish list covers the rest
+  'after-work-hill': {
+    id: 'after-work-hill',
+    marketing: ['budget', 'families', 'brand'],
+    wishes: [['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['shop', [1, 2, 3]], ['parking', [1, 2, 2]], ['rental', [1, 1, 2]], ['liftWorkshop', [1, 1, 1]]],
+    script: afterWorkScript,
   },
 };
 

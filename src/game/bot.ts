@@ -100,6 +100,9 @@ export const CONTENT_WISHES: readonly Wish[] = ((): Wish[] => {
   return Object.values(BUILDINGS).filter((d) => !named.has(d.id)).sort((a, b) => a.cost - b.cost).map((d): Wish => [d.id, [1, 1, 1]]);
 })();
 
+/** A scenario whose starter already holds its lift(s): the bot does not build its own opening on top (the rescue resort, After Work Hill's T-bar). */
+const ownStarter = (sim: Sim): boolean => { const st = sim.scenario?.def.starter; return st === 'rescue' || (typeof st === 'object' && st.lift !== undefined); };
+
 export class Bot {
   report: StarterReport | null = null;
   readonly rows: MonthRow[] = [];
@@ -116,7 +119,7 @@ export class Bot {
     this.policy = opt.policy !== undefined ? opt.policy : sim.config.scenario ? policyFor(sim.config.scenario) : null;
     sim.bus.on('incident:created', () => { this.incidents++; this.placedIncidents++; });
     sim.bus.on('guest:arrived', () => { this.arrivals++; });
-    if (opt.starter !== false && !sim.config.starterResort && sim.scenario?.def.starter !== 'rescue') this.setup(); // the rescue resort is built by createSim: the bot takes it over as it is
+    if (opt.starter !== false && !sim.config.starterResort && !ownStarter(sim)) this.setup(); // the rescue resort / a starter with its own lift (After Work Hill) is built by createSim: the bot takes it over as it is
     this.policy?.script?.opening?.(this);
     this.lodge = ((): Pt | null => { const l = sim.buildings.all().find((b) => b.type === 'baseLodge'); return l ? { x: l.x + l.w / 2, y: l.y + l.h / 2 } : null; })();
     if (opt.prices) opt.prices(sim);

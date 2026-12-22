@@ -60,6 +60,11 @@ export interface ScenarioWorld extends GoalWorld {
   mtbCourses?(difficulty?: number): number;
   /** Riders the standing tour bases (rafting, canyoning, quad) have carried so far. */
   tourRiders?(): number;
+  /** 0.15.0 night facts (After Work Hill): absent in a fixture = 0. Floodlit runs, lifetime evening boardings / evening ticket dollars, last closed month's evening share of the lift income (percent). */
+  litRuns?(): number;
+  eveningRides?(): number;
+  eveningIncome?(): number;
+  eveningShare?(): number;
 }
 
 export interface ObjState { met: boolean; failed: boolean; hold: number; metDay: number | null; value: number; progress: number }
@@ -128,6 +133,10 @@ export function evalFact(w: ScenarioWorld, id: FactId, arg: string | number | un
     case 'mtbCourses': return w.mtbCourses?.(typeof arg === 'number' ? arg : undefined) ?? 0;
     case 'summerActivities': return countSummerActivities(w.buildings().filter((b) => b.active).map((b) => b.type));
     case 'tourRiders': return Math.max(c.tours ?? 0, w.tourRiders?.() ?? 0);
+    case 'litRuns': return w.litRuns?.() ?? 0;
+    case 'eveningRides': return w.eveningRides?.() ?? 0;
+    case 'eveningIncome': return w.eveningIncome?.() ?? 0;
+    case 'eveningShare': return w.eveningShare?.() ?? 0;
     case 'level': return w.level();
   }
 }

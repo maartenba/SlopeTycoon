@@ -19,7 +19,7 @@ import { SPA_USE } from '../config/spa';
 import { Eco } from '../sim/meta/Eco';
 import { BUILDINGS } from '../config/buildings';
 import { CLOSED_BUILDING_UPKEEP_SHARE, HEIGHT_UNIT, OFFSEASON_RELIEF, REMOTE_SUPPLY_MULT, oldDays } from '../config/balance';
-import { LIFTS, normalizeLiftKind } from '../config/lifts';
+import { LIFTS, normalizeLiftKind, type LiftKind } from '../config/lifts';
 import { SUSPENSION } from '../config/bridges';
 import type { ViewpointSite } from '../sim/attractions/Viewpoint';
 import { Buildings } from '../sim/Buildings';
@@ -1169,6 +1169,10 @@ export function createSim(opts: SimOptions) {
     pay: (a) => economy.charge(a),
     refund: (a) => { economy.refund(a, 'construction'); },
   });
+  const nightStay = sdef?.modifiers.night?.stayShare ?? NIGHT.stayShare;
+  if (sdef?.modifiers.night?.capShare !== undefined) night.capShare = sdef.modifiers.night.capShare;
+  guestSim.decider.nightStay = nightStay;
+  bus.on('finance:monthClosed', () => night.closeMonth(economy.lastReport()?.income.lifts ?? 0));
   const setRunLit = (id: number, on: boolean): { ok: boolean; reason?: string; cost?: number } => {
     const r = night.setLit(id, on);
     if (r.ok) { openStatus.evaluate(); return r; }
@@ -1285,7 +1289,8 @@ export function createSim(opts: SimOptions) {
     serviceFactor: () => { const m = 0.6 + 0.4 * staff.breakdownFactor(); return { time: staffUpgrades.mod('liftRepairTime') * m, cost: (0.5 + 0.5 * staffUpgrades.mod('liftBreakdown')) * m }; },
   });
   // Night skiing wiring (0.12.0): who skis the evening, the evening ticket, mast energy, the dark runs, the groomers' hold.
-  guestSim.nightClose = () => liftOps.nightCloseNow(hourOfDay(game.date));
+  const nightHold = sdef?.modifiers.night !== undefined; // 0.15.0: a night scenario's evening skiers stay through the gap before the night hours begin (LiftOps.nightCloseToday)
+  guestSim.nightClose = () => { const h = hourOfDay(game.date); return liftOps.nightCloseNow(h) || (nightHold ? liftOps.nightCloseToday(h) : 0); };
   ops.grooming.tileHold = (i) => {
     if (!night.litCount()) return false;
     const h = hourOfDay(game.date), c = liftOps.nightCloseNow(h);
@@ -1297,7 +1302,7 @@ export function createSim(opts: SimOptions) {
     night.noteRide(day);
     if (sl < 0) return;
     st.happiness[sl] = Math.min(1, st.happiness[sl]! + NIGHT.cheer);
-    if (!st.overnight[sl] && !ticketing.isHolder(id) && nightSkier(id, game.date.day, false) && !night.hasPaid(id)) {
+    if (!st.overnight[sl] && !ticketing.isHolder(id) && nightSkier(id, game.date.day, false, nightStay) && !night.hasPaid(id)) {
       const c = night.ticketFor(pricing.effective('dayPass'), day, economy.dayBuckets().income.lifts ?? 0);
       if (c > 0 && guestBudget(id) >= c) { night.markPaid(id); guestSim.store.budget[sl] = guestSim.store.budget[sl]! - c; economy.earn('lifts', c); }
     }
@@ -1589,6 +1594,11 @@ export function createSim(opts: SimOptions) {
       festivalsHeld: (id) => (events.history as Record<string, number>)[id] ?? 0,
       mtbCourses: (d) => race.courses().filter((c) => c.mtb && c.valid && (d === undefined || c.run.difficulty === d)).length,
       tourRiders: () => { let n = 0; for (const a of attractions.all()) if (a.spec.tour) n += tours.lifetimeRiders(a); return n; },
+      // 0.15.0 night facts (After Work Hill)
+      litRuns: () => night.litRuns().length,
+      eveningRides: () => night.boardings,
+      eveningIncome: () => night.ticketsIncome,
+      eveningShare: () => night.eveningShare(),
     });
     scenarioRef = new ScenarioRunner(sdef, sw, bus);
   }
@@ -1701,7 +1711,7 @@ export function createSim(opts: SimOptions) {
       const spec = sdef.starter;
       if (typeof spec === 'object') { // a custom list of buildings, placed through the real placement APIs (free gift: the books start clean)
         const cash = game.money;
-        buildStarterResort(sim, { funds: 5_000_000, lifts: 0, skipCore: true, extra: (kit) => {
+        buildStarterResort(sim, { funds: 5_000_000, lifts: spec.lift ? 1 : 0, ...(spec.lift ? { liftKinds: [spec.lift.kind as LiftKind], pisteDifficulties: [spec.lift.difficulty] } : {}), skipCore: true, extra: (kit) => {
           spec.buildings.forEach((type, i) => { kit.placeConnected(type, kit.lc.x + ((i % 3) - 1) * 9, kit.lc.y + 6 + Math.floor(i / 3) * 7, 22); });
         } });
         game.money = cash; economy.resetBooks();

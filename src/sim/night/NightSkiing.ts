@@ -55,14 +55,18 @@ export function mastPositions(run: Run, size: number, blocked?: (tile: number) =
 
 const hash = (id: number, salt: number): number => (Math.imul(id + salt, 2654435761) >>> 0) % 100;
 /** Does this guest ski the evening on a lit run? Deterministic in (id, day, overnight); no RNG. */
-export function nightSkier(id: number, day: number, overnight: boolean): boolean {
-  return hash(id + day * 31, 15485863) < (overnight ? NIGHT.overnightShare : NIGHT.stayShare);
+export function nightSkier(id: number, day: number, overnight: boolean, stayShare: number = NIGHT.stayShare): boolean {
+  return hash(id + day * 31, 15485863) < (overnight ? NIGHT.overnightShare : stayShare);
 }
 
 export class NightSkiing {
   /** Evening-ticket dollars taken today (cap bookkeeping) and lifetime. */
   private todayDay = -1; private todayTickets = 0; private todayLifts = 0;
   tickets = 0; ticketsIncome = 0;
+  /** Cap on the evening ticket as a share of the day's lift income. `NIGHT.capShare` (Career); a scenario may raise it (`modifiers.night.capShare`, set by createSim, never saved). */
+  capShare: number = NIGHT.capShare;
+  /** Evening-ticket dollars of the running month and the share (percent of the lift income) of the last closed month (0.15.0, the scenario fact `eveningShare`). */
+  private monthTickets = 0; private lastShare = 0;
   /** Lifetime cost of lighting ($): masts installed (net of refunds) + the energy + night-shift staff settled each day. Statistics / the economy guard. */
   costTotal = 0;
   /** Guests who paid today's evening ticket (cleared on the day roll). */
@@ -154,11 +158,15 @@ export class NightSkiing {
     this.roll(today);
     this.todayLifts = Math.max(this.todayLifts, liftIncomeToday);
     const want = Math.round(dayPrice * NIGHT.ticketShare * 100) / 100;
-    const room = NIGHT.capShare * Math.max(liftIncomeToday, this.todayLifts) - this.todayTickets;
+    const room = this.capShare * Math.max(liftIncomeToday, this.todayLifts) - this.todayTickets;
     if (want <= 0 || room < want) return 0;
-    this.todayTickets += want; this.tickets++; this.ticketsIncome += want;
+    this.todayTickets += want; this.monthTickets += want; this.tickets++; this.ticketsIncome += want;
     return want;
   }
+  /** Month close hook: the share of the closed month's lift income that came from evening tickets (percent). */
+  closeMonth(liftIncome: number): void { this.lastShare = liftIncome > 0 ? (this.monthTickets / liftIncome) * 100 : 0; this.monthTickets = 0; }
+  /** Evening tickets as a share (percent) of the last closed month's lift income. */
+  eveningShare(): number { return this.lastShare; }
   /** A boarding during the night hours (count for the achievement). */
   noteRide(today: number): void {
     if (this.eveningDay !== today) { this.eveningDay = today; this.eveningRides = 0; }
@@ -179,17 +187,17 @@ export class NightSkiing {
   /** null while pristine (nothing lit, nothing sold). */
   serialize(): unknown {
     if (!this.tickets && !this.boardings && !this.energyAcc && !this.staffAcc && !this.d.settings.litIds().length) return null;
-    return { v: 1, td: this.todayDay, tt: this.todayTickets, tl: this.todayLifts, t: this.tickets, ti: this.ticketsIncome, ea: this.energyAcc, sa: this.staffAcc, b: this.boardings, be: this.bestEvening, er: this.eveningRides, ed: this.eveningDay, pd: [...this.paid].sort((a, b) => a - b), ct: this.costTotal };
+    return { v: 1, td: this.todayDay, tt: this.todayTickets, tl: this.todayLifts, t: this.tickets, ti: this.ticketsIncome, ea: this.energyAcc, sa: this.staffAcc, b: this.boardings, be: this.bestEvening, er: this.eveningRides, ed: this.eveningDay, pd: [...this.paid].sort((a, b) => a - b), ct: this.costTotal, ...(this.monthTickets ? { mt: this.monthTickets } : {}), ...(this.lastShare ? { ls: this.lastShare } : {}) };
   }
   load(d: unknown): void {
     this.reset();
     const s = d as (Record<string, number> & { pd?: number[] }) | null;
     if (!s || typeof s !== 'object') return;
     this.todayDay = s.td ?? -1; this.todayTickets = s.tt ?? 0; this.todayLifts = s.tl ?? 0; this.tickets = s.t ?? 0; this.ticketsIncome = s.ti ?? 0;
-    this.energyAcc = s.ea ?? 0; this.staffAcc = s.sa ?? 0; this.boardings = s.b ?? 0; this.bestEvening = s.be ?? 0; this.eveningRides = s.er ?? 0; this.eveningDay = s.ed ?? -1; this.paid = new Set(s.pd ?? []); this.costTotal = s.ct ?? 0;
+    this.energyAcc = s.ea ?? 0; this.staffAcc = s.sa ?? 0; this.boardings = s.b ?? 0; this.bestEvening = s.be ?? 0; this.eveningRides = s.er ?? 0; this.eveningDay = s.ed ?? -1; this.paid = new Set(s.pd ?? []); this.costTotal = s.ct ?? 0; this.monthTickets = s.mt ?? 0; this.lastShare = s.ls ?? 0;
   }
   reset(): void {
     this.todayDay = -1; this.todayTickets = 0; this.todayLifts = 0; this.tickets = 0; this.ticketsIncome = 0; this.energyAcc = 0; this.staffAcc = 0;
-    this.boardings = 0; this.bestEvening = 0; this.eveningRides = 0; this.eveningDay = -1; this.paid.clear(); this.costTotal = 0; this.cache = null; this.version++;
+    this.boardings = 0; this.bestEvening = 0; this.eveningRides = 0; this.eveningDay = -1; this.paid.clear(); this.costTotal = 0; this.monthTickets = 0; this.lastShare = 0; this.cache = null; this.version++;
   }
 }
