@@ -19,7 +19,7 @@ concurrency:
 jobs:
   perf:
     if: inputs.suite == 'both' || inputs.suite == 'perf'
-    runs-on: ubuntu-latest
+    runs-on: avrea-ubuntu-latest-2-vcpu
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,7 +31,7 @@ jobs:
 
   balance:
     if: inputs.suite == 'both' || inputs.suite == 'balance'
-    runs-on: ubuntu-latest
+    runs-on: avrea-ubuntu-latest-2-vcpu
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
