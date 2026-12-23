@@ -1,4 +1,4 @@
-import { C, PartBuilder, flagPole } from '../common';
+import { C, PartBuilder, flagPole, ticketHut, tubeRack } from '../common';
 
 /** Lane centres across the 4-wide footprint (x). The carpet runs along the +x edge. Shared with the tube view (render/attractions/TubingTubes.ts). */
 export const TUBING_LANE_X = [-1.3, -0.5, 0.3] as const;
@@ -39,12 +39,10 @@ export function tubingPark(b: PartBuilder, w: number, h: number): void {
   b.box(-0.5, 0.05, top - 0.3, 2.9, 0.14, 0.45, C.wood, 'wood');
   flagPole(b, -1.85, top - 0.35, 0.8, C.red, C.orange, 0.19);
   flagPole(b, 0.85, top - 0.35, 0.8, C.blue, C.yellow, 0.19);
-  // ticket booth at the bottom: a small cabin with a red roof, a window and a sign
+  // ticket booth at the bottom: a small alpine ticket hut (pitched overhanging roof, serving window with counter and awning, shutters, side door) with a hanging sign board, and a rack of waiting tubes
   const bz = bottom + 0.95;
-  b.box(1.1, 0, bz, 1.2, 0.55, 0.8, C.cream, 'wood');
-  b.gable(1.1, 0.55, bz, 1.4, 0.95, 0.28, C.roofRed, true);
-  b.box(1.1, 0.25, bz - 0.41, 0.4, 0.22, 0.03, C.glass, 'wood');
-  b.sign('TUBING', 1.1, 0.95, bz - 0.46, 0.9, 0.24, 0, '#2c5a96');
-  // a rack of waiting tubes beside the booth (static: the instanced layer draws the moving ones)
-  for (let i = 0; i < 3; i++) b.ring(-1.3 + i * 0.0, 0.05 + i * 0.12, bz, 0.22, 0.08, [C.red, C.blue, C.yellow][i]!, 'wood', 10, { rx: Math.PI / 2 });
+  ticketHut(b, 1.1, bz);
+  b.box(1.1, 0.72, bz - 0.63, 0.62, 0.22, 0.04, C.dark); // sign board frame standing proud of the gable front
+  b.sign('TUBING', 1.1, 0.83, bz - 0.655, 0.54, 0.16, Math.PI, '#2c5a96');
+  tubeRack(b, -1.55, -0.45, bz);
 }

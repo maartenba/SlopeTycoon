@@ -540,3 +540,42 @@ export function gambrel(b: PartBuilder, cx: number, y0: number, cz: number, span
   g.translate(0, 0, -len / 2);
   return b.add(g, layer, color, cx, y0, cz, { ry: ridgeX ? Math.PI / 2 : 0 });
 }
+
+// ---------------------------------------------------------------------------------------------
+// 0.16.0 small alpine ticket hut + tube rack (Snow Tubing Park booth; reusable for any small kiosk).
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A small alpine ticket hut centred at (cx, cz), `w` wide (x) and `d` deep (z), its serving window on the -z face: stone plinth, cream walls over a timber plank band and corner posts,
+ * a front-facing pitched roof (ridge along z) with an overhang, a serving window with shutters, a counter shelf and a striped awning, and a small side door on +x.
+ * Returns the y of the eaves so a caller can hang a sign. About 600 triangles.
+ */
+export function ticketHut(b: PartBuilder, cx: number, cz: number, w = 1.1, d = 0.75, roofColor = C.roofRed): number {
+  const wallH = 0.62, front = cz - d / 2;
+  b.box(cx, 0, cz, w + 0.16, 0.07, d + 0.16, C.stone, 'stone'); // plinth
+  b.box(cx, 0.07, cz, w, wallH, d, C.cream);
+  b.box(cx, 0.07, cz, w + 0.03, 0.2, d + 0.03, C.wood); // timber plank band round the foot
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(cx + sx * w / 2, 0.07, cz + sz * d / 2, 0.07, wallH, 0.07, C.dark); // corner posts
+  // serving window: dark opening, glass, a counter shelf, shutters hooked back either side
+  b.box(cx, 0.32, front - 0.01, 0.5, 0.26, 0.03, C.dark);
+  b.box(cx, 0.34, front - 0.005, 0.42, 0.2, 0.03, C.glass);
+  b.box(cx, 0.28, front - 0.1, 0.62, 0.04, 0.2, C.wood); // counter
+  for (const sx of [-1, 1]) b.box(cx + sx * 0.36, 0.32, front - 0.025, 0.14, 0.26, 0.03, C.red);
+  awning(b, cx, 0.66, front - 0.1, 0.7, 0.3, C.red, C.white);
+  // pitched roof, ridge along z, overhanging the front and the eaves, with a ridge beam and bargeboards
+  const rise = 0.32, ry0 = 0.07 + wallH;
+  b.gable(cx, ry0, cz - 0.05, w + 0.36, d + 0.4, rise, roofColor, false);
+  b.box(cx, ry0 + rise - 0.03, cz - 0.05, 0.06, 0.05, d + 0.44, C.dark, 'roof');
+  // a small side door facing +x with a step
+  doorway(b, cx + w / 2, cz + 0.05, 'e', 0.22, 0.4);
+  return ry0;
+}
+
+/** A timber rack with `n` ring tubes hung on its rail (x from x0 to x1 at z, facing the camera side along z). */
+export function tubeRack(b: PartBuilder, x0: number, x1: number, z: number, n = 4, colors: readonly number[] = [C.red, C.blue, C.yellow, C.orange]): void {
+  for (const x of [x0, x1]) b.box(x, 0, z, 0.07, 0.62, 0.07, C.dark);
+  b.box((x0 + x1) / 2, 0.58, z, x1 - x0 + 0.1, 0.05, 0.07, C.wood);
+  b.box((x0 + x1) / 2, 0, z, x1 - x0 + 0.1, 0.04, 0.26, C.wood); // sleeper so it does not sink into the snow
+  const span = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) b.ring(x0 + span * (i + 0.5), 0.08, z, 0.2, 0.07, colors[i % colors.length]!, 'wood', 10, { rx: 0, ry: 0.35 });
+}
