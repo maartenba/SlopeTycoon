@@ -30,6 +30,7 @@ export function formatAttractionStats(i: AttractionInfo): string[] {
     ...(i.camp ? [`Pitches: ${i.camp.used}/${i.camp.pitches} tonight · ${i.camp.toilets ? 'toilets in reach: a better night' : 'no toilets within 10 tiles: campers grumble'}`] : []),
     ...(i.hotel ? formatHotelLines(i.hotel) : []),
     ...(i.spa ? formatSpaLines(i.spa) : []),
+    ...(i.indoor ? formatIndoorLines(i.indoor) : []),
     ...(i.angling ? formatAnglingLines(i.angling) : []),
     ...(i.crag ? [`${i.crag.guided ? 'Guided climbs: an instructor is on duty' : 'No instructor: half capacity, more mishaps'}${i.crag.mishaps ? ` · ${i.crag.mishaps} minor mishap${i.crag.mishaps === 1 ? '' : 's'} so far (the patrol helps)` : ''}`] : []),
     ...(i.tour ? formatTourLines(i.tour) : []),
@@ -52,6 +53,17 @@ export function formatSpaLines(s: NonNullable<AttractionInfo['spa']>): string[] 
   const out = [`Bathers: ${s.bathers}/${s.slots}`, `Heating: ${formatMoney(s.heatPerDay)}/day of energy (solar, wind and hydro offset it)${s.steam ? ' · steaming in the cold' : ''}`];
   if (s.hotSpring) out.push('Hot spring: heating 50% cheaper than a plain spa, a little more popular, mineral water');
   if (s.spas > 1) out.push(`${s.spas} spas share the same guests: each earns less`);
+  return out;
+}
+
+/** Ski Museum / Cheese Dairy inspector lines (docs/ski-museum.md, docs/cheese-dairy.md): visits or baskets today and in all, the bad-weather pull, the farm label, the shared guests. */
+export function formatIndoorLines(d: NonNullable<AttractionInfo['indoor']>): string[] {
+  const museum = d.kind === 'museum';
+  const out = [`${museum ? 'Visits' : 'Baskets sold'}: ${d.today} today · ${d.total} in all · ${formatMoney(d.income)} taken`];
+  if (d.badWeather) out.push(museum ? 'Bad weather: busier today, and a few more guests arrive' : 'Bad weather: a little busier today');
+  if (d.farmCheese) out.push('Farm cheese: an Alpine Farm is close by, a little more popular this summer');
+  if (d.almabtrieb) out.push('Almabtrieb: the cheese sells better today');
+  if (d.copies > 1) out.push(`${d.copies} ${museum ? 'museums' : 'dairies'} share the same guests: each earns less`);
   return out;
 }
 

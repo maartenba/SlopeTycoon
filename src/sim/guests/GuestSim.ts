@@ -406,6 +406,8 @@ export class GuestSim {
 
   /** A wind hold is on (weather stories, 0.11.0): guests avoid the high trails and lean towards the spa (set by createSim each hour; derived, not saved). */
   windy = false;
+  /** Bad-weather pull of the indoor venues today (1 = none; set by createSim, docs/ski-museum.md). */
+  indoorHook: (() => number) | null = null;
   /** Night skiing (0.12.0): the latest close among lifts running their night hours right now (0 = none). Wired by createSim; the default changes nothing. */
   nightClose: () => number = () => 0;
 
@@ -436,6 +438,7 @@ export class GuestSim {
     const photoLeave = this.decider.photoDay.sunset + PHOTO.photoStay; // photographers stay for the evening light (when there is some)
     this.curPhotoLeave = photoLeave;
     this.decider.leaveHour = leaveHour; this.decider.stormy = w.weather().kind === 'storm' || this.windy;
+    this.decider.indoor = this.indoorHook ? this.indoorHook() : 1;
     this.decider.snowy = ['snow', 'heavySnow', 'storm'].includes(w.weather().kind) || this.windy ? 1 : 0;
 
     for (let i = 0; i < s.limit; i++) {

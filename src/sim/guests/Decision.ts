@@ -21,6 +21,7 @@ import { NEEDS } from './Needs';
 import { Touring } from './Tourer';
 import { SPA_USE } from '../../config/spa';
 import { TUBING } from '../../config/tubing';
+import { MUSEUM, DAIRY, INDOOR_PULL } from '../../config/indoor';
 import { seasonOf } from '../Clock';
 
 /** Current activity of a guest (stored in GuestStore.act). */
@@ -44,7 +45,7 @@ export const EVENING_VENUES: readonly string[] = [...FOOD, ...BAR];
 export const REST = new Set(['baseLodge', 'lodge', 'chalet', 'apartment', 'smallHotel', 'luxuryHotel']);
 export const SHOP = new Set(['shop', 'rental']);
 /** Real attractions (activity goals); everything else visitable counts as generic wandering. */
-export const ACTIVITY = new Set(['iceRink', 'stuntPark', 'adventurePark', 'beach', 'boatRental', 'playground', 'kidsGround', 'magicCarpet', 'quadBase', 'crag', 'tackleHut', 'raftingBase', 'canyoningBase', 'sleighStable', 'snowshoeHut', 'sledRental', 'alpineCoaster', 'snowscooterBase', 'skydiveCentre', 'launchRamp', 'spa', 'tubingPark']);
+export const ACTIVITY = new Set(['iceRink', 'stuntPark', 'adventurePark', 'beach', 'boatRental', 'playground', 'kidsGround', 'magicCarpet', 'quadBase', 'crag', 'tackleHut', 'raftingBase', 'canyoningBase', 'sleighStable', 'snowshoeHut', 'sledRental', 'alpineCoaster', 'snowscooterBase', 'skydiveCentre', 'launchRamp', 'spa', 'tubingPark', 'skiMuseum', 'cheeseDairy']);
 export const LESSON = new Set(['skiSchoolHQ']);
 /** Comfort need (docs/comfort.md): buildings a guest walks to on purpose when the urge is high. */
 export const RELIEF = new Set(['toilets']);
@@ -241,6 +242,10 @@ export class Decider {
   nightStay: number = NIGHT.stayShare;
   /** Weather snow / storm flag for the Thermal Spa pull (set by GuestSim each tick; 0 / 1). */
   snowy = 0;
+  /** Bad-weather pull of the indoor venues (Ski Museum, Cheese Dairy; 1 = a fair day), set by GuestSim each tick from the weather and stories. */
+  indoor = 1;
+  /** Score added for the indoor venues: a base pull plus a share of the day's bad-weather pull. No rng draw. */
+  indoorScore(type: string): number { return type === 'skiMuseum' ? MUSEUM.pull + MUSEUM.weather * (this.indoor - 1) : type === 'cheeseDairy' ? DAIRY.pull + DAIRY.weather * (this.indoor - 1) * INDOOR_PULL.dairyShare : 0; }
   /** Thermal Spa pull (docs/spa.md) on top of the type appeal: grows with tiredness, the cold (season + snowy weather) and the evening window. A pure function of the guest + the date: no rng draw. */
   spaPull(fatigue: number, hour: number): number {
     const cold = Math.min(1, (SPA_USE.coldBySeason[seasonOf({ day: this.day })] ?? 0.5) + this.snowy * SPA_USE.snowCold);
@@ -583,7 +588,7 @@ export class Decider {
         if (!port.canUse(b.id, i)) continue;
         const price = port.unitPrice(b.id);
         if (price > s.budget[i]!) continue;
-        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (b.type === 'spa' ? 0.3 * fatigue + this.spaPull(fatigue, hour) : 0) + (b.type === 'tubingPark' ? TUBING.pull : 0) + (skiLifts.length ? 0 : 0.35) + noise() });
+        out.push({ kind: 'activity', building: b, score: -0.8 * this.avoidBuilding(b) + 0.1 + 0.9 * port.appeal(b.id, s.type[i]!) - sens * price / (s.budget[i]! + 20) - 0.04 * port.queueLength(b.id) - 0.3 * fatigue + (b.type === 'spa' ? 0.3 * fatigue + this.spaPull(fatigue, hour) : 0) + (b.type === 'tubingPark' ? TUBING.pull : 0) + this.indoorScore(b.type) + (skiLifts.length ? 0 : 0.35) + noise() });
       }
       if (this.other.length) out.push({ kind: 'activity', building: rng.pick(this.other), score: 0.25 + (skiLifts.length ? 0 : 0.35) + noise() });
     } else {

@@ -4,6 +4,8 @@ import type { GameBus, WeatherKind } from '../../core/events';
 import { schirmbarStatus } from './Schirmbar';
 import { tubingStatus } from './TubingPark';
 import { TUBING, tubingCrowd } from '../../config/tubing';
+import { DAIRY, dairyCrowd, museumCrowd } from '../../config/indoor';
+import { dairyNearFarm, indoorPull } from './indoor';
 import { DAYS_PER_YEAR } from '../../config/balance';
 import { NIGHTLY_RATE, type LedgerCategory } from '../../config/prices';
 import { hourOfDay, seasonOf, weekdayOf } from '../Clock';
@@ -68,6 +70,10 @@ export interface AttractionDeps {
   weatherNow?: () => { kind: WeatherKind; wind: number; fog: number };
   /** Snow Tubing Park (0.16.0): is a thaw story running (closes the park)? Absent = never. */
   thawNow?: () => boolean;
+  /** Ski Museum / Cheese Dairy (0.18.0): is the Almabtrieb on today (the dairy sells 25 % better)? Absent = never. */
+  almabtriebNow?: () => boolean;
+  /** Weather stories running today that send guests indoors (thaw, wind hold, avalanche hold, fog morning). Absent = none. */
+  indoorStories?: () => { thaw: boolean; wind: boolean; avalanche: boolean; foggy: boolean };
   /** Tackle & bait huts (Phase 6 Task 49, docs/anglers.md): fish stock + the per-hut plan (water in reach, places, ice, noise). Absent = a hut is closed ("no water"). */
   angling?: { stock: FishStock; planner: AnglingPlanner };
 }
@@ -135,6 +141,7 @@ export class AttractionSystem implements GuestAttractionPort {
   appeal(id: number, type: number): number {
     const a = this.items.get(id), v = (a ? appealFor(a.spec, a.b.type, type) : undefined) ?? 0.25;
     if (a && a.spec.tubing) return v * this.tubingFactor();
+    if (a && a.spec.indoor) return v * this.indoorFactor(a);
     return a && a.spec.kind === 'spa' ? v * this.spaFactor(a) : v;
   }
   /** Snow Tubing Park pull factor: several parks share the same guests (`tubingCrowd`). Derived from the live buildings, never saved. */
@@ -142,6 +149,24 @@ export class AttractionSystem implements GuestAttractionPort {
     let n = 0;
     for (const x of this.items.values()) if (x.spec.tubing && x.b.active) n++;
     return tubingCrowd(n);
+  }
+  /** Ski Museum / Cheese Dairy copies standing (active). */
+  indoorCopies(kind: 'museum' | 'dairy'): number {
+    let n = 0;
+    for (const x of this.items.values()) if (x.spec.indoor === kind && x.b.active) n++;
+    return n;
+  }
+  /** Is this dairy an Alpine-Farm dairy today (a farm within `DAIRY.farmRadius` tiles, in summer)? Derived each call from the live buildings, never saved. */
+  farmCheese(a: Attraction): boolean {
+    if (a.spec.indoor !== 'dairy' || seasonOf({ day: this.day }) !== 'summer') return false;
+    const farms: Array<{ x: number; y: number; w: number; h: number }> = [];
+    for (const x of this.items.values()) if (x.b.type === 'alpineFarm' && x.b.active) farms.push(x.b);
+    return dairyNearFarm(a.b, farms);
+  }
+  /** Shared demand across copies; the dairy adds the farm cheese (+15 %, summer) and the Almabtrieb (+25 %) on top. */
+  private indoorFactor(a: Attraction): number {
+    if (a.spec.indoor === 'museum') return museumCrowd(this.indoorCopies('museum'));
+    return dairyCrowd(this.indoorCopies('dairy')) * (this.farmCheese(a) ? DAIRY.farmAppeal : 1) * (this.d.almabtriebNow?.() ? DAIRY.almabtriebAppeal : 1);
   }
   /** Thermal Spa pull factor (docs/spa.md): the Hot Spring bonus, divided by the crowd when several spas share the guests. Derived from the live buildings, never saved. */
   private spaFactor(a: Attraction): number {
@@ -412,6 +437,7 @@ export class AttractionSystem implements GuestAttractionPort {
         if (spec.tour) n.tourInfo = () => this.d.tours?.info(n) ?? null;
         if (spec.schirmbar) n.schirmbarInfo = () => ({ playerClosed: n.playerClosed, guestsToday: this.usesToday(n), incomeToday: n.stats.todayDay === this.absDay ? Math.round((n.stats.todayRev ?? 0) * 100) / 100 : 0, dailyCap: spec.dailyCap ?? 0 });
         if (spec.tubing) n.tubingInfo = () => ({ playerClosed: n.playerClosed, ridersToday: this.usesToday(n), laps: n.stats.served * TUBING.laps, parks: [...this.items.values()].filter((x) => x.spec.tubing && x.b.active).length });
+        if (spec.indoor) { const kind = spec.indoor; n.indoorInfo = () => ({ kind, today: this.usesToday(n), total: n.stats.served, income: Math.round(n.stats.revenue), badWeather: indoorPull({ kind: (this.d.weatherNow?.() ?? { kind: 'clear' as WeatherKind, fog: 0 }).kind, fog: this.d.weatherNow?.().fog ?? 0, ...(this.d.indoorStories?.() ?? {}) }) > 1, farmCheese: this.farmCheese(n), almabtrieb: kind === 'dairy' && !!this.d.almabtriebNow?.(), copies: this.indoorCopies(kind) }); }
         if (spec.grantsGear) n.rentalInfo = () => this.rentalStock();
         if (spec.angling) n.anglingInfo = () => this.anglingInfo(b.id);
         if (cur) { n.keep = cur.keep; n.playerClosed = cur.playerClosed; n.price = cur.price; n.staff = cur.staff; n.stats = cur.stats; n.users = cur.users; n.queue = cur.queue; n.open = cur.open; n.reported = cur.reported; }
@@ -461,7 +487,7 @@ export class AttractionSystem implements GuestAttractionPort {
       for (const u of a.users) {
         if (u.end > tick) { still.push(u); continue; }
         a.stats.served++;
-        if (a.spec.kind === 'toilet' || a.spec.dailyCap !== undefined || a.spec.tubing) { a.stats.today = (a.stats.todayDay === this.absDay ? a.stats.today ?? 0 : 0) + 1; a.stats.todayDay = this.absDay; }
+        if (a.spec.kind === 'toilet' || a.spec.dailyCap !== undefined || a.spec.tubing || a.spec.indoor) { a.stats.today = (a.stats.todayDay === this.absDay ? a.stats.today ?? 0 : 0) + 1; a.stats.todayDay = this.absDay; }
         this.release(u.id, tick, a);
         if (a.spec.mishap) this.mishap(a, u.id, tick);
       }

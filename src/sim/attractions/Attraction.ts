@@ -60,6 +60,8 @@ export interface AttractionSpec {
   dailyCap?: number;
   /** Snow Tubing Park (0.16.0): winter-only, weather / thaw closures and the player's Closed switch (`tubingStatus`). */
   tubing?: boolean;
+  /** Ski Museum / Cheese Dairy (0.18.0, config/indoor.ts): indoor village venues with a bad-weather pull and shared demand across copies. */
+  indoor?: 'museum' | 'dairy';
   /** Tackle & bait hut (Phase 6 Task 49): a visit is a fishing trip (rod + bait extras, catches at the end; docs/anglers.md). */
   angling?: boolean;
 }
@@ -99,6 +101,8 @@ export interface AttractionInfo {
   schirmbar?: { playerClosed: boolean; guestsToday: number; incomeToday: number; dailyCap: number };
   /** Snow Tubing Park (docs/snow-tubing.md): the player's switch, riders today, lifetime laps, tubes in the lanes, the ticket (3 laps). */
   tubing?: { playerClosed: boolean; ridersToday: number; laps: number; parks: number };
+  /** Ski Museum / Cheese Dairy (docs/ski-museum.md, docs/cheese-dairy.md): visits / baskets today and in all, the bad-weather pull, the Alpine Farm label, the copies sharing the guests. */
+  indoor?: { kind: 'museum' | 'dairy'; today: number; total: number; income: number; badWeather: boolean; farmCheese: boolean; almabtrieb: boolean; copies: number };
 }
 
 export interface InstanceSave { id: number; price: number; staff: number; stats: AttractionStats; open?: boolean; reason?: string; reported?: boolean; keep?: boolean; /** Schirmbar: closed by the player (additive; old saves have none). */ closed?: boolean }
@@ -120,6 +124,8 @@ export class Attraction {
   schirmbarInfo: (() => AttractionInfo['schirmbar']) | undefined;
   /** Tubing park inspector data (set by the attraction system). */
   tubingInfo: (() => AttractionInfo['tubing']) | undefined;
+  /** Museum / dairy inspector data (set by the attraction system). */
+  indoorInfo: (() => AttractionInfo['indoor']) | undefined;
   /** Rental: stock of skis / boards (set by the attraction system). */
   rentalInfo: (() => RentalStockInfo) | undefined;
   /** Tour bases: inspector data (set by the attraction system). */
@@ -198,6 +204,7 @@ export class Attraction {
       ...(this.rentalInfo ? { rental: this.rentalInfo() } : {}),
       ...(this.schirmbarInfo ? { schirmbar: this.schirmbarInfo() } : {}),
       ...(this.tubingInfo ? { tubing: this.tubingInfo() } : {}),
+      ...(this.indoorInfo ? { indoor: this.indoorInfo() } : {}),
       ...(this.anglingInfo ? { angling: this.anglingInfo() } : {}),
     };
   }

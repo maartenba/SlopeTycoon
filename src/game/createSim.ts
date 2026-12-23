@@ -17,6 +17,8 @@ import { Energy } from '../sim/Energy';
 import { poolHeatCost, SPA, GENERATORS } from '../config/energy';
 import { SPA_USE } from '../config/spa';
 import { TUBING } from '../config/tubing';
+import { MUSEUM, DAIRY, INDOOR_FACILITIES_CAP } from '../config/indoor';
+import { badDayArrivals, indoorPull } from '../sim/attractions/indoor';
 import { Eco } from '../sim/meta/Eco';
 import { BUILDINGS } from '../config/buildings';
 import { CLOSED_BUILDING_UPKEEP_SHARE, HEIGHT_UNIT, OFFSEASON_RELIEF, REMOTE_SUPPLY_MULT, oldDays } from '../config/balance';
@@ -748,6 +750,8 @@ export function createSim(opts: SimOptions) {
     mishap: (a, id) => { const s = guestSim.store, i = s.slotOf(id); return i >= 0 && !!safety.incidents.report('injury', s.x[i]!, s.y[i]!, Sev.Minor, id); },
     angling: { stock: fishStock, planner: anglingPlanner },
     weatherNow: () => ({ kind: weather.current.kind, wind: weather.current.wind, fog: weather.current.fog }), // Schirmbar open rule (docs/schirmbar.md)
+    almabtriebNow: (): boolean => eventsRef?.active().some((e) => e.id === 'almabtrieb') ?? false, // the dairy sells 25 % better (docs/cheese-dairy.md)
+    indoorStories: (): { thaw: boolean; wind: boolean; avalanche: boolean; foggy: boolean } => ({ thaw: wxStories.has('thaw'), wind: wxStories.windy(), avalanche: wxStories.has('avalanche'), foggy: wxStories.foggy() }), // bad days send guests indoors (docs/ski-museum.md)
     thawNow: (): boolean => wxStories.has('thaw'), // Snow Tubing Park closes in a thaw (docs/snow-tubing.md)
     tours,
     springs: () => rivers.allSprings(), // Hot Spring Spa bonus (docs/spa.md): derived each time, never saved
@@ -899,7 +903,8 @@ export function createSim(opts: SimOptions) {
         const bakery = buildings.all().some((b) => b.active && b.type === 'bakery' && buildings.all().some((l) => l.active && BAKERY.lodgings.includes(l.type) && Math.hypot(l.x + l.w / 2 - (b.x + b.w / 2), l.y + l.h / 2 - (b.y + b.h / 2)) <= BAKERY.radius));
         const spaBonus = buildings.all().some((b) => b.active && b.type === 'spa') ? SPA_USE.facilities : 0; // Thermal Spa: a flat wellness term, capped OVERALL (one spa or five), 0 without one
         const tubeBonus = buildings.all().some((b) => b.active && b.type === 'tubingPark') ? TUBING.facilities : 0; // Snow Tubing Park: a small family-venue term, capped OVERALL, 0 without a park
-        return { score: bakery || spaBonus || tubeBonus ? Math.min(100, f.score + (bakery ? BAKERY.facilities : 0) + spaBonus + tubeBonus) : f.score, hint: f.hint };
+        const indoorBonus = Math.min(INDOOR_FACILITIES_CAP, (buildings.all().some((b) => b.active && b.type === 'skiMuseum') ? MUSEUM.facilities : 0) + (buildings.all().some((b) => b.active && b.type === 'cheeseDairy') ? DAIRY.facilities : 0)); // Ski Museum + Cheese Dairy: capped OVERALL, 0 without either
+        return { score: bakery || spaBonus || tubeBonus || indoorBonus ? Math.min(100, f.score + (bakery ? BAKERY.facilities : 0) + spaBonus + tubeBonus + indoorBonus) : f.score, hint: f.hint };
       },
     }), scenery: (() => { const sc = nature.scenery() + (buildings.all().some((b) => b.type === 'chapel' && b.active) ? CHAPEL.charm : 0) /* village charm (0.7.1): one connected chapel */, pen = energy.sceneryPenalty(); return Math.min(1, pen > 0 ? Math.max(0, sc - pen) : sc); })(), sustainability: ((): { score: number; hint: string } => { const p = sustain.measure(); return { score: p.score, hint: sustainHint(p) }; })() }),
   });
@@ -921,7 +926,7 @@ export function createSim(opts: SimOptions) {
   let parkJamRef: ParkJam | null = null; // Park Jam day (0.9.1): a few more arrivals on the day; built next to the race days
   let raceDayRef: RaceDay | null = null; // Race days (0.8.1): a club race day draws a few more guests; built further down
   let eventsRef: EventCalendar | null = null; // Events calendar (festival / critic / powder arrival effects), built further down
-  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (storiesRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (parkJamRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult());
+  guestSim.spawner.setAttractiveness((st) => rating.attractiveness(st.openLifts, seasonOf(game.date) === 'winter' ? undefined : offSeasonNoLiftFactor(st)) * safety.wildlife.arrivalFactor() * (buildings.all().some((b) => b.type === 'touristOffice' && b.active) ? TOURIST_OFFICE.arrivalMult : 1) * (eventsRef?.arrivalMult() ?? 1) * (storiesRef?.arrivalMult() ?? 1) * (raceDayRef?.arrivalMult() ?? 1) * (parkJamRef?.arrivalMult() ?? 1) * (visitorRef?.buzzMult() ?? 1) * photoBuzz.mult() * rivals.arrivalMult() * eco.arrivalMult() * badDayArrivals(weather.current.kind, buildings.all().filter((b) => b.type === 'skiMuseum' && b.active).length));
   pricing.bind({
     date: () => game.date,
     powder: () => (weather.current.kind === 'snow' || weather.current.kind === 'heavySnow') && weather.current.intensity >= POWDER.minIntensity,
@@ -1229,6 +1234,7 @@ export function createSim(opts: SimOptions) {
     earn: (amt) => economy.earn('other', amt),
   }, opts.autoEvents !== false && opts.weatherStories !== false);
   storiesRef = wxStories;
+  guestSim.indoorHook = () => indoorPull({ kind: weather.current.kind, fog: weather.current.fog ?? 0, thaw: wxStories.has('thaw'), wind: wxStories.windy(), avalanche: wxStories.has('avalanche'), foggy: wxStories.foggy() });
   guestSim.spectateUntil = (id) => ((raceDay.session && raceDay.session.spectators.includes(id)) || (parkJam.session && parkJam.session.spectators.includes(id)) ? RACE_DAY.to : null);
   bus.on('time:hour', (e) => { const h = e?.hour ?? Math.floor(hourOfDay(game.date)); raceDay.onHour(h); parkJam.onHour(h); storiesRef?.onHour(h); guestSim.windy = wxStories.windy(h); if (guestSim.windy && (h === 10 || h === 12)) { const st = guestSim.store; for (let i = 0; i < st.limit; i++) if (st.alive[i]) st.hunger[i] = Math.min(1, st.hunger[i]! + 0.12); } }); // (some tests emit the event without a payload)
   bus.on('day:changed', () => { raceDay.onDay(); parkJam.onDay(); });
@@ -1339,6 +1345,8 @@ export function createSim(opts: SimOptions) {
   };
   /** Energy dollars the carpet motors of the active Snow Tubing Parks burn on a winter day (docs/snow-tubing.md); exactly 0 without a park. */
   const tubingEnergyToday = (): number => { if (seasonOf(game.date) !== 'winter') return 0; let n = 0; for (const x of buildings.all()) if (x.active && x.type === 'tubingPark') n += TUBING.energyPerDay; return n; };
+  /** Heating of the Ski Museum (not in summer) and the cold room of the Cheese Dairy, energy dollars a day; exactly 0 without either (docs/ski-museum.md, docs/cheese-dairy.md). */
+  const indoorEnergyToday = (): number => { const summer = seasonOf(game.date) === 'summer'; let n = 0; for (const x of buildings.all()) { if (!x.active) continue; if (x.type === 'skiMuseum' && !summer) n += MUSEUM.energyPerDay; else if (x.type === 'cheeseDairy') n += DAIRY.energyPerDay; } return n; };
   const finance = new Finance({
     economy, loans, ticketing, bus, startupGraceDays: 14, autoBankruptcyDays: sdef?.failure.foreclosure?.days ?? diff.foreclosureDays, autoBankruptcyFloor: sdef?.failure.foreclosure?.floor ?? diff.foreclosureFloor,
     costs: () => {
@@ -1370,7 +1378,7 @@ export function createSim(opts: SimOptions) {
       for (const id of [...closedDays.keys()]) if (!seen.has(id)) closedDays.delete(id);
       // green power: the generators' capped offset comes off the lift energy line (nothing changes without generators)
       // heated pools (Luxury Hotel, docs/hotels.md): booked on the energy line AND counted as demand, so solar / wind / hydro offset them like the lifts (exactly 0 without a hotel)
-      const nt = night.settle(), pool = poolHeatToday() + nt.energy + tubingEnergyToday();
+      const nt = night.settle(), pool = poolHeatToday() + nt.energy + tubingEnergyToday() + indoorEnergyToday();
       const offset = energy.settleDay(lo.energy + pool + (economy.dayBuckets().expense.snowmaking ?? 0), lo.energy + pool);
       return { buildings: b, lifts: l, staff: (st + nt.staff + staff.extraWagesPerDay()) * staff.wageMult() + staffUpgrades.upkeepPerDay(), energy: offset > 0 ? lo.energy + pool - offset : lo.energy + pool };
     },
@@ -1637,6 +1645,8 @@ export function createSim(opts: SimOptions) {
         get racerLaps(): number { return race.total; },
         get parkTricks(): number { return park.tricks; },
         get spaVisits(): number { let n = 0; for (const a of attractions.all()) if (a.b.type === 'spa') n += a.stats.served; return n; },
+        get museumVisits(): number { let n = 0; for (const a of attractions.all()) if (a.spec.indoor === 'museum') n += a.stats.served; return n; },
+        get cheeseSold(): number { let n = 0; for (const a of attractions.all()) if (a.spec.indoor === 'dairy') n += a.stats.served; return n; },
         get tubingLaps(): number { let n = 0; for (const a of attractions.all()) if (a.spec.tubing) n += a.stats.served * TUBING.laps; return n; },
         get masked(): number { if (!events.carnivalOn() || rating.stars < CARNIVAL.trophyStars) return 0; const st = guestSim.store; let n = 0; for (let i = 0; i < st.limit; i++) if (st.alive[i] && costumed(st.id[i]!)) n++; return n; },
         get suites(): number { let m = 0; for (const a of attractions.all()) if (a.b.type === 'luxuryHotel') m = Math.max(m, attractions.rooms.occupied(a.id)); return m; },

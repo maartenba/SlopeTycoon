@@ -473,6 +473,23 @@ const SCENARIOS: Scenario[] = [
     ],
   },
   {
+    id: 'museum.weather', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; guests(s, 30); s.game.money = 50_000; s.weather.current.kind = 'rain'; },
+    fixes: [
+      { name: 'a Ski Museum stands', apply: (s) => { buildAt(s, 'skiMuseum', lodge(s), { rmax: 24 }); } },
+      { name: 'the weather clears', apply: (s) => { s.weather.current.kind = 'clear'; s.weather.current.fog = 0; } },
+      { name: 'cash drops below the threshold', apply: (s) => { s.game.money = 1_000; } },
+    ],
+  },
+  {
+    id: 'dairy.farm', daily: true,
+    setup: (s) => { s.progression.unlockAll = true; guests(s, 30); s.game.money = 50_000; s.buildings.add('alpineFarm', 40, 40).building.active = true; },
+    fixes: [
+      { name: 'a Cheese Dairy stands', apply: (s) => { buildAt(s, 'cheeseDairy', lodge(s), { rmax: 24 }); } },
+      { name: 'cash drops below the threshold', apply: (s) => { s.game.money = 1_000; } },
+    ],
+  },
+  {
     id: 'tubing.snow', daily: true,
     setup: (s) => { s.progression.unlockAll = true; s.game.date.day = seasonStartDay('winter') + 5; buildAt(s, 'tubingPark', lodge(s), { rmax: 24 }); s.tick(1); const a = s.attractions.all().find((x) => x.spec.tubing)!; a.open = false; a.reason = 'Closed: no snow at 480 m'; },
     fixes: [

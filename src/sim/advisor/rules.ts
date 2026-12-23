@@ -113,7 +113,7 @@ export const estimatedUpkeep = (sim: Sim): number => sim.buildings.all().reduce(
  * (Advisor.ranked), so a growing resort gets one gentle idea, not five.
  */
 export const SUGGESTION_IDS: ReadonlySet<string> = new Set([
-  'chapel.suggest', 'schirmbar.suggest', 'tubing.build', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
+  'chapel.suggest', 'schirmbar.suggest', 'tubing.build', 'museum.weather', 'dairy.farm', 'tourist.office', 'spa.build', 'night.lit', 'tour.quad', 'tour.winter', 'tour.sled', 'tour.water', 'summer.camp', 'hotel.vip',
   'carnival.available', 'concert.available', 'park.available', 'race.course.available', 'race.day.book', 'race.mtb.book',
   'marketing.ready', 'marketing.parkJam', 'marketing.summerCamp', 'marketing.anglers', 'marketing.wellness', 'marketing.school', 'marketing.powder', 'marketing.trainIdle',
   'eco.centre', 'trees.nursery', 'eco.recycling', 'photo.viewpoint',
@@ -492,6 +492,21 @@ export const RULES: readonly Rule[] = [
     for (let i = 0; i < st.limit; i++) if (st.alive[i]) { n++; if (st.type[i] === GuestType.Family) fam++; }
     if (n < 10 || fam < 0.25 * n) return null;
     return { id: 'tubing.build', severity: 'info', ...TEXT.tubingBuild(), panel: { drawer: 'buildings', item: 'tubingPark' } };
+  }),
+  // Ski Museum (0.18.0, docs/ski-museum.md): on a bad-weather day (rain, storm, heavy snow, fog) a settled resort at level 3 with no museum. Opens the drawer only; the Advisor's re-fire cooldown keeps it quiet.
+  rule('museum.weather', 1, (c) => {
+    const sim = c.sim, k = sim.weather.current.kind;
+    if (summerOnly(sim) || sim.guestSim.store.count < (c.shown ? 15 : 25) || sim.rating.stars < 2) return null;
+    if (!(k === 'rain' || k === 'storm' || k === 'heavySnow' || (sim.weather.current.fog ?? 0) >= 0.5)) return null;
+    if (sim.buildings.all().some((b) => b.type === 'skiMuseum') || sim.progression.locked('building', 'skiMuseum') || sim.game.money < BUILDINGS.skiMuseum!.cost + (c.shown ? 1_500 : 3_000)) return null;
+    return { id: 'museum.weather', severity: 'info', ...TEXT.museumWeather(), panel: { drawer: 'buildings', item: 'skiMuseum' } };
+  }),
+  // Cheese Dairy (0.18.0, docs/cheese-dairy.md): an Alpine Farm stands, the dairy is unlocked and none is built.
+  rule('dairy.farm', 1, (c) => {
+    const sim = c.sim;
+    if (sim.guestSim.store.count < (c.shown ? 12 : 20) || !has(sim, 'alpineFarm')) return null;
+    if (sim.buildings.all().some((b) => b.type === 'cheeseDairy') || sim.progression.locked('building', 'cheeseDairy') || sim.game.money < BUILDINGS.cheeseDairy!.cost + (c.shown ? 1_500 : 3_000)) return null;
+    return { id: 'dairy.farm', severity: 'info', ...TEXT.dairyFarm(), panel: { drawer: 'buildings', item: 'cheeseDairy' } };
   }),
   // A park shut for lack of snow in the middle of winter: snowmaking near it (never fires for a thaw or a storm, those are the weather).
   rule('tubing.snow', 1, (c) => {

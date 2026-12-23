@@ -38,6 +38,10 @@ export const PRICE_TABLE: Record<string, PriceEntry> = {
   spa: { price: 22, max: 60, billing: 'perUse', category: 'recreation' },
   /** Snow Tubing Park (0.16.0, docs/snow-tubing.md): $12 for three laps, booked on the recreation line. */
   tubingPark: { price: 12, max: 30, billing: 'perUse', category: 'recreation' },
+  /** Ski Museum (0.18.0, docs/ski-museum.md): $8 a visit, booked on the recreation line. */
+  skiMuseum: { price: 8, max: 25, billing: 'perUse', category: 'recreation' },
+  /** Cheese Dairy (0.18.0, docs/cheese-dairy.md): $11 for a basket of cheese, booked on the shops line. */
+  cheeseDairy: { price: 11, max: 30, billing: 'perUse', category: 'shops' },
   iceRink: { price: 6, max: 25, billing: 'perHour', category: 'recreation' },
   stuntPark: { price: 10, max: 40, billing: 'perUse', category: 'recreation' },
   adventurePark: { price: 18, max: 60, billing: 'perUse', category: 'recreation' },

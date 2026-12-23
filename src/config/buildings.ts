@@ -1,4 +1,5 @@
 import { TUBING } from './tubing';
+import { MUSEUM, DAIRY } from './indoor';
 import { FOREST_SITE, type ViewpointSpec } from './viewpoints';
 
 export type BuildingCategory =
@@ -247,6 +248,10 @@ export const BUILDINGS: Record<string, BuildingDef> = Object.fromEntries([
   b('halfpipe', 'Halfpipe', 'recreation', 3, 8, 12000, 22, { access: 'pisteEdge', altAccess: ['path'], pisteRule: 'edge', site: { maxSlope: 8, slopeKind: 'any', autoFlatten: 'default', follow: true, slopeMessage: 'The halfpipe needs a gentle slope' }, placeTip: 'Place the Halfpipe beside a snow park run: it needs a park within 3 tiles to count' }, { staff: 1 }),
   // Snow Tubing Park (0.16.0, docs/snow-tubing.md; owner decisions 2026-12-22): 4 x 8, three groomed lanes down the fall line (the booth and runout at the low +z end, rotate with R) and a built-in carpet back up. Level 2, $9,500, $12 for three laps; several parks share demand.
   b('tubingPark', 'Snow Tubing Park', 'recreation', 4, 8, 9500, 28, { access: 'path', altAccess: ['road'], placeTip: 'Place the park down a gentle snowy slope with the booth at the bottom (rotate with R) and a footpath beside it: tubes slide down three lanes, the carpet brings them back', site: { maxSlope: 4, slopeKind: 'gentleSlope', autoFlatten: 'never', fallLine: { riseMin: TUBING.riseMin, riseMax: TUBING.riseMax }, slopeMessage: 'Needs a gentle snowy slope' } }, { needs: ['snow'], staff: 2, capacity: TUBING.capacity }),
+  // Ski Museum (0.18.0, docs/ski-museum.md; owner decisions 2026-12-23): a quiet indoor visit, open all year, busier on bad-weather days. Level 3, $12,000, $8 a visit; several copies share the guests. Optional: no goal or Advisor build action requires it.
+  b('skiMuseum', 'Ski Museum', 'recreation', 3, 3, 12000, 22, { access: 'path', altAccess: ['road'], pisteRule: 'forbid', site: { maxSlope: 2, slopeKind: 'flat', autoFlatten: 'optional', onWater: 'never' }, placeTip: 'Place the museum in the village beside a footpath or a road: an indoor visit that fills up on stormy days' }, { staff: 1, capacity: MUSEUM.capacity }),
+  // Cheese Dairy (0.18.0, docs/cheese-dairy.md; owner decisions 2026-12-23): a dairy with a shop counter on a road, open all year, $11 a basket. Next to an Alpine Farm it sells farm cheese in summer. Level 2, $8,500; several copies share the guests.
+  b('cheeseDairy', 'Cheese Dairy', 'services', 4, 3, 8500, 24, { access: 'road', altAccess: ['path'], pisteRule: 'forbid', site: { maxSlope: 2, slopeKind: 'flat', autoFlatten: 'optional', onWater: 'never' }, placeTip: 'A dairy with a shop counter beside a road. Near an Alpine Farm it sells farm cheese in summer' }, { staff: 2, capacity: DAIRY.capacity }),
   // Grass Strip (owner decision: a cheap airfield, NOT the Altiport): a flat mown strip with a windsock, the plane's base for the Skydive Centre.
   b('grassStrip', 'Grass Strip', 'transport', 7, 2, 6000, 10, { access: 'road', altAccess: ['path'], maxCount: 1, site: { maxSlope: 2, slopeMessage: 'The strip must be flat' }, placeTip: 'Place the grass strip on flat ground beside a road or a footpath: the jump plane takes off from it' }, {}),
   // Skydive Centre: office + hangar beside the strip; daytime jumps in clear weather ($95 a jump). Needs the Grass Strip.

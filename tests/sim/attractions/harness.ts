@@ -19,7 +19,7 @@ export interface Harness {
 }
 
 /** Attraction system on a real guest store with controllable open status; no map needed. */
-export function harness(): Harness {
+export function harness(extra: Partial<ConstructorParameters<typeof AttractionSystem>[0]> = {}): Harness {
   resetIds();
   const state = createGameState(5, 64);
   state.date.day = 170; state.date.minute = 10 * 60;
@@ -33,7 +33,7 @@ export function harness(): Harness {
   const events: string[] = [];
   bus.on('attraction:opened', (e) => events.push(`opened:${e.id}:${e.type}`));
   bus.on('attraction:closed', (e) => events.push(`closed:${e.id}:${e.type}:${e.reason}`));
-  const sys = new AttractionSystem({ buildings: () => buildings, store, status: (id) => status.get(id), earn: (c, a) => econ.earn(c, a), bus, lakeFrozen: () => frozen.v });
+  const sys = new AttractionSystem({ buildings: () => buildings, store, status: (id) => status.get(id), earn: (c, a) => econ.earn(c, a), bus, lakeFrozen: () => frozen.v, ...extra });
   const h: Harness = {
     state, bus, store, sys, econ, money, buildings, status, events, frozen, tick: 0,
     add: (type, x = 10, y = 10) => { const b = building(type, x, y); buildings.push(b); return b; },
