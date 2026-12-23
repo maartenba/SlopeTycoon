@@ -266,6 +266,9 @@ export class AttractionSystem implements GuestAttractionPort {
   /** Toilets: guests served today (cleanliness; saved in the attraction stats so a reload keeps it). */
   usesToday(a: Attraction): number { return a.stats.todayDay === this.absDay ? a.stats.today ?? 0 : 0; }
 
+  /** True while the guest rides a tubing park session they paid for: the resort does not send them home before the laps are done (<= serviceTicks). */
+  tubingRider(id: number): boolean { for (const a of this.items.values()) if (a.spec.tubing) for (const u of a.users) if (u.id === id) return true; return false; }
+
   private member(id: number, bid: number): boolean {
     const s = this.d.store, slot = s.slotOf(id);
     return slot >= 0 && s.state[slot] === GState.Using && s.target[slot] === bid;
@@ -275,6 +278,7 @@ export class AttractionSystem implements GuestAttractionPort {
   private admit(a: Attraction, tick: number): void {
     if (a.spec.tour) return; // tour bases board in departures (boardTour)
     const s = this.d.store, cap = a.capacity();
+    if (a.spec.tubing && (!a.open || !this.servingNow(a))) return; // closing time / a closure: no NEW sessions (riders already admitted finish)
     while (a.users.length < cap && a.queue.length) {
       const q = a.queue.shift()!, slot = s.slotOf(q.id);
       if (slot < 0) continue;
@@ -439,7 +443,7 @@ export class AttractionSystem implements GuestAttractionPort {
         else this.d.bus?.emit('attraction:closed', { id: a.id, type: a.b.type, reason: v.reason ?? 'Closed' });
       }
       if (!v.open) {
-        if (a.spec.tour && a.users.length) { // a tour that closes (wind, season, route) lets the rides in progress finish; only the queue goes home
+        if ((a.spec.tour || a.spec.tubing) && a.users.length) { // a tour / a tubing park (sold sessions finish: <= serviceTicks overrun, 0.16.0) that closes (wind, season, route) lets the rides in progress finish; only the queue goes home
           for (const q of a.queue) this.release(q.id, tick, null);
           a.queue = [];
         } else {
@@ -451,7 +455,7 @@ export class AttractionSystem implements GuestAttractionPort {
       }
       if (a.users.length === 0 && a.queue.length === 0 && !a.spec.tour) continue;
       // drop guests pulled away by other systems (leaving, sleeping, despawn)
-      if (a.users.length) a.users = a.users.filter((u) => this.member(u.id, a.id));
+      if (a.users.length) { const n0 = a.users.length; a.users = a.users.filter((u) => this.member(u.id, a.id)); if (a.spec.tubing && a.users.length < n0) a.stats.cutShort = (a.stats.cutShort ?? 0) + n0 - a.users.length; }
       if (a.queue.length) a.queue = a.queue.filter((q) => this.member(q.id, a.id));
       const still: Attraction['users'] = [];
       for (const u of a.users) {

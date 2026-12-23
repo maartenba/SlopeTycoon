@@ -138,6 +138,18 @@ try {
     const t = sim.attractions.all().find((a: any) => a.spec.tubing);
     return { hash: h.hash, parts: h.parts, buildings: sim.buildings.all().map((b: any) => `${b.type}@${b.x},${b.y}`).sort().join('|'), served: t?.stats.served, laps: t?.info().tubing.laps };
   });
+  // ---- the closing overrun: save while sold sessions are still finishing after 17:00 ----
+  const ov = await page.evaluate(async (pid: number) => {
+    const s = (window as any).__slope, sim = s.sim, loop = s.loop, a = sim.attractions.get(pid), hr = (): number => sim.game.date.minute / 60 % 24;
+    sim.weatherStories.active.length = 0; sim.weather.current.kind = 'clear'; sim.weather.current.intensity = 0;
+    s.spawnGuests(150, 'mixed'); loop.setSpeed(1);
+    let hit = false;
+    for (let i = 0; i < 4 * 240 && !hit; i++) { loop.advance(1); sim.weather.current.kind = 'clear'; if (hr() >= 17 && hr() < 17.2 && a.users.length > 0) hit = true; }
+    loop.setSpeed(0);
+    return { hit, hour: hr(), riding: a.users.length, revenue: a.stats.revenue, open: a.open };
+  }, id);
+  console.log(JSON.stringify(ov));
+  check('after 17:00 sold sessions are still finishing (saved in the overrun)', ov.hit === true && ov.riding > 0, ov);
   await page.evaluate(() => { const s = (window as any).__slope; s.loop.setSpeed(0); });
   const before = await snapshot();
   const slot = await page.evaluate(async () => { const s = (window as any).__slope; const r = await s.saves.save(undefined, 'tubing-sanity'); return (await s.saves.list())[0]?.id ?? r; });
@@ -157,6 +169,10 @@ try {
     return { guard: s.materialGuard?.count ?? -1 };
   });
   check('MaterialGuard Render problems = 0 after reload + a day', post.guard === 0, post);
+  const fin = await page.evaluate(() => { const a = (window as any).__slope.sim.attractions.all().find((x: any) => x.spec.tubing); return { revenue: a.stats.revenue, served: a.stats.served, cut: a.stats.cutShort ?? 0, riding: a.users.length }; });
+  // the attraction runtime does not save who is inside (every attraction): sessions riding at the save are released on load, so allow exactly those
+  const unaccounted = fin.revenue / 12 - (fin.served + fin.cut + fin.riding);
+  check('every sold session was served or cut short; only the sessions riding at the save (released on load) are unaccounted', unaccounted >= 0 && unaccounted <= ov.riding, { ...fin, unaccounted, ridingAtSave: ov.riding });
   check('no console errors', errors.length === 0, [...new Set(errors)].slice(0, 8));
 } finally { await br.close(); srv.stop(); }
 console.log(fails.length ? `FAILED: ${fails.join('; ')}` : 'tubing sanity OK');

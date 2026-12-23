@@ -83,6 +83,8 @@ export class GuestSim {
   raceLap: ((guestId: number, tile: number) => void) | null = null;
   /** Has this racer trained its laps (stateless: read from the saved lap record), so it leaves after the run. */
   raceDone: ((guestId: number) => boolean) | null = null;
+  /** A guest in a paid Snow Tubing Park session is not sent home before it ends (closing time, needs): set by createSim. */
+  holdsRide: ((guestId: number) => boolean) | null = null;
   /** Snow park (0.9.0): a Freestyler reached the via tile in a park; has it ridden its laps; the injury roll multiplier on a park tile. */
   parkLap: ((guestId: number, tile: number) => void) | null = null;
   parkDone: ((guestId: number) => boolean) | null = null;
@@ -450,7 +452,7 @@ export class GuestSim {
       env.pisteQuality = 0.5;
       if (this.pisteQualityAt && s.act[i] === Act.SkiDown) { const q = this.pisteQualityAt(((s.y[i]! | 0) * this.world.mapSize) + (s.x[i]! | 0), s.skill[i]!); if (q) env.pisteQuality = q.like; }
       const leave = tickNeeds(s, i, env);
-      if (leave && st !== GState.Riding) { this.startLeaving(i, leave); }
+      if (leave && st !== GState.Riding && !(st === GState.Using && this.holdsRide?.(s.id[i]!))) { this.startLeaving(i, leave); }
       st = s.state[i]!;
       if (st !== GState.Leaving && st !== GState.Riding) {
         const tr = this.trek.size ? this.trek.get(s.id[i]!) : undefined;
@@ -461,7 +463,7 @@ export class GuestSim {
         }
         const lh = this.photoLeaves(i, leaveHour, photoLeave);
         if (!s.overnight[i] && hour >= lh && this.exc.has(i) && hour < lh + 2) { if (!this.isPhotog(i) && this.exc.map.get(i)!.e < this.exc.map.get(i)!.tOut) this.exc.turnBack(i); } // a photographer on the way out keeps walking: the light is the point
-        else if (!s.overnight[i] && hour >= lh) {
+        else if (!s.overnight[i] && hour >= lh && !(st === GState.Using && this.holdsRide?.(s.id[i]!))) {
           // après-ski share of day guests stays for a drink until ~19:00-20:00 (winter) when a venue is serving
           if (!(venuesOpen && hour < apresEnd(s.id[i]!, state.date.day) && isApres(s.id[i]!, s.type[i]!, state.date.day)) && !(nightUntil > hour && nightSkier(s.id[i]!, state.date.day, false, this.decider.nightStay))) { this.startLeaving(i, Leave.Closing); st = GState.Leaving; }
         }

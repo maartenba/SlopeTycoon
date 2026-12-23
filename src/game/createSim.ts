@@ -584,6 +584,7 @@ export function createSim(opts: SimOptions) {
   });
   guestSim.exploration.racerTiles = () => race.courseTiles();
   guestSim.raceLap = (id, tile) => { race.onLap(id, tile); };
+  guestSim.holdsRide = (id) => attractions.tubingRider(id);
   guestSim.raceDone = (id) => { const sl = guestSim.store.slotOf(id); return race.lapsOf(id) >= lapQuota(id, sl >= 0 && guestSim.store.type[sl] === DOWNHILLER_TYPE); };
   guestSim.decider.mtbCourseStarts = () => race.mtbStarts();
   guestSim.mtbRoute = (tile) => race.mtbRoute(tile);

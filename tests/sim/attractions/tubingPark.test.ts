@@ -121,8 +121,8 @@ describe('in a real resort', () => {
     const a = sim.attractions.get(id!)!;
     expect(a.stats.revenue).toBeGreaterThan(0);
     expect(a.stats.revenue % 12).toBeCloseTo(0, 5); // $12 a session, charged on entry (riders still in the lanes are paid but not yet served)
-    expect(a.stats.revenue).toBeGreaterThanOrEqual(a.stats.served * 12);
-    expect(a.stats.revenue).toBeLessThanOrEqual((a.stats.served + a.stats.turnedAway + a.stats.reneged + TUBING.capacity * 4) * 12); // riders sent home at closing time paid but were not served
+    expect(a.stats.revenue).toBe((a.stats.served + a.users.length + (a.stats.cutShort ?? 0)) * 12); // every sold session is served, still riding, or cut short by another system (closing time and closures let sold sessions finish)
+    expect(a.stats.cutShort ?? 0).toBeLessThanOrEqual(a.stats.served * 0.1);
     expect(a.info().tubing!.laps).toBe(a.stats.served * 3);
 
   }, 240_000);
@@ -135,4 +135,20 @@ describe('in a real resort', () => {
     expect(a.open).toBe(false);
     expect(a.stats.revenue).toBe(0);
   }, 240_000);
+
+  it('closing time: no new sessions after 17:00, sold sessions finish within serviceTicks', () => {
+    const sim = mkSim(), id = placePark(sim)!;
+    sim.tick(1);
+    const a = sim.attractions.get(id)!;
+    const hr = (): number => sim.game.date.minute / 60 % 24;
+    let found = false;
+    for (let g = 0; g < 12 * 240 && !found; g++) { sim.tick(1); if (hr() >= 16.5 && hr() < 17 && a.users.length > 0) found = true; }
+    expect(found, 'riders on the lanes just before closing').toBe(true);
+    while (hr() < 17) sim.tick(1);
+    const rev = a.stats.revenue;
+    for (let t = 0; t < 12; t++) sim.tick(1); // a session is 10 ticks
+    expect(a.stats.revenue, 'nothing is sold after closing time').toBe(rev);
+    expect(a.users.length, 'sold sessions finished and left').toBe(0);
+    expect(a.stats.revenue).toBe((a.stats.served + (a.stats.cutShort ?? 0)) * 12);
+  });
 });
