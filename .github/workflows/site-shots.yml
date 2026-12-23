@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   shots:
-    runs-on: ubuntu-latest
+    # runs-on: ubuntu-latest
+    runs-on: pitlane
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
