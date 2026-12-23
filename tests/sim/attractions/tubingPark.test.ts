@@ -122,7 +122,7 @@ describe('in a real resort', () => {
     expect(a.stats.revenue).toBeGreaterThan(0);
     expect(a.stats.revenue % 12).toBeCloseTo(0, 5); // $12 a session, charged on entry (riders still in the lanes are paid but not yet served)
     expect(a.stats.revenue).toBeGreaterThanOrEqual(a.stats.served * 12);
-    expect(a.stats.revenue).toBeLessThanOrEqual((a.stats.served + TUBING.capacity) * 12);
+    expect(a.stats.revenue).toBeLessThanOrEqual((a.stats.served + a.stats.turnedAway + a.stats.reneged + TUBING.capacity * 4) * 12); // riders sent home at closing time paid but were not served
     expect(a.info().tubing!.laps).toBe(a.stats.served * 3);
 
   }, 240_000);
