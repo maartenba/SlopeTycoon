@@ -1,4 +1,4 @@
-# Snow Tubing Park (0.16.0, unreleased)
+# Snow Tubing Park (0.16.0)
 
 Player guide: `site/guide/winter-adventures.md` ("Snow Tubing Park"). Owner decisions 2026-12-22 (all the recommended defaults): level 2, $9,500, $12 for three laps, several parks allowed with shared demand, seniors low appeal 0.4, daytime only, winter only. Numbers live in `src/config/tubing.ts`.
 
@@ -39,7 +39,7 @@ One park (5 seeds, the standard sandbox year): capex $9,500, net **+$10.3k a yea
 
 ## Render
 
-`src/render/meshes/buildings/tubingPark.ts`: snow bed + skirt, three groomed lanes between blue-grey banked berms, an orange foam end berm, the carpet with chevrons along the +x edge, a start platform with flags, a ticket booth with a red roof and a rack of waiting tubes (stone / wood / roof groups, under 3,000 triangles, `tests/render/tubingPark.test.ts`). The moving tubes and riders are `src/render/TubingTubes.ts`: TWO `InstancedMesh`es (tubes, riders) = **2 draw calls** for every park on the map, up to 12 tubes a park (36 in all, halved on Low), stock Lambert materials with instance colours, nothing in a shader, so it is flicker-safe. A tube cycles: ease-in slide down its lane (62 % of a 3.4-tick lap), then the carpet back up; the count follows the real occupancy, held for the peak of the last 20 ticks (the 0.9.3 bathers lesson), zero when closed. A closed park shows no tubes (the lanes stay; there is no separate "closed" mesh variant).
+`src/render/meshes/buildings/tubingPark.ts`: snow bed + skirt, three groomed lanes between blue-grey banked berms, an orange foam end berm, the carpet with chevrons along the +x edge, a start platform with flags, a small alpine ticket hut (pitched overhanging roof, serving window with counter, shutters and striped awning, a sign board, a side door; `ticketHut` in `meshes/common.ts`) and a timber rack of waiting tubes (`tubeRack`) (stone / wood / roof groups, under 3,000 triangles, `tests/render/tubingPark.test.ts`). The moving tubes and riders are `src/render/TubingTubes.ts`: TWO `InstancedMesh`es (tubes, riders) = **2 draw calls** for every park on the map, up to 12 tubes a park (36 in all, halved on Low), stock Lambert materials with instance colours, nothing in a shader, so it is flicker-safe. A tube cycles: ease-in slide down its lane (62 % of a 3.4-tick lap), then the carpet back up; the count follows the real occupancy, held for the peak of the last 20 ticks (the 0.9.3 bathers lesson), zero when closed. A closed park shows no tubes (the lanes stay; there is no separate "closed" mesh variant).
 
 ## Audio
 

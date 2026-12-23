@@ -1742,5 +1742,21 @@
     "bytes": 53812
    }
   ]
+ },
+ "snow-tubing": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   {
+    "w": 640,
+    "file": "snow-tubing-640.webp",
+    "bytes": 28858
+   },
+   {
+    "w": 1280,
+    "file": "snow-tubing-1280.webp",
+    "bytes": 48916
+   }
+  ]
  }
 }

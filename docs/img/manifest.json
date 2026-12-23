@@ -591,6 +591,14 @@
   "h": 800,
   "alpha": false
  },
+ "snow-tubing.webp": {
+  "file": "snow-tubing.webp",
+  "from": 697919,
+  "to": 78640,
+  "w": 1280,
+  "h": 800,
+  "alpha": false
+ },
  "soft-before-after.webp": {
   "file": "soft-before-after.webp",
   "from": 3082549,

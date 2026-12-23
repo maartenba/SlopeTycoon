@@ -253,5 +253,10 @@
     "tagline": "the evenings count",
     "lead": "A new scenario, After Work Hill, is a small town hill where the evenings under the floodlights are the whole point. You get a drag lift, a blue run and one winter to turn the after-work crowd into money. While building it I found that in the normal game the guests who planned to stay for the lights were sent home a quarter of an hour too early, so they now stay, in Career as well. Evening tickets still stop at a share of the day's lift income. The scenario evenings turned out smaller than I hoped, so the gold goal asks for a modest share of income.",
     "shot": "night-skiing"
+  },
+  "0.16.0": {
+    "tagline": "tubes, and a hut to sell the tickets",
+    "lead": "This one is a small, cheerful building: the Snow Tubing Park. Three groomed lanes, a carpet to bring the tubes back up, and families and school classes who finally have something to do other than ski. It wants a gentle slope with snow and closes when the weather turns, like it should. I tried it myself and liked it, but the ticket booth looked like a crate, so it is now a proper little alpine hut with a roof, a window and an awning. Tell me if the lanes feel too easy to place.",
+    "shot": "snow-tubing"
   }
 }

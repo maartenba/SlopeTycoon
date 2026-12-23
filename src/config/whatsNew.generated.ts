@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.16.0",
+    "date": "2026-12-23",
+    "highlights": [
+      "Snow Tubing Park: a new family winter venue (level 2, $9,500) with three groomed lanes and a carpet that brings the tubes back up. Families and…",
+      "It needs a gentle slope with snow: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow…",
+      "A proper little ticket hut: a pitched roof, a serving window with a counter and a striped awning, a sign board and a rack of waiting tubes.",
+      "Rudi can point you to it: when many of your guests are families he suggests a park, and a new trophy, Tube time, counts a thousand laps."
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-22",
     "highlights": [
@@ -20,15 +30,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Alpine Giant has less idle money: you start with $150,000 in cash and a $300,000 loan, instead of $250,000 and $400,000.",
       "Still winnable: a scripted test player wins every one of these with at least a sixth of the time to spare, and the gold goals stay for people who…",
       "Family Valley and Powder Dreams checked properly: the test player now builds what those scenarios need, so both were tuned against a real result for…"
-    ]
-  },
-  {
-    "version": "0.14.1",
-    "date": "2026-12-18",
-    "highlights": [
-      "Lakeside Summer starts a little tighter: you now begin with $145,000 instead of $180,000. The scripted test player still wins the bronze medal with…",
-      "All eleven scenarios checked again: a scripted player was sent through every scenario. Every one is still winnable, none needed a change apart from…",
-      "Phones checked once more: the scenario cards of Second Chance Peak and Lakeside Summer, Rudi's advice, the Medical Centre and the lift's Evening…"
     ]
   }
 ];

@@ -3,7 +3,7 @@ title: "Sleighs, snowshoes & snowscooters"
 order: 5.75
 summary: "Three winter tours beside the pistes: the horse-drawn Sleigh Stable, the guided Snowshoe Hut and the Snowscooter Base, with their routes, prices and weather rules."
 description: "Slope Tycoon winter tours: a horse-drawn sleigh, guided snowshoe walks and snowscooter convoys, with costs, routes, closures and the wildlife price."
-screenshots: [winter-sleigh, winter-snowshoe, winter-scooter]
+screenshots: [winter-sleigh, winter-snowshoe, winter-scooter, snow-tubing]
 ---
 Not everybody wants to ski. Three **winter-only** attractions give couples, families, seniors and the adventurous something to do off the slope. All three are in the **Recreation** tab of the Buildings drawer and work like the summer [Quad Base](page:summer-adventures): a base building plus a **route** that the game finds for you, a timetable, a ticket price you can change, and departures that leave on their own.
 
@@ -14,6 +14,8 @@ Not everybody wants to ski. Three **winter-only** attractions give couples, fami
 A **Sleigh Stable** ($5,500, $12 a day, one staff member) sends a **horse-drawn sleigh with six seats** out and back along the **roads and footpaths** that touch it. The ticket is **$25**, a ride takes about an hour and a half and leaves every two hours from 10:00 to 16:00 (with at least two riders on board). The horse wears a collar of bells, and when the camera is close you hear them, very quietly. Couples, families and seniors like it best. It is quiet and costs nothing in sustainability.
 
 ## Snow Tubing Park (level 2)
+
+{{fig:snow-tubing}}
 
 A **Snow Tubing Park** ($9,500, $28 a day, two staff) is a family venue in the same **Recreation** tab: **three groomed lanes** down a gentle slope and a **carpet** that brings the tubes back up. A ticket is **$12 for three laps**; it is open **09:00 to 17:00, in winter only**. Families, couples and school classes love it, Seniors only watch, and freestylers and racers walk past.
 

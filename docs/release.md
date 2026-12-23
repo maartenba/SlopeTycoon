@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.15.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.16.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.16.0 (2026-12-23, macOS, Node v24.24.0)
+
+The Snow Tubing Park (level 2 family winter venue; fall-line placement rule, instanced tubes and riders, weather closures, Rudi tips, *Tube time* trophy) with a redesigned alpine ticket hut booth (`ticketHut` / `tubeRack`; park mesh 1,050 -> 1,554 triangles, same four mesh groups, draw calls unchanged). Only the staff `progression` golden moved. A new site shot `snow-tubing` (guide, devlog).
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3415.3 kB raw / 1206.2 kB gzip (0.15.0: 1202.6 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5612 passed, 145 skipped (553 files) |
+| Gate | `npm run gate:full` | 48 of 48 stages pass, wall 29.0 min, 6 slots, no flaky stage; run on the final tree (only this table was added afterwards) |
 
 ## 0.15.0 (2026-12-22, macOS, Node v24.24.0)
 

@@ -4,7 +4,14 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-Planned as 0.16.0 (no version bump yet).
+## [0.16.0] - 2026-12-23 (pre-release)
+
+### Highlights
+
+- **Snow Tubing Park**: a new family winter venue (level 2, $9,500) with three groomed lanes and a carpet that brings the tubes back up. Families and school classes love it, and each ride is $12 for three laps.
+- **It needs a gentle slope with snow**: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow, rain, wind, fog and a thaw, and you can switch it off from its card.
+- **A proper little ticket hut**: a pitched roof, a serving window with a counter and a striped awning, a sign board and a rack of waiting tubes.
+- **Rudi can point you to it**: when many of your guests are families he suggests a park, and a new trophy, *Tube time*, counts a thousand laps.
 
 ### Added
 
