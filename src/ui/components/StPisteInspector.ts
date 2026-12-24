@@ -43,7 +43,7 @@ export class StPisteInspector extends StElement {
   private panel = document.createElement('div');
   protected css(): string {
     return ':host{position:absolute;right:8px;top:56px}.panel{flex-direction:column;align-items:stretch;min-width:230px;max-width:280px;display:none;gap:4px}'
-      + '.row{display:flex;gap:6px;align-items:center}.warn{color:#ff9a8a}.small{font-size:11px;opacity:.85}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #fff8}' + SHEET_PANEL_CSS;
+      + '.row{display:flex;gap:6px;align-items:center}.row button{flex:1 1 0;min-width:0;white-space:normal;min-height:44px}.row:has(input){gap:6px}.small,.warn{padding-left:2px}.warn{color:#ff9a8a}.small{font-size:11px;opacity:.85}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #fff8}' + SHEET_PANEL_CSS;
   }
   constructor() {
     super();
@@ -61,7 +61,7 @@ export class StPisteInspector extends StElement {
     const line = (t: string, cls = ''): HTMLElement => el('div', { textContent: t, className: cls });
     const dot = el('span', { className: 'dot', title: i.difficultyLabel });
     dot.style.background = mapDifficultyCss(i.difficultyColor);
-    const input = el('input', { type: 'text', value: i.name, maxLength: PISTE_NAME_MAX, title: 'Rename (Enter to save, empty = automatic name)' });
+    const input = el('input', { type: 'text', value: i.name, maxLength: PISTE_NAME_MAX, title: 'Rename (Enter or leaving the field saves, empty = automatic name)', placeholder: i.autoName });
     input.style.cssText = 'font-weight:700;min-width:0;flex:1';
     let committed = i.name;
     const commit = (): void => {
@@ -86,13 +86,13 @@ export class StPisteInspector extends StElement {
     if (a?.setClosed) {
       const row = el('div', { className: 'row' });
       const tog = el('button', { type: 'button', className: 'run-toggle', textContent: i.closedByPlayer ? 'Open this run' : 'Close this run' });
-      tog.style.minHeight = '32px';
+            tog.style.minHeight = '44px';
       tog.addEventListener('click', () => a.setClosed?.(!i.closedByPlayer));
       row.append(tog);
       if (a.setGroom) {
         const modes: Array<['auto' | 'first' | 'skip', string]> = [['auto', 'Groom: auto'], ['first', 'Groom first'], ['skip', 'No grooming']];
         const g = el('button', { type: 'button', className: 'run-groom', textContent: modes.find((m) => m[0] === (i.groomMode ?? 'auto'))![1], title: 'Cycle grooming order for this run' });
-        g.style.minHeight = '32px';
+                g.style.minHeight = '44px';
         g.addEventListener('click', () => a.setGroom?.(modes[(modes.findIndex((m) => m[0] === (i.groomMode ?? 'auto')) + 1) % modes.length]![0]));
         row.append(g);
       }

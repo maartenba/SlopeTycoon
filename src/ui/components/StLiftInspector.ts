@@ -92,7 +92,7 @@ export class StLiftInspector extends StElement {
     const line = (t: string, cls = ''): HTMLElement => el('div', { textContent: t, className: cls });
     const kids: HTMLElement[] = [el('strong', { textContent: i.name ?? d.name })];
     if (a?.rename && i.name) {
-      const input = el('input', { type: 'text', value: i.name, maxLength: LIFT_NAME_MAX, title: 'Rename (Enter to save, empty = automatic name)' });
+      const input = el('input', { type: 'text', value: i.name, maxLength: LIFT_NAME_MAX, title: 'Rename (Enter or leaving the field saves, empty = automatic name)', placeholder: 'Automatic name' });
       input.style.cssText = 'font-weight:700;min-width:0';
       let committed = i.name;
       const commit = (): void => {

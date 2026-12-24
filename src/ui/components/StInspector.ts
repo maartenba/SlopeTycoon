@@ -171,20 +171,27 @@ export class StInspector extends StElement {
     if (this.rotateMsg) { extra.push(line(`Cannot rotate: ${this.rotateMsg}`, 'bad')); this.rotateMsg = ''; }
     let title: HTMLElement = Object.assign(document.createElement('strong'), { textContent: t.name ?? d?.name ?? displayName(t.type) });
     if (this.onRename && t.name) {
+      // Rename field (UI polish P2-7): a pencil, the automatic name as placeholder, a helper line, a 'Saved' flash; commits on Enter / blur ('change').
+      const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:1px';
+      const rowEl = document.createElement('label'); rowEl.style.cssText = 'display:flex;align-items:center;gap:6px';
+      const pen = Object.assign(document.createElement('span'), { textContent: '✎', title: 'Rename' }); pen.style.cssText = 'opacity:.7;flex:none';
       const inp = document.createElement('input');
-      inp.type = 'text'; inp.value = t.name; inp.maxLength = 32; inp.title = 'Rename (Enter to save, empty = automatic name)'; inp.style.cssText = 'font-weight:700;min-width:0';
+      inp.type = 'text'; inp.value = t.name; inp.maxLength = 32; inp.placeholder = d?.name ?? displayName(t.type); inp.title = 'Rename (Enter or leaving the field saves, empty = automatic name)'; inp.style.cssText = 'font-weight:700;min-width:0;flex:1'; inp.dataset.role = 'rename'; inp.setAttribute('aria-label', 'Name');
+      const hint = Object.assign(document.createElement('div'), { className: 'small', textContent: 'Rename: empty = automatic name' }); hint.style.cssText = 'opacity:.65;font-size:var(--fs-sm)'; hint.dataset.role = 'rename-hint';
       inp.addEventListener('keydown', (ev) => ev.stopPropagation());
-      inp.addEventListener('change', () => this.onRename?.(t.id, inp.value));
-      title = inp;
+      inp.addEventListener('change', () => { this.onRename?.(t.id, inp.value); hint.textContent = '✓ Saved'; hint.style.color = '#8fe08f'; });
+      rowEl.append(pen, inp); wrap.append(rowEl, hint);
+      title = wrap;
     }
     this.body.replaceChildren(
       title,
-      line(t.active ? 'Status: active' : `Status: inactive — ${lowerFirst(t.reason ?? 'unknown')}`, t.active ? 'ok' : 'bad'),
-      ...(t.conditions ? [line(t.conditions.open ? 'Conditions: open' : (t.conditions.reason ?? 'Closed'), t.conditions.open ? 'ok' : 'bad')] : []),
+      // 'Status: active' + 'Conditions: open' + 'Open' said the same thing three times: one line while all is well (UI polish P3-7)
+      line(t.active ? (t.conditions?.open ? 'Status: active · open' : 'Status: active') : `Status: inactive — ${lowerFirst(t.reason ?? 'unknown')}`, t.active ? 'ok' : 'bad'),
+      ...(t.conditions && !t.conditions.open ? [line(t.conditions.reason ?? 'Closed', 'bad')] : []),
             ...schoolRows,
       ...opsRows,
-      ...(t.attraction ? this.attractionPanel(t.attraction, t.active) : []),
-      line(`Upkeep: ${formatMoney(d?.upkeep ?? 0)}/day`),
+      ...(t.attraction ? this.attractionPanel(t.attraction, t.active, t.conditions) : []),
+      ...(t.attraction ? [] : [line(`Upkeep: ${formatMoney(d?.upkeep ?? 0)}/day`)]), // an attraction's stats already list 'Upkeep incl. wages'
       ...(t.onFoot ? [line(`Supplied on foot: +${Math.round((REMOTE_SUPPLY_MULT - 1) * 100)}% upkeep`, 'small')] : []),
       line(`Refund: ${formatMoney(t.refund)}`),
       ...extra,
@@ -192,11 +199,14 @@ export class StInspector extends StElement {
     );
   }
 
-  private attractionPanel(a: AttractionInfo, active = true): HTMLElement[] {
+  private attractionPanel(a: AttractionInfo, active = true, cond?: { open: boolean; reason?: string | null }): HTMLElement[] {
     const line = (txt: string, cls = ''): HTMLElement => Object.assign(document.createElement('div'), { textContent: txt, className: cls });
     // An inactive building's reason is already the Status line: do not repeat it as a second (contradictable) verdict.
-    const stats = formatAttractionStats(a), skipFirst = !active && !a.open;
-    const out: HTMLElement[] = stats.map((t, i) => (skipFirst && i === 0 ? null : line(t, i === 0 ? (a.open ? 'ok' : 'bad') : ''))).filter((e): e is HTMLElement => !!e);
+    // The same goes for the generic 'Conditions' line: a closed reason printed there is not printed again (UI polish P1-9), and a plain 'Open' repeats the Status line.
+    const stats = formatAttractionStats(a);
+    const norm = (x: string): string => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+    const skipFirst = (!active && !a.open) || (!!cond && !cond.open && !!cond.reason && norm(cond.reason) === norm(stats[0] ?? '')) || (a.open && !!cond?.open);
+    const out: HTMLElement[] = stats.map((t, i) => (skipFirst && i === 0 ? null : a.maxPrice > 0 && t.startsWith('Price: ') ? null : line(t, i === 0 ? (a.open ? 'ok' : 'bad') : ''))).filter((e): e is HTMLElement => !!e);
     if (a.maxPrice > 0) {
       const row = document.createElement('label');
       const slider = document.createElement('input');
