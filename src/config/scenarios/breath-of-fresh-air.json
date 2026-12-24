@@ -1,0 +1,151 @@
+{
+  "id": "breath-of-fresh-air",
+  "name": "A Breath of Fresh Air",
+  "tagline": "The council wants clean power, a whole forest and the cars left at the station.",
+  "blurb": "The valley council signed the lease on one condition: clean power, a whole forest and cars left at the station. Eighteen months, two winters, to prove a ski resort can run mostly on sun, wind and water. The cows are watching.",
+  "stars": 4,
+  "mapSize": 128,
+  "seed": 66,
+  "preset": "balanced",
+  "startSeason": "autumn",
+  "startDay": 90,
+  "difficulty": "normal",
+  "startMoney": 160000,
+  "startLoan": false,
+  "unlocks": "all",
+  "starter": {
+    "buildings": [
+      "baseLodge",
+      "parking",
+      "toilets"
+    ],
+    "lift": {
+      "kind": "chair2",
+      "difficulty": 1
+    }
+  },
+  "modifiers": {},
+  "objectives": [
+    {
+      "id": "green",
+      "title": "Run 35 % on green power for three months",
+      "description": "Solar, wind, hydro or biomass: the share of the energy demand they covered, month after month (the grid takes at most 60 %).",
+      "fact": "greenShare",
+      "op": ">=",
+      "target": 35,
+      "weight": 25,
+      "mandatory": true,
+      "hold": 45
+    },
+    {
+      "id": "sustain",
+      "title": "Sustainability 85 for six months",
+      "description": "Energy per guest, forest and wildlife room in one score. Snow cannons and a cleared forest pull it down; your own power, the train and the Eco Centre push it up.",
+      "fact": "sustainability",
+      "op": ">=",
+      "target": 85,
+      "weight": 25,
+      "mandatory": true,
+      "hold": 90
+    },
+    {
+      "id": "forest",
+      "title": "Lose at most 5 % of the forest",
+      "description": "Felled trees count against you until you replant them.",
+      "fact": "forestLost",
+      "op": "<=",
+      "target": 5,
+      "weight": 15,
+      "mandatory": true
+    },
+    {
+      "id": "guests",
+      "title": "Welcome 3,700 guests",
+      "fact": "lifetimeGuests",
+      "op": ">=",
+      "target": 3700,
+      "weight": 20,
+      "mandatory": true
+    },
+    {
+      "id": "stars",
+      "title": "Hold 3.5 stars for 10 days",
+      "fact": "stars",
+      "op": ">=",
+      "target": 3.5,
+      "weight": 15,
+      "mandatory": true,
+      "hold": 10
+    },
+    {
+      "id": "green50",
+      "title": "Half your power green for two months",
+      "description": "50 % of the energy demand covered by your own generators, two closed months in a row.",
+      "fact": "greenShare",
+      "op": ">=",
+      "target": 50,
+      "weight": 30,
+      "hold": 30
+    },
+    {
+      "id": "rail",
+      "title": "20 % of arrivals by train",
+      "description": "Over the last 14 days: a Train Station on the rail end, a Shuttle Depot and the Come by Train campaign.",
+      "fact": "railShare",
+      "op": ">=",
+      "target": 20,
+      "weight": 30
+    },
+    {
+      "id": "cert",
+      "title": "Earn the carbon-neutral certificate",
+      "fact": "ecoCertified",
+      "op": ">=",
+      "target": 1,
+      "weight": 20
+    },
+    {
+      "id": "kinds",
+      "title": "Four kinds of generator",
+      "fact": "greenKinds",
+      "op": ">=",
+      "target": 4,
+      "weight": 15
+    },
+    {
+      "id": "profit",
+      "title": "Make $20,000 in a month",
+      "fact": "monthlyProfit",
+      "op": ">=",
+      "target": 20000,
+      "weight": 20
+    }
+  ],
+  "deadline": {
+    "months": 18
+  },
+  "medals": {
+    "bronze": {},
+    "silver": {
+      "minScore": 225
+    },
+    "gold": {
+      "objectives": [
+        "green50",
+        "rail"
+      ],
+      "minScore": 232
+    }
+  },
+  "failure": {
+    "bankrupt": true
+  },
+  "score": {
+    "speedBonus": 20,
+    "marginBonus": 20,
+    "margin": {
+      "fact": "sustainability",
+      "par": 98
+    }
+  }
+}

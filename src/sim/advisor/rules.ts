@@ -753,6 +753,11 @@ export const RULES: readonly Rule[] = [
   }),
   // ---- green energy (item F): the energy part is the weakest sustainability part and nothing renewable stands ----
   rule('energy.green', 1, (c) => {
+    // a scenario that asks for green power (A Breath of Fresh Air, 0.17.0) needs the tip from day one, before any energy is measured
+    if (c.sim.scenario?.active && c.sim.scenario.def.objectives.some((o) => o.fact === 'greenShare') && !c.sim.energy.hasRenewable()) {
+      const g = near(c, 'energy.green', 'solarArray', anchors(c.sim).lodge, 22);
+      return { id: 'energy.green', severity: 'info', ...TEXT.energyGreenGoal(), action: build('solarArray', g), target: siteTarget(g), panel: { drawer: 'buildings', item: 'solarArray' } };
+    }
     const p = c.sim.sustain.last();
     if (!p || p.raw.energyPerGuest < 0 || c.sim.energy.hasRenewable()) return null;
     if (p.energy > Math.min(p.trees, p.habitat)) return null; // trees or habitat is the weaker part: sustainability advice is about that

@@ -5,7 +5,7 @@
  */
 import type { StarterOptions } from './starterResort';
 import type { Bot } from './bot';
-import { afterWorkScript, freestyleScript, lakesideScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
+import { afterWorkScript, ecoScript, freestyleScript, lakesideScript, raceTownScript, rescueScript, wellnessScript } from './botScripts';
 
 /** [building type, max count at map size 64 / 128 / 256]. */
 export type Wish = readonly [string, readonly [number, number, number]];
@@ -103,6 +103,13 @@ const POLICIES: Record<string, BotPolicy> = {
     marketing: ['budget', 'families', 'brand'],
     wishes: [['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['shop', [1, 2, 3]], ['parking', [1, 2, 2]], ['rental', [1, 1, 2]], ['liftWorkshop', [1, 1, 1]]],
     script: afterWorkScript,
+  },
+  // 0.17.0: clean power, a whole forest, the train (docs/scenarios.md "A Breath of Fresh Air"): the script builds the generators, the station, the Eco Centre and more lifts; the generic list covers the rest
+  'breath-of-fresh-air': {
+    id: 'breath-of-fresh-air',
+    marketing: ['budget', 'families', 'brand'],
+    wishes: [['chalet', [2, 3, 4]], ['cafe', [1, 2, 3]], ['shop', [1, 2, 3]], ['parking', [1, 2, 2]], ['rental', [1, 1, 2]], ['lodge', [1, 2, 3]], ['liftWorkshop', [1, 1, 1]]],
+    script: ecoScript,
   },
 };
 

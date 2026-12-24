@@ -1,5 +1,5 @@
 /**
- * The twelve shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
+ * The thirteen shipped scenarios (M5.3 Task 15). Every JSON file is validated at import time (`assertScenario`): a typo fails the build / test run
  * at once. There is no user import of scenario files (decision D8). How to add one: docs/scenarios.md.
  */
 import type { GameConfig } from '../../game/difficulty';
@@ -16,11 +16,12 @@ import wellnessRetreat from './wellness-retreat.json';
 import secondChancePeak from './second-chance-peak.json';
 import lakesideSummer from './lakeside-summer.json';
 import afterWorkHill from './after-work-hill.json';
+import breathOfFreshAir from './breath-of-fresh-air.json';
 
 const RAW: ReadonlyArray<[string, unknown]> = [
   ['first-tracks', firstTracks], ['family-valley', familyValley], ['powder-dreams', powderDreams],
   ['summer-escape', summerEscape], ['freestyle-valley', freestyleValley], ['wellness-retreat', wellnessRetreat], ['after-work-hill', afterWorkHill],
-  ['safe-slopes', safeSlopes], ['race-town', raceTown], ['lakeside-summer', lakesideSummer], ['second-chance-peak', secondChancePeak], ['alpine-giant', alpineGiant],
+  ['safe-slopes', safeSlopes], ['race-town', raceTown], ['lakeside-summer', lakesideSummer], ['second-chance-peak', secondChancePeak], ['breath-of-fresh-air', breathOfFreshAir], ['alpine-giant', alpineGiant],
 ];
 
 /** In picker order, easy to hard by the `stars` of each definition (1, 2, 3 x4, 4 x3, 5); `tests/sim/scenario.test.ts` asserts the order. */

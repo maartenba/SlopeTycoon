@@ -5,7 +5,7 @@
  */
 import type { Bot } from './bot';
 import { placeBuilding } from '../sim/PlaceBuilding';
-import { Layer, interpolateStroke, sweepBrush } from '../world/Networks';
+import { Layer, NetKind, interpolateStroke, sweepBrush, type Rect } from '../world/Networks';
 import { buildStarterResort } from './starterResort';
 import { RACE_DAY } from '../config/race';
 import { PARK } from '../config/park';
@@ -276,5 +276,97 @@ export const afterWorkScript = {
     }
     // 5. the evening campaign when nobody knows yet
     if (!sim.marketing.blocker('budget') && money() > 14_000 + RESERVE && lit() > 0 && !s.failed.has('mk')) { sim.marketing.start('budget'); s.failed.add('mk'); }
+  },
+};
+
+/**
+ * A Breath of Fresh Air (0.17.0, docs/scenarios.md "A Breath of Fresh Air"): what an owner who promised the council clean power does, one step a day and only when the cash is there:
+ * the services first (a rating of 3.5 is a mandatory objective), then the generators in a mixed order until the green share is near the gold 50 %, the Train Station + Shuttle Depot + Come by
+ * Train, the recycling and nursery, the Eco Centre (policies and the audit through `Bot.ecoStep`), and more lifts. The bot never adds snow cannons (the control run does, `ecoControlCannons`).
+ */
+/** The Train Station beside the rail stub (the way `demoResort.trainStation` does it): a flat site a few tiles up the line from the tail, the rail extended to it, a footpath to the lodge; a site that cannot be wired up is taken back. */
+export function placeStation(bot: Bot): boolean {
+  const sim = bot.sim, n = sim.networks, lodge = sim.buildings.all().find((b) => b.type === 'baseLodge');
+  if (!lodge) return false;
+  let tail: { x: number; y: number } | null = null;
+  for (let i = 0; i < n.kind.length; i++) {
+    if (n.kind[i] !== NetKind.Rail) continue;
+    const x = i % sim.size, y = (i / sim.size) | 0;
+    if (!tail || Math.hypot(x - lodge.x, y - lodge.y) < Math.hypot(tail.x - lodge.x, tail.y - lodge.y)) tail = { x, y };
+  }
+  if (!tail) return false;
+  for (let k = 0; k < 12; k++) {
+    const ax = tail.x + ((k % 3) - 1) * 2, ay = tail.y - 3 - Math.floor(k / 3) * 2;
+    const o = placeBuilding(sim.env, sim.props, 'trainStation', ax, ay, 2, true, false);
+    if (!o.ok || !o.building) continue;
+    const b = o.building;
+    sim.refreshCoverage(b, o.changed.length > 0);
+    const ring: Rect = { x: b.x, y: b.y, w: b.w, h: b.h }, goal = new Set<number>();
+    for (let x = ring.x - 1; x <= ring.x + ring.w; x++) for (let y = ring.y - 1; y <= ring.y + ring.h; y++) if (n.inBounds(x, y)) goal.add(n.idxOf(x, y));
+    for (const t of n.route(NetKind.Rail, tail, tail, 0, (x, y) => goal.has(n.idxOf(x, y)))) n.build(NetKind.Rail, t.x, t.y);
+    bot.link(ring, 'path');
+    sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true);
+    if (n.serves('rail', ring) && n.serves('path', ring)) return true;
+    sim.buildings.remove(b.id); sim.buildings.reevaluate(); sim.refreshCoverage(undefined, true);
+  }
+  return false;
+}
+
+const ECO_SERVICES: ReadonlyArray<readonly [string, number]> = [['ticketOffice', 1.3], ['groomerGarage', 1.3], ['patrolHub', 1.3], ['firstAid', 1.3]];
+const ECO_POWER: readonly string[] = ['solarArray', 'smallHydro', 'windTurbine', 'solarArray', 'windTurbine', 'solarArray', 'solarPlant', 'windTurbine', 'solarArray', 'solarPlant', 'windTurbine', 'solarPlant'];
+/** The unconstrained (5M) bot also heats with biomass: the fourth kind of generator (gold needs a score the budget bot's plain mix does not reach). */
+const ECO_POWER_FREE: readonly string[] = [...ECO_POWER, 'biomassHeating'];
+export const ecoScript = {
+  daily(bot: Bot): void {
+    const sim = bot.sim, s = st(bot);
+    if (!sim.buildings.all().some((b) => b.type === 'baseLodge') || sim.lifts.all().length === 0) return;
+    if (!s.priced) { s.priced = true; sim.pricing.reset('dayPass'); }
+    const free = !bot.opt.respectBudget; // the 5M bot: the same play with one more generator kind (the starter lift is built by createSim, so there is no top-up to take)
+    const money = (): number => cash(bot);
+    const has = (t: string): boolean => sim.buildings.all().some((b) => b.type === t);
+    const tryBuild = (type: string, mult: number): boolean => {
+      if (s.failed.has(type)) return false;
+      if (money() < BUILDINGS[type]!.cost * mult + RESERVE) return true; // wait for the cash: keep the order
+      if (!bot.place(type)) s.failed.add(type);
+      return true;
+    };
+    // 1. services
+    for (const [type, mult] of ECO_SERVICES) { if (has(type) || s.failed.has(type)) continue; tryBuild(type, mult); return; }
+    // 2. generators: the next in the mix, while last month's green share is under the target
+    const gs = sim.scenario?.state('green')?.value ?? 0;
+    // `stage` = how many of the mix were tried (a kind without a site is skipped, not retried)
+    if (s.stage < (free ? ECO_POWER_FREE.length : ECO_POWER.length) && gs < 56 && (s.stage < 2 || has('lodge') || bot.count('chalet') > 0)) {
+      const type = (free ? ECO_POWER_FREE : ECO_POWER)[s.stage]!;
+      if (money() >= BUILDINGS[type]!.cost * 1.3 + RESERVE) { bot.place(type); s.stage++; }
+      return;
+    }
+    // 3. the train
+    if (!has('trainStation') && !s.failed.has('trainStation') && sim.networks.railEntry) {
+      if (money() >= BUILDINGS.trainStation!.cost * 1.3 + RESERVE && !placeStation(bot)) s.failed.add('trainStation');
+      return;
+    }
+    if (has('trainStation') && !has('shuttleDepot') && !s.failed.has('shuttleDepot')) {
+      if (money() >= BUILDINGS.shuttleDepot!.cost * 1.3 + RESERVE) {
+        if (!bot.place('shuttleDepot')) s.failed.add('shuttleDepot');
+        else { const d = sim.buildings.all().find((b) => b.type === 'shuttleDepot'); if (d && !d.active) { sim.buildings.remove(d.id); s.failed.add('shuttleDepot'); } }
+      }
+      return;
+    }
+    if (has('trainStation') && !sim.marketing.blocker('train') && money() > 8_000 + RESERVE) sim.marketing.start('train');
+    // 4. recycling, nursery, the Eco Centre (its policies and the audit: Bot.ecoStep)
+    for (const type of ['recyclingCentre', 'treeNursery', 'ecoCentre']) { if (has(type) || s.failed.has(type)) continue; tryBuild(type, 1.3); return; }
+    if (sim.buildings.all().some((b) => b.type === 'ecoCentre' && b.active)) {
+      bot.ecoStep(RESERVE);
+    }
+    // 5. more lifts: a chairlift with a piste when the cash is there (4,000 guests need a bigger mountain)
+    const lifts = sim.lifts.all().length;
+    if (lifts < 3 && !s.failed.has('lift') && has('trainStation') && money() > (lifts === 1 ? 30_000 : 50_000) + RESERVE) {
+      const cash0 = sim.game.money, top = 5_000_000;
+      sim.game.money = top;
+      const rep = buildStarterResort(sim, { funds: top, lifts: 1, liftKinds: ['chair2'], pisteDifficulties: [lifts === 1 ? 1 : 2], skipCore: true });
+      const spent = top - sim.game.money;
+      sim.game.money = cash0 - spent;
+      if (rep.lifts.length === 0) { s.failed.add('lift'); sim.game.money = cash0; } else sim.tick(1);
+    }
   },
 };

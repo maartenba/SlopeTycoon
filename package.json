@@ -115,6 +115,7 @@
     "weather:sanity": "vite-node scripts/weather-sanity.ts",
     "night:sanity": "vite-node scripts/night-sanity.ts",
     "nightscen:sanity": "vite-node scripts/night-scenario-sanity.ts",
+    "ecoscen:sanity": "vite-node scripts/eco-scenario-sanity.ts",
     "spa:sanity": "vite-node scripts/spa-sanity.ts",
     "tubing:sanity": "vite-node scripts/tubing-sanity.ts",
     "medical:sanity": "vite-node scripts/medical-sanity.ts",

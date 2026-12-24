@@ -9,7 +9,7 @@ import { SCENARIOS, scenarioSimOptions } from '../../src/config/scenarios';
 import { deadlineDays } from '../../src/sim/scenario/ScenarioDef';
 
 const args = process.argv.slice(2), ids = args.filter((a) => !a.startsWith('--')), budget = !args.includes('--budget=0');
-for (const def0 of SCENARIOS.filter((s) => (ids.length ? ids.includes(s.id) : ['race-town', 'freestyle-valley', 'wellness-retreat', 'lakeside-summer', 'after-work-hill'].includes(s.id)))) {
+for (const def0 of SCENARIOS.filter((s) => (ids.length ? ids.includes(s.id) : ['race-town', 'freestyle-valley', 'wellness-retreat', 'lakeside-summer', 'after-work-hill', 'breath-of-fresh-air'].includes(s.id)))) {
   if (process.env.SEED) def0.seed = Number(process.env.SEED); // try another seed without editing the JSON
   const def = def0;
   const sim = createSim({ ...scenarioSimOptions(def), now: () => 0 }), start = sim.game.money;

@@ -267,7 +267,7 @@ export class Bot {
   }
 
   /** Eco programme: a solar array first (renewables for the certificate), then the Eco Centre, then every policy, then the audit. One step a month. */
-  private ecoStep(reserve: number): void {
+  ecoStep(reserve: number): void {
     const sim = this.sim, cash = sim.game.money;
     const centre = sim.buildings.all().find((b) => b.type === 'ecoCentre');
     if (!centre) {
