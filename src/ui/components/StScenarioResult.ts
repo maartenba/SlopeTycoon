@@ -62,7 +62,7 @@ h4{margin:2px 0 0;font-size:11px;letter-spacing:.6px;text-transform:uppercase;co
     const won = r.result === 'won';
     this.dlg.setTitle(won ? `${name}: complete` : `${name}: failed`, won ? '🏆' : '🏁');
     const hero = el('div', `hero ${won ? 'won' : 'lost'}`);
-    const m = el('div', `m ${r.medal}`); m.dataset.medal = r.medal; m.innerHTML = medalSvg(MEDAL_TIER[r.medal], 64);
+    const m = el('div', `m ${r.medal}`); m.dataset.medal = r.medal; if (won) m.innerHTML = medalSvg(MEDAL_TIER[r.medal], 64); else { m.textContent = '\u{1F3C1}'; m.style.cssText = 'font-size:44px;line-height:64px;width:64px;text-align:center;opacity:.85'; } // a lost run shows a flag, not an empty medal disc (UI polish gap audit)
     const tx = el('div'); tx.append(el('h3', '', won ? `${MEDAL_LABEL[r.medal]} medal` : 'Not this time'), el('p', '', r.reason));
     hero.append(m, tx);
 

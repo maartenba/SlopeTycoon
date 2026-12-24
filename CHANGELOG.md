@@ -18,6 +18,7 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 
+- **UI polish pass** (audit of every screen, `.weave/plans/ui-polish.md`): the title-screen caption no longer covers modal buttons and the menu; a tall inspector scrolls above the News button; the phone money is no longer clipped; the lifts drawer's bike badge no longer hides the price; Marketing, Finance, Operations and Pricing sheets use the phone width (close button in the title row); bankruptcy, "leave without saving" and save rename use styled dialogs (rename asks for a name); one tab style; inspectors no longer repeat the closed reason; the Level panel names every unlock ("Snow park") and says "1 month"; Statistics axis labels no longer repeat; the placement error tip is split into short lines; Settings uses one label / slider / value grid; the Load dialog has a Close button and an empty-state hint.
 - Building signs drew only the lower-left quarter of their canvas (`PartBuilder.sign` UVs); the Snow Tubing Park sign is now a 1.3 x 0.65 double-faced board on the booth roof.
 
 ### Changed

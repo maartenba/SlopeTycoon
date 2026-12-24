@@ -75,7 +75,8 @@ export class StLiftInspector extends StElement {
   private panel = document.createElement('div');
   protected css(): string {
     return ':host{position:absolute;right:8px;top:56px}.panel{flex-direction:column;align-items:stretch;min-width:230px;max-width:280px;display:none;gap:4px;max-height:max(220px,calc(100vh - 370px));overflow:auto}'
-      + '.panel>*{flex-shrink:0}.bar{height:8px;background:#222;border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.warn{color:#ff9a8a}.small{font-size:11px;opacity:.85}' + SHEET_PANEL_CSS;
+      + '.panel>*{flex-shrink:0}.bar{height:8px;background:#222;border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.warn{color:#ff9a8a}.small{font-size:11px;opacity:.85}'
+      + 'label:has(>input[type=range]),label:has(>st-select){display:grid;grid-template-columns:76px minmax(0,1fr) auto;column-gap:8px;align-items:center}label:has(>st-select)>st-select{grid-column:2 / 4}' + SHEET_PANEL_CSS;
   }
   constructor() {
     super();

@@ -79,6 +79,9 @@ export class StPricing extends StElement {
       const lab = el('label', 'muted'), box = el('input'); box.type = 'checkbox'; box.checked = r.free;
       box.addEventListener('change', () => { a.setFree(r.key, box.checked); this.refresh(); });
       lab.append(box, 'free'); tail.appendChild(lab);
+    } else {
+      // keep the column: a row without a 'free' option is as wide as one with it, so the sliders line up (UI polish P3-6)
+      const ph = el('label', 'muted'), pb = el('input'); pb.type = 'checkbox'; pb.tabIndex = -1; ph.append(pb, 'free'); ph.style.visibility = 'hidden'; ph.setAttribute('aria-hidden', 'true'); tail.appendChild(ph);
     }
     const name = el('span', '', r.label); name.title = `default ${formatPrice(r.def, r.percent)} · today ${formatPrice(r.effective, r.percent)}${rev != null ? ` · revenue to date $${Math.round(rev)}` : ''}`;
     const g = el('div'); g.append(gauge, info);

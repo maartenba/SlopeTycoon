@@ -43,10 +43,10 @@ export class StTrophies extends StElement {
 .head svg{flex:none;max-width:100%;height:auto}.sum{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sum .big{font:400 calc(var(--fs-lg) * 1.35)/1.1 var(--font-display);color:var(--c-accent-text);letter-spacing:.3px}.sum .sub{color:#9fb4cc;font-size:var(--fs-sm)}
 .bar{height:6px;border-radius:3px;background:#122030;overflow:hidden;margin-top:4px;width:min(260px,60vw)}.bar i{display:block;height:100%;background:#e0b84a}
-.meds{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.med{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:12px;background:#1c2838;border:1px solid #2f4057;font-size:12px;color:#cfe0f5}.med.none{opacity:.5}.med svg{display:block}
+.meds{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.med{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:12px;background:#1c2838;border:1px solid #2f4057;font-size:12px;color:#cfe0f5}.med.none{opacity:.78}.med svg{display:block}
 .filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.filters .sp{flex:1}
 .seg{display:inline-flex;gap:2px;padding:2px;background:#122030;border-radius:8px}.seg button{padding:3px 10px;border-radius:6px;font-size:12.5px;background:transparent;border:0;color:#b9c6d8;cursor:pointer}.seg button.on{background:#2f4057;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
 .card{display:flex;gap:10px;min-width:0;padding:9px 10px;background:#1c2838;border:1px solid #2f4057;border-radius:var(--r-md);position:relative}
 .card.lock{opacity:.72}.card.t3.got{border-color:#a88a3c;box-shadow:inset 0 0 0 1px rgba(224,184,74,.25)}
 .ico{flex:0 0 38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#122030;border:2px solid #4a5c74;color:#7f93ab}

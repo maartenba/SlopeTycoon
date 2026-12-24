@@ -236,3 +236,11 @@ Widths 360 / 390 / 412 (inner heights 696 / 714 / 811). Sizes in CSS px. Gaps 8 
 ## 0.14.1 audit of the 0.12-0.14 UI
 
 `mobile-audit2` gained boot kinds `rescue` (Second Chance Peak) and `summer` (Lakeside Summer) and eight states: `scenario-rescue`, `rescue-goals-open`, `rescue-rudi`, `scenario-summer`, `summer-goals-open`, `summer-rudi`, `medical-inspector` (a Medical Centre placed beside a Patrol Hub and selected) and `lift-inspector` (the old chair of the rescue resort, opened by a tap: the lift inspector with the Evening select). Result with `--overlaps 400 --thresholds 1` over 412 / 360 / 390 / moto-g7 / landscape: the full run of the old states exits 0; the new states have **0 overlaps >= 400 px² and 0 taps under 44 px** on all five profiles, map visible at 360x696: scenario cards 72-79 %, Rudi open 68 %, Medical Centre inspector 69 %, lift inspector 69 % (landscape 46-62 %, the card states are the lowest at 46 %, still under no threshold: thresholds apply at 360x696). The one overlap the first run reported (a faded level-up toast behind the Medical Centre sheet) came from the state's own set-up (`setLevel(6)` raises a toast) and is cleared in the state. Nothing in the UI needed a fix.
+
+## 2026-12-24 polish pass
+
+- The Finance / Operations / Pricing / Marketing sheets and Rudi's advice put their close button in the **sheet title row** (`<st-sheet closable>`, event `sheet-close`) and open at a taller peek (256 px, `SHEET_PEEK_PLAIN`); landscape side sheets keep the in-drawer close.
+- Marketing's two columns stack on phones; the calendar strip is 9 px.
+- The rating delta chip is hidden on phones (the money was cut to "$174,..."); the money is `flex:none`.
+- The title town caption is hidden under 520 px / 520 px high; the landscape main menu is two columns.
+- The "Paused" pill is the icon only; Install is an icon.

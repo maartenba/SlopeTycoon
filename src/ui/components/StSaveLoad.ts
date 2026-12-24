@@ -158,7 +158,10 @@ export class StSaveLoad extends StElement {
 
   private async ask(msg: string): Promise<boolean> {
     if (this.api?.confirm) return await this.api.confirm(msg);
-    return confirmDialog((this.parentElement as HTMLElement | null) ?? document.body, { title: 'Please confirm', message: msg, danger: /delete|overwrite|lost/i.test(msg) });
+    // the confirm button names the action (UI polish gap audit: a generic 'OK' on 'Delete save?')
+    const verb = /^delete/i.test(msg) ? 'Delete' : /^overwrite/i.test(msg) ? 'Overwrite' : /^load/i.test(msg) ? 'Load' : 'OK';
+    const title = verb === 'Delete' ? 'Delete save?' : verb === 'Overwrite' ? 'Overwrite save?' : verb === 'Load' ? 'Load save?' : 'Please confirm';
+    return confirmDialog((this.parentElement as HTMLElement | null) ?? document.body, { title, message: msg, confirm: verb, danger: /delete|overwrite|lost/i.test(msg) });
   }
 
   /** Styled rename dialog (replaces window.prompt): a name is required, an empty one shows a notice and keeps the dialog open. */

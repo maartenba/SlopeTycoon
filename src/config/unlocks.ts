@@ -118,7 +118,7 @@ export const unlocksAt = (level: number): UnlockDef[] => UNLOCKS.filter((u) => u
 export function unlockName(kind: UnlockKind, id: string): string {
   if (kind === 'building') return BUILDINGS[id]?.name ?? id;
   if (kind === 'lift') return LIFTS[id as LiftKind]?.name ?? id;
-  if (kind === 'landscape') return id === 'pond' ? 'Ponds & lakes (Landscape)' : id === 'river' ? 'Rivers & springs (Landscape)' : id === 'suspension' ? 'Suspension footbridges (Paths & trails)' : id === 'backcountry' ? 'Backcountry routes (Pistes & trails)' : id === 'snowPark' ? 'Snow park (Pistes & trails)' : id;
+  if (kind === 'landscape') return id === 'pond' ? 'Ponds & lakes (Landscape)' : id === 'river' ? 'Rivers & springs (Landscape)' : id === 'suspension' ? 'Suspension footbridges (Paths & Roads)' : id === 'backcountry' ? 'Backcountry routes (Pistes & Trails)' : id === 'snowPark' ? 'Snow park (Pistes & Trails)' : id;
   return CAMPAIGNS.find((c) => c.id === id)?.name ?? id;
 }
 export const unlockIcon = (kind: UnlockKind, id: string): string => (kind === 'campaign' ? CAMPAIGNS.find((c) => c.id === id)?.icon ?? '📣' : kind === 'lift' ? '🚡' : kind === 'landscape' ? '💧' : '🏗️');

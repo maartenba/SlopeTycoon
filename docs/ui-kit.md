@@ -59,3 +59,19 @@ Buildings, Lifts, Pistes, Terrain, Landscape and View share one drawer layout in
 
 ## Bottom sheet (`st-sheet`, M7.5)
 `<st-sheet label="..." key="..." peek-h="132">content</st-sheet>` (`src/ui/components/StSheet.ts`, `tests/ui-dom/sheet.test.ts`): a bottom sheet on phones (a side sheet on landscape phones) with `peek` / `half` / `full` snaps, a 44 px grabber, touch + pointer drag with fling and snap (`resolveSnap`), scroll chaining with its content, keyboard (arrows cycle, Home / End, Escape collapses), ARIA (`role=dialog`, `aria-expanded` on the handle), a snap remembered per `key` in `localStorage['slope.sheet.<key>']`, safe-area insets, no animation under reduced motion. Where `media` does not match (desktop, tablets) it is a pure passthrough (`display: contents`). It is a fixed layer inside its own shadow root and its host never takes pointer events. Wrap a panel with `sheetFor(panel, label, key, peekH, watch)` and append `SHEET_PANEL_CSS`. Details, breakpoints and the checklist for a new panel: `docs/mobile-ui.md`.
+
+## UI polish pass (2026-12-24, `.weave/plans/ui-polish.md`)
+
+A full audit of the screens (47 findings) and the fixes, batch by batch. What changed for the kit and for new UI:
+
+- **No native dialogs.** `window.confirm / prompt / alert` are gone (bankruptcy, "leave without saving", save rename). Use `confirmDialog` (`StModal`) or a `showModal` with an input; a **required** field shows a `role=alert` notice and keeps the dialog open (save rename: `[data-role=required-note]`). `tests/ui/noNativeSelect.test.ts` greps `src/ui/components` and `src/main.ts` for native dialogs.
+- **One tab style**: `button.tab` inside `.tabs` (Save / Load, Finance, Operations, Pricing, Photo, New game); min 30 px, 44 px on touch.
+- **Phone sheets** can show a close button in the sheet's title row: `<st-sheet closable>` fires `sheet-close` (Finance, Operations, Pricing, Marketing, Rudi); the drawer's own header row is hidden in a bottom sheet, so no title / close row is wasted.
+- **Right column** (`#right-col`) scrolls (`max-height: 100% - 148 px`) so a tall inspector never runs under the News button; News is 260 px like the cards. The town caption sits below `#ui` (z 21) and is hidden on touch.
+- **Inspectors**: a closed reason is printed once, `Status: active · open` is one line, the rename field has a pencil, the automatic name as placeholder, a helper line and a `Saved` flash.
+- Drawer rails keep a 30 px gutter for the scroll arrows (desktop), drawers are 97 % opaque, the lifts' bike badge sits top-left.
+- Not changed on purpose: the tutorial bubble stays 214 px tall (a test pins it so the layout never jumps), `:focus-visible` already only rings keyboard focus (the harness screenshots show a ring because there was no pointer interaction).
+
+### Desktop re-baseline (deliberate)
+
+`npm run desktop:diff` pixels **changed on purpose** in this pass: the drawers are opaque, the News card is 260 px wide, the drawer rails have the arrow gutter, the tab style is shared, the Settings dialog is wide with one label / slider / value grid, the Help key column is a fixed grid, the lifts' bike badge moved. The diff was listed shot by shot, every diff confirmed as an intended fix, then the baseline re-taken once (`.weave/desktop/pol2-after`). The next phone / desktop work compares against that baseline.
