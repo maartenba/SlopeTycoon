@@ -23,10 +23,20 @@ export class GhostTip {
     this.el.replaceChildren();
     const lines = t.lines ?? [{ kind: t.blocked ? 'error' : 'info', text: t.text } as const];
     for (const l of lines) {
-      const d = document.createElement('div');
-      d.textContent = l.kind === 'error' ? `\u2716 ${l.text}` : l.kind === 'warn' ? `\u26a0 ${l.text}` : l.text;
-      d.style.color = COLORS[l.kind];
-      this.el.appendChild(d);
+      // UI polish P2-19: the reason, its hint and the profile stats are separate short lines; the text is light, only the icon carries the red / amber
+      let text = l.text, stats = '';
+      const m = /\s*\[([^\]]+)\]\s*$/.exec(text);
+      if (m) { stats = m[1]!; text = text.slice(0, m.index); }
+      const parts = text.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((x) => x.trim());
+      parts.forEach((part, i) => {
+        const d = document.createElement('div');
+        if (i === 0 && (l.kind === 'error' || l.kind === 'warn')) {
+          const ic = document.createElement('span'); ic.textContent = l.kind === 'error' ? '\u2716 ' : '\u26a0 '; ic.style.color = COLORS[l.kind]; ic.style.fontWeight = '800';
+          d.append(ic, document.createTextNode(part)); d.style.color = '#f4f6f8'; d.style.fontWeight = '700';
+        } else { d.textContent = part; d.style.color = l.kind === 'error' || l.kind === 'warn' ? '#cfd8dc' : COLORS[l.kind]; }
+        this.el.appendChild(d);
+      });
+      if (stats) { const d = document.createElement('div'); d.textContent = stats; d.style.cssText = 'color:#9fb4cc;font-size:11px;margin-top:1px'; this.el.appendChild(d); }
     }
     this.el.style.display = 'block';
     const pad = 16, w = this.el.offsetWidth, h = this.el.offsetHeight;

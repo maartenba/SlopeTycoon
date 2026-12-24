@@ -32,17 +32,17 @@ export class StScenarioCard extends StElement {
 
   protected css(): string {
     return `:host{display:block;box-sizing:border-box;width:100%;max-width:260px}
-.panel{box-sizing:border-box;width:100%;flex-direction:column;align-items:stretch;gap:3px;padding:4px 8px 6px;font-size:calc(12px * var(--ui-scale, 1));max-height:140px}
+.panel{box-sizing:border-box;width:100%;flex-direction:column;align-items:stretch;gap:3px;padding:4px 8px 6px;font-size:calc(12px * var(--ui-scale, 1));max-height:176px}
 button.head{flex:0 0 auto;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;background:transparent;border:0;padding:2px 0;font-weight:700;color:#fff;text-align:left;min-width:0}
 button.head:hover:not(:disabled){background:transparent;border:0}
 .head .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-weight:400;letter-spacing:.3px;color:var(--c-accent-text)}
 .head .n{flex:0 0 auto;color:#9fb4cc;font-size:11px;font-weight:600}.head .c{flex:0 0 auto;color:#9fb4cc;font-size:10px}
 .sub{flex:0 0 auto;font-size:11px;color:#c9dcf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list{display:flex;flex-direction:column;gap:3px;overflow-y:auto;flex:1 1 auto;min-height:0;max-height:88px;padding-right:2px}
+.list{display:flex;flex-direction:column;gap:3px;overflow-y:auto;flex:1 1 auto;min-height:0;max-height:124px;padding-right:2px}
 .o{display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:1px;align-items:center}
-.o .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:11.5px}
+.o .name{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600;font-size:11.5px;line-height:1.2}
 .o .val{color:#9fb4cc;font-size:10.5px;white-space:nowrap}
-.o .bar{grid-column:1 / 3;height:4px;background:#34485f;border-radius:2px;overflow:hidden}
+.o .bar{grid-column:1 / 3;height:5px;background:#4a6180;border-radius:2px;overflow:hidden}
 .o .bar>i{display:block;height:100%;background:#4caf50;border-radius:2px}
 .o.opt .name{font-weight:500;color:#cfe0f5}.o.opt .bar>i{background:#5b9bd5}
 .o.met .name{color:#7fd68a}.o.failed .name{color:#ff9a8a;text-decoration:line-through}.o.failed .bar>i{background:#c0524a}

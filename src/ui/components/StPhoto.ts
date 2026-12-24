@@ -85,14 +85,14 @@ export class StPhoto extends StElement {
 .fr.alpine::after{content:'';position:absolute;left:calc(var(--m) * .05);bottom:0;width:calc(var(--m) * .2);height:calc(var(--m) * .075);background:#1f3a5c;border:calc(var(--m) * .004) solid #f4f0e4;box-sizing:border-box}
 .fr.noir{border:solid #0c0c0e;border-width:calc(var(--m) * .05);box-shadow:inset 0 0 0 calc(var(--m) * .004) #d8d8d4}
 .fr.gold{border:solid #d9a521;border-width:calc(var(--m) * .024);box-shadow:inset 0 0 0 calc(var(--m) * .004) #fff1b8}
-button.locked{opacity:.45;cursor:not-allowed}
+button.locked{opacity:.55;cursor:not-allowed}button.locked::before{content:'\\1F512  ';font-size:10px}
 .fr.film{background:linear-gradient(#101012,#101012) top/100% 10% no-repeat,linear-gradient(#101012,#101012) bottom/100% 10% no-repeat}
 .card{position:fixed;left:12px;top:12px;width:286px;max-height:calc(100vh - 24px);box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:6px;pointer-events:auto;padding:8px 10px;overflow:hidden}
 .hd{display:flex;align-items:center;gap:8px}.hd .t{flex:1;font-family:var(--font-display);color:var(--c-accent-text);letter-spacing:.3px;font-size:var(--fs-lg)}
 .body{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
 .row{display:flex;flex-direction:column;gap:3px}.row>label,.row>.lbl{display:flex;justify-content:space-between;gap:6px;font-weight:700;color:#cfe0f5;font-size:var(--fs-sm)}
 .row output{color:#fff;font-variant-numeric:tabular-nums}
-.seg{display:flex;flex-wrap:wrap;gap:3px}.seg button{padding:2px 7px;font-size:var(--fs-sm)}
+.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}.seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg button{padding:2px 7px;font-size:var(--fs-sm)}
 .chk{display:flex;align-items:center;gap:7px;font-size:var(--fs-sm);font-weight:600}
 input[type=range]{width:100%;box-sizing:border-box}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{flex:1 1 auto}

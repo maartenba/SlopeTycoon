@@ -85,6 +85,7 @@ th,td{text-align:right;padding:2px 6px;border-bottom:1px solid #2a394e;white-spa
     this.frame = statsFrame(h, this.range);
     if (!this.frame) { const e = el('div', 'empty', 'Nothing recorded yet. Statistics fill in at the end of each in-game day.'); e.dataset.empty = '1'; body.append(e); return; }
     const f = this.frame, grid = el('div', 'grid');
+    if (f.points.length < 2) { const n = el('div', 'empty', 'Not enough data yet: the charts need at least two recorded days.'); n.dataset.notEnough = '1'; n.style.padding = '8px 0'; body.append(n); }
     const num = (v: number): string => Math.round(v).toLocaleString('en-US');
     const lastOf = (a: number[]): number => a[a.length - 1] ?? 0;
     const per = this.perLabel(f);
@@ -232,12 +233,17 @@ function drawChart(canvas: HTMLCanvasElement, f: StatsFrame, o: ChartOpts): void
   const y = (v: number): number => B - ((v - ax.min) / (ax.max - ax.min || 1)) * (B - T);
   const slot = (R - L) / n, x = (i: number): number => L + slot * (i + 0.5);
   ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'middle';
-  for (let v = ax.min; v <= ax.max + ax.step / 2; v += ax.step) {
+  const ticks: number[] = [];
+  for (let v = ax.min; v <= ax.max + ax.step / 2; v += ax.step) ticks.push(v);
+  const fmt = o.fmtY ?? ((q: number): string => String(Math.round(q * 10) / 10));
+  let labels = ticks.map(fmt);
+  if (new Set(labels).size < labels.length) labels = ticks.map((q) => Math.round(q).toLocaleString('en-US')); // a narrow range: '172k' x4 becomes the full numbers (UI polish P2-9)
+  ticks.forEach((v, ti) => {
     const yy = Math.round(y(v)) + 0.5;
     ctx.strokeStyle = 'rgba(159,180,204,.16)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(R, yy); ctx.stroke();
-    ctx.fillStyle = '#9fb4cc'; ctx.textAlign = 'right'; ctx.fillText((o.fmtY ?? ((q: number) => String(Math.round(q * 10) / 10)))(v), L - 5, yy);
+    ctx.fillStyle = '#9fb4cc'; ctx.textAlign = 'right'; ctx.fillText(labels[ti]!, L - 5, yy);
     if (o.right) { ctx.textAlign = 'left'; ctx.fillText(o.right(v), R + 5, yy); }
-  }
+  });
   // x labels: first / middle / last bucket
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#9fb4cc';
   for (const [i, al] of [[0, 'left'], [Math.floor((n - 1) / 2), 'center'], [n - 1, 'right']] as Array<[number, CanvasTextAlign]>) {

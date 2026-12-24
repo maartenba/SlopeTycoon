@@ -60,7 +60,7 @@ export function criteriaFor(d: LevelDef, i: Pick<ProgressInputs, 'stars' | 'gues
   if (d.stars > 0) add('stars', `${d.stars}\u2605 rating`, i.stars(), d.stars);
   if (d.guests > 0) add('guests', `${fmt(d.guests)} guests in total`, i.guests(), d.guests);
   if (d.peakDay > 0) add('peakDay', `${fmt(d.peakDay)} guests in one day`, i.peakDay(), d.peakDay);
-  if (d.profitMonths > 0) add('profitMonths', `${d.profitMonths} months in profit`, i.profitMonths(), d.profitMonths);
+  if (d.profitMonths > 0) add('profitMonths', `${d.profitMonths} month${d.profitMonths === 1 ? '' : 's'} in profit`, i.profitMonths(), d.profitMonths);
   if (d.chapters > 0) add('chapters', `${d.chapters} goal chapter${d.chapters === 1 ? '' : 's'} done`, i.chapters(), d.chapters);
   if (d.annualProfit > 0) add('annualProfit', `${money(d.annualProfit)} profit over 12 months`, i.annualProfit(), d.annualProfit);
   return out;
