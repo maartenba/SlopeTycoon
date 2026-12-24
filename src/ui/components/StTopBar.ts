@@ -119,7 +119,7 @@ export class StTopBar extends StElement {
       ...(api.continueLast ? [(this.contBtn = Object.assign(btn('▶ Continue', 'Load your most recent save', () => api.continueLast?.()), { hidden: true }))] : []),
       ...(api.settings ? [btn('⚙', 'Sound & settings (M mutes)', () => api.settings?.())] : []),
       btn('?', 'Keyboard shortcuts (? or H)', () => api.help()),
-      (this.installBtn = Object.assign(btn('⤓ Install', 'Install Slope Tycoon as an app (works offline)', () => this.pendingInstall?.()), { hidden: !this.pendingInstall })),
+      (this.installBtn = Object.assign(Object.assign(btn('⤓', 'Install Slope Tycoon as an app (works offline)', () => this.pendingInstall?.()), { ariaLabel: 'Install app' }), { hidden: !this.pendingInstall })),
       (this.offlinePill = Object.assign(document.createElement('span'), { className: 'offline-pill', textContent: 'Offline', title: 'No network: the game keeps working from the local cache', hidden: !this.pendingOffline })),
     );
     // Phones: the overflow button opens one menu with everything that is not in the top row (nothing is removed; desktop never shows it). Buttons here are separate instances with the same handlers.

@@ -111,7 +111,7 @@ export class StSpeedControl extends StElement {
     this.skipBtn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' && this.menuEl.hidden) { e.preventDefault(); this.openMenu(); } });
     this.menuEl.className = 'menu'; this.menuEl.setAttribute('role', 'menu'); this.menuEl.setAttribute('aria-label', 'Skip to'); this.menuEl.hidden = true;
     this.menuEl.addEventListener('keydown', (e) => this.menuKey(e));
-    this.holdEl.className = 'hold'; this.holdEl.hidden = true; this.holdEl.textContent = '⏸ Paused'; this.holdEl.dataset.role = 'dialog-pause';
+    /* an icon, not the word: the date text is never truncated by the pill (UI polish P2-4) */ this.holdEl.className = 'hold'; this.holdEl.hidden = true; this.holdEl.textContent = '⏸'; this.holdEl.setAttribute('aria-label', 'Paused'); this.holdEl.dataset.role = 'dialog-pause';
     this.holdEl.title = 'The game is paused while a dialog (Settings, Help, Save & load…) is open; it resumes when you close it.';
     this.holdEl.setAttribute('role', 'status');
     btns.append(sp, this.nightBtn, this.skipBtn);

@@ -38,6 +38,7 @@ export class StRating extends StElement {
 .row{display:grid;grid-template-columns:100px 1fr 28px;gap:6px;align-items:center;font-size:11px}.t{height:7px;background:#233044;border-radius:4px;overflow:hidden}.f{height:100%;background:#4caf50}.tip{color:#ffd070;font-size:11px;display:flex;align-items:flex-start;gap:4px;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.tip svg{flex:none;margin-top:1px}
 .chip[hidden]{display:none}.chip{font-size:10px;font-weight:700;padding:0 4px;border-radius:7px;background:rgba(28,42,56,.7);margin-left:2px;opacity:0;transition:opacity .6s ease}.chip.up{color:#a8dca0}.chip.down{color:#e6a39a}.chip.on{opacity:.95}
 svg.fade{animation:starfade .7s ease-out}@media (max-width:520px),(max-height:520px){span.l{min-height:44px;min-width:44px;justify-content:center}}@media (max-width:400px){.sm{display:none!important}}@keyframes starfade{from{opacity:.35}to{opacity:1}}
+@media (max-width:520px),(max-height:520px){.chip{display:none}} /* phones: the money stays whole, the delta chip waits */
 @media (prefers-reduced-motion:reduce){.chip{transition:none}svg.fade{animation:none}}`;
   }
 
