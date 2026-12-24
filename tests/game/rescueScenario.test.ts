@@ -90,7 +90,7 @@ describe('Second Chance Peak: rules', () => {
     const r = sim.scenario!;
     sim.tick(240 * 3);
     const before = r.serialize();
-    expect(before.v).toBe(4);
+    expect(before.v).toBe(5);
     expect(typeof before.clean).toBe('number');
     const old = JSON.parse(JSON.stringify(before)); delete old.clean; old.v = 2;
     const fresh = new ScenarioRunner(def, () => ({ facts: () => ({}) } as unknown as ScenarioWorld), new EventBus<GameEvents>());
