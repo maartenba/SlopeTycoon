@@ -3,6 +3,16 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.17.0",
+    "date": "2026-12-24",
+    "highlights": [
+      "A new scenario, A Breath of Fresh Air: a valley whose council wants clean power, a whole forest and the cars left at the station. One chairlift, a…",
+      "Green power is the puzzle: solar, wind, hydro and biomass offset the lifts' energy bill (the grid still takes at most 60 %), the objectives count…",
+      "Gold needs half your power green for two months and a fifth of the arrivals by train; the carbon-neutral certificate is a bonus, and the snowscooter…",
+      "Rudi points to a first generator on day one in this scenario, before any energy has been measured."
+    ]
+  },
+  {
     "version": "0.16.0",
     "date": "2026-12-23",
     "highlights": [
@@ -20,16 +30,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Evening skiers now stay for the lights: guests who planned to ski the evening used to be sent home a quarter of an hour before the night lifts…",
       "More evening guests in After Work Hill: 60 % of the day guests stay for the lights, the evening ticket is almost the price of the day ticket and can…",
       "Rudi mentions the lights from day one in After Work Hill, before the first guests arrive."
-    ]
-  },
-  {
-    "version": "0.14.2",
-    "date": "2026-12-22",
-    "highlights": [
-      "Fairer scenarios: the easiest scenarios were being won with most of the time left over, so their goals are now a little bigger. Safe Slopes asks for…",
-      "Alpine Giant has less idle money: you start with $150,000 in cash and a $300,000 loan, instead of $250,000 and $400,000.",
-      "Still winnable: a scripted test player wins every one of these with at least a sixth of the time to spare, and the gold goals stay for people who…",
-      "Family Valley and Powder Dreams checked properly: the test player now builds what those scenarios need, so both were tuned against a real result for…"
     ]
   }
 ];

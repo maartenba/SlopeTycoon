@@ -104,12 +104,12 @@ Nothing has been pushed or created on GitHub yet. The local clone already has `o
 ```bash
 # Option A: one fresh root commit (drops all old history)
 git checkout --orphan clean-main
-git add -A && git commit -m "Slope Tycoon 0.16.0"
+git add -A && git commit -m "Slope Tycoon 0.17.0"
 git branch -M clean-main main          # replaces old main (backup first!)
 git reflog expire --expire=now --all && git gc --prune=now --aggressive
 du -sh .git
 
 # Option B: keep history, squash into the first commit's tree state
-#   git reset --soft $(git rev-list --max-parents=0 HEAD) && git commit --amend -m "Slope Tycoon 0.16.0"
+#   git reset --soft $(git rev-list --max-parents=0 HEAD) && git commit --amend -m "Slope Tycoon 0.17.0"
 #   (this also collapses everything into a single commit; the old blobs go away after the gc above)
 ```

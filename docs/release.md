@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.16.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.17.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.17.0 (2026-12-24, macOS, Node v24.24.0)
+
+A Breath of Fresh Air, the thirteenth scenario (green power, the forest and the train): six read-only eco facts, `scenario` save v5 (grid sums, written only when > 0; older saves load with 0), `ecoScript` bot, Rudi's green-power tip from day one in a scenario with a green objective. No golden moved. Devlog reuses the `energy-solar-wind` shot. Owner playtest approved 2026-12-23.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3421.3 kB raw / 1208.2 kB gzip (0.16.0: 1206.2 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5627 passed, 146 skipped (556 files) |
+| Gate | `npm run gate:full` | 49 of 49 stages pass, wall 29.8 min, 6 slots, no flaky stage; run on the final tree (only this table was added afterwards) |
 
 ## 0.16.0 (2026-12-23, macOS, Node v24.24.0)
 

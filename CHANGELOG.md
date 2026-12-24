@@ -4,6 +4,8 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24 (pre-release)
+
 ### Highlights
 
 - **A new scenario, A Breath of Fresh Air**: a valley whose council wants clean power, a whole forest and the cars left at the station. One chairlift, a blue run and $160,000, from 1 October for eighteen months (two winters).
