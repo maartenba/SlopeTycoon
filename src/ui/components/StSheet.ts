@@ -40,6 +40,8 @@ const css = `
 .sheet.on.side .handle::before{width:5px;height:44px}
 .sheet.on .title{position:absolute;left:12px;top:0;height:44px;display:flex;align-items:center;font-weight:800;font-size:13px;color:#ffd070;pointer-events:none;max-width:calc(100% - 120px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet.on.side .title{display:none}
+.sx{display:none}
+.sheet.on:not(.side) .sx.show{display:inline-flex;position:absolute;right:4px;top:0;width:44px;height:44px;min-width:44px;padding:0;align-items:center;justify-content:center;z-index:2}
 .title{display:none}
 .content{display:contents}
 .sheet.on .content{display:block;flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px max(8px,env(safe-area-inset-bottom,0px))}
@@ -52,7 +54,7 @@ const css = `
  *  When `media` does not match the element is a pure passthrough (`display: contents`, no handle, no ARIA): the desktop layout is untouched.
  *  Fixed layer inside the shadow root, never a full-size child; the host never takes pointer events, only the sheet does (the map stays interactive beside / above it). Event `st-sheet-snap` (detail `{ snap, size }`). */
 export class StSheet extends StElement {
-  static readonly observedAttributes = ['snap', 'label', 'media', 'peek-h'];
+  static readonly observedAttributes = ['snap', 'label', 'media', 'peek-h', 'closable'];
   private sheet = document.createElement('div');
   private handle = document.createElement('button');
   private titleEl = document.createElement('div');
@@ -75,7 +77,9 @@ export class StSheet extends StElement {
     this.titleEl.className = 'title';
     this.contentEl.className = 'content';
     this.contentEl.append(document.createElement('slot'));
-    this.sheet.append(this.handle, this.titleEl, this.contentEl);
+    this.closeEl.type = 'button'; this.closeEl.className = 'sx'; this.closeEl.textContent = '✕'; this.closeEl.title = 'Close (Esc)'; this.closeEl.setAttribute('aria-label', 'Close');
+    this.closeEl.addEventListener('click', () => this.dispatchEvent(new CustomEvent('sheet-close', { bubbles: false })));
+    this.sheet.append(this.handle, this.titleEl, this.closeEl, this.contentEl);
     this.root.appendChild(this.sheet);
     this.handle.addEventListener('pointerdown', (e) => this.dragStart(e));
     this.handle.addEventListener('pointermove', (e) => this.dragMove(e));
@@ -90,6 +94,8 @@ export class StSheet extends StElement {
     this.contentEl.addEventListener('touchcancel', () => this.touchEnd());
   }
   private justDragged = false;
+  /** Optional close button in the title row (bottom sheet only; attribute `closable`): fires `sheet-close`. */
+  private readonly closeEl = document.createElement('button');
 
   connectedCallback(): void {
     const k = this.getAttribute('key');
@@ -196,6 +202,7 @@ export class StSheet extends StElement {
     this.handle.setAttribute('aria-label', label ? `Resize ${label}` : 'Resize panel');
     this.handle.title = 'Drag, or press the arrow keys, to resize';
     this.titleEl.textContent = label;
+    this.closeEl.classList.toggle('show', this.hasAttribute('closable'));
     const px = `${this.dragging || this.touchOwn?.mode === 'sheet' ? this.liveSize : this.size()}px`;
     if (this.side) { s.style.width = px; s.style.removeProperty('height'); } else { s.style.height = px; s.style.removeProperty('width'); }
   }

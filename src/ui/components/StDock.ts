@@ -93,16 +93,17 @@ type TerraEls = { target: { value: string }; slope: { value: string }; brush: { 
 interface Built { drawer: DrawerId; sync?: () => void; nodes: HTMLElement[]; cards: Card[]; terraEls: TerraEls | null; rail: Rail | null; overlayBtns: Map<string, HTMLButtonElement>; thumbs: Array<{ img: HTMLElement; kind: 'building' | 'lift'; id: string; size: number; icon: string }> }
 
 /** Phone sheets (docs/mobile-ui.md): peek = handle + tab strip + one row of compact cards; mini (a tool is active) = just the handle. Every drawer opens at peek and remembers its own height. */
-const SHEET_PEEK = 196, SHEET_MINI = 44;
+const SHEET_PEEK = 196, SHEET_MINI = 44, SHEET_PEEK_PLAIN = 256; // plain = Finance / Operations / Pricing / Marketing: no tab row, the title row carries the close button
 const SHEET_DEFAULT: Partial<Record<DrawerId, 'peek' | 'half'>> = {};
 
 const css = `
-:host{position:absolute;left:0;right:0;bottom:8px;display:block;pointer-events:none;--dl:352px;--dr:252px}
+:host{position:absolute;left:0;right:0;bottom:8px;display:block;pointer-events:none;--dl:352px;--dr:268px}
 @media (max-width:1099px){:host{--dl:72px;--dr:80px}}
 .wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
 .wrap>*{pointer-events:auto}
 .drawer{position:relative;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;align-items:stretch;contain:layout;width:calc(100% - var(--dl) - var(--dr));min-width:420px;max-width:1200px;max-height:190px;margin-left:calc(var(--dl) - var(--dr));padding:6px 8px;align-self:center}
 .drawer[hidden]{display:none}
+.drawer.panel{background:rgba(20,28,40,.97)}
 .head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:28px}
 .head h3{margin:0;font-size:calc(13px * var(--ui-scale, 1));color:#ffd070;white-space:nowrap}
 .head .grow{flex:1 1 0;min-width:0}
@@ -113,6 +114,9 @@ const css = `
 .tabs button{flex:none;white-space:nowrap}
 .tabsw .tn{flex:none;width:26px;min-width:0;padding:0;height:28px;visibility:hidden}
 .tabsw.can-l .tn.l,.tabsw.can-r .tn.r{visibility:visible}
+.tabsw.can-r .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.tabsw.can-l:not(.can-r) .tabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}
+.tabsw.can-l.can-r .tabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 @media (pointer:coarse){.tabsw .tn{width:44px;height:44px}.tabs button{min-height:44px}}
 .body{display:flex;gap:8px;min-height:0;overflow:hidden}
 .rail{position:relative;flex:1;min-width:0;display:flex}
@@ -135,7 +139,7 @@ const css = `
 .card.poor{opacity:.55}
 .card .sb{position:absolute;bottom:2px;right:3px;display:inline-flex;align-items:center;gap:2px;padding:0 4px;height:14px;border-radius:7px;background:rgba(20,28,40,.85);border:1px solid #5a7090;color:#cfe0ff;font-size:calc(9px * var(--ui-scale, 1));line-height:12px;pointer-events:none}
 .card .sb[hidden]{display:none}
-.card .sb.bk{left:3px;right:auto;color:#9fe0a0;border-color:#4f8a58}
+.card .sb.bk{left:3px;right:auto;top:3px;bottom:auto;color:#9fe0a0;border-color:#4f8a58}
 .chip{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
 .chip .k{opacity:.75}
 .card.locked{opacity:.4;filter:grayscale(.8)}
@@ -178,6 +182,10 @@ const css = `
 .pc .blist{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.3;color:#cfe3f3}
 .pc .blist b{color:#fff;font-weight:600}
 .pc .blist span{text-align:right}
+.pc .blist[data-cross-legend]{grid-template-columns:1fr;gap:0}.pc .blist[data-cross-legend] span{text-align:left;color:#9fb4cc;margin-bottom:3px}
+.body:has(.pc.wide) .grid{flex-wrap:wrap;height:auto;max-height:340px;overflow-x:hidden;overflow-y:auto;align-content:flex-start;-webkit-mask-image:none;mask-image:none}
+.body:has(.pc.wide) .fade{display:none!important}
+@media (min-width:521px){.grid{padding-left:30px;padding-right:30px;scroll-padding:0 30px}.rail .grid{-webkit-mask-image:none!important;mask-image:none!important}.fade.l,.fade.r{width:30px}.fade button{width:24px}}
 .pc.one{width:190px;grid-template-columns:1fr}
 .pc .trailnote.bad{color:#ff9a8a}
 .gh{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;width:16px;margin:0 -2px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(10px * var(--ui-scale, 1));font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffd070;opacity:.85;border-right:1px solid #5a7090}
@@ -234,6 +242,8 @@ st-sheet[data-sheet] .head>*{flex:none}
 st-sheet[data-sheet] .head .tabsw{flex:1 0 190px}
 st-sheet[data-sheet] .head .grow{flex:1 0 0}
 st-sheet[data-sheet] .head .closex{order:-1;min-width:44px}
+st-sheet[data-sheet]:not([data-side]) .drawer.plain .head{display:none}
+st-sheet[data-sheet] .pane.cols{flex-direction:column;flex-wrap:nowrap}
 st-sheet[data-sheet] .flat{padding:0 8px}
 st-sheet[data-sheet] .card{width:84px;height:98px}
 st-sheet[data-sheet] .thumb{width:48px;height:48px;font-size:24px}
@@ -318,6 +328,7 @@ export class StDock extends StElement {
     this.sheet.setAttribute('peek-h', String(SHEET_PEEK));
     this.sheet.setAttribute('label', 'Build menu');
     this.sheet.append(this.drawer);
+    this.sheet.addEventListener('sheet-close', () => this.dispatch({ type: 'close' }));
     this.flatBox.type = 'checkbox';
     this.flatBox.checked = true;
     this.flatLabel.append(this.flatBox, 'Auto-flatten (F)');
@@ -391,7 +402,7 @@ export class StDock extends StElement {
   }
   private syncPeek(): void {
     const mini = this.classList.contains('peek');
-    this.sheet.setAttribute('peek-h', String(mini ? SHEET_MINI : SHEET_PEEK));
+    this.sheet.setAttribute('peek-h', String(mini ? SHEET_MINI : this.drawer.classList.contains('plain') ? SHEET_PEEK_PLAIN : SHEET_PEEK));
     if (mini && this.sheet.snap !== 'peek') this.sheet.setSnap('peek', false);
   }
 
@@ -633,6 +644,9 @@ export class StDock extends StElement {
     this.sheet.setKey(`dock-${open}`, SHEET_DEFAULT[open] ?? 'peek');
     this.drawer.classList.toggle('mid', open === 'pistes');
     this.drawer.classList.toggle('tall', open === 'finance' || open === 'ops' || open === 'marketing' || open === 'pricing');
+    this.drawer.classList.toggle('plain', open === 'finance' || open === 'ops' || open === 'marketing' || open === 'pricing');
+    this.sheet.toggleAttribute('closable', this.drawer.classList.contains('plain'));
+    this.syncPeek();
     this.head.replaceChildren(el('h3', '', this.drawerTitle(open)));
     this.body.replaceChildren();
     if (open === 'buildings') {
