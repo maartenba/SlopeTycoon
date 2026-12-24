@@ -153,7 +153,12 @@ export class PartBuilder {
   sign(text: string, cx: number, cy: number, cz: number, sx: number, sy: number, ry = 0, bg = '#7a4a24', fg = '#fff4d6'): this {
     if (this.signText && this.signText.text !== text) throw new Error('one sign text per building');
     this.signText = { text, bg, fg };
-    return this.add(new THREE.PlaneGeometry(sx, sy), 'sign', 0xffffff, cx, cy, cz, { ry });
+    // `add` doubles every UV (tiling for the wood / stone atlas). A sign must show its whole canvas once: halve the plane's UVs first, or only the lower-left quarter of the texture (a corner of the board) is drawn
+    // and clamped colour fills the rest (this was why the 0.16.0 TUBING sign was unreadable, 0.18.0).
+    const g = new THREE.PlaneGeometry(sx, sy);
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.5, uv.getY(i) * 0.5);
+    return this.add(g, 'sign', 0xffffff, cx, cy, cz, { ry });
   }
 
   finish(): BuiltParts {
@@ -569,6 +574,19 @@ export function ticketHut(b: PartBuilder, cx: number, cz: number, w = 1.1, d = 0
   // a small side door facing +x with a step
   doorway(b, cx + w / 2, cz + 0.05, 'e', 0.22, 0.4);
   return ry0;
+}
+
+/**
+ * A double-faced 2:1 sign board of width `bw` on two posts (0.18.0): the posts run from `post0` (a ridge or the ground) up to the board, whose bottom edge is 0.15 above `post0`. `axis` = the
+ * way it faces (`z`: the plane spans x and faces +-z; `x`: spans z, faces +-x). The sign material is double sided, so a single plane reads mirrored from behind: this is a back-to-back pair
+ * (each reading right) with a dark backing between them, and glyphs are bold white on a deep colour. The canvas is 2:1, so the board must be 2:1 too (a flatter board squashes the text).
+ */
+export function signBoard(b: PartBuilder, text: string, cx: number, post0: number, cz: number, bw: number, axis: 'x' | 'z', bg: string, fg = '#ffffff'): void {
+  const bh = bw / 2, yb = post0 + 0.15, ym = yb + bh / 2, ry = axis === 'z' ? 0 : Math.PI / 2, span = bw * 0.38, o = 0.03;
+  for (const d of [-1, 1]) b.box(axis === 'z' ? cx + d * span : cx, post0, axis === 'z' ? cz : cz + d * span, 0.06, yb - post0 + 0.1, 0.06, C.dark);
+  b.box(cx, yb - 0.04, cz, axis === 'z' ? bw + 0.1 : 0.05, bh + 0.08, axis === 'z' ? 0.05 : bw + 0.1, C.dark); // frame / backing
+  b.sign(text, cx + (axis === 'x' ? o : 0), ym, cz + (axis === 'z' ? o : 0), bw, bh, ry, bg, fg);
+  b.sign(text, cx - (axis === 'x' ? o : 0), ym, cz - (axis === 'z' ? o : 0), bw, bh, ry + Math.PI, bg, fg);
 }
 
 /** A timber rack with `n` ring tubes hung on its rail (x from x0 to x1 at z, facing the camera side along z). */

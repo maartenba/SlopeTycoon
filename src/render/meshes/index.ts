@@ -24,6 +24,8 @@ import * as V from './buildings/visitor';
 import { chapel } from './buildings/chapel';
 import { spa, spaWaterGeometry } from './buildings/spa';
 import { tubingPark } from './buildings/tubingPark';
+import { skiMuseum } from './buildings/museum';
+import { cheeseDairy } from './buildings/dairy';
 import { startHut, timingHut } from './buildings/raceHuts';
 import { halfpipe } from './buildings/halfpipe';
 import { raftingBase, canyoningBase } from './buildings/waterTours';
@@ -56,7 +58,7 @@ export const BUILDING_BUILDERS: Record<string, BuilderEntry> = {
   campground: e(campground, false), pettingZoo: e(pettingZoo, false), viewpoint: e(viewpoint, false), treehouse: e(treehouse, false, true),
   tackleHut: e(tackleHut, false), fishingPier: e(fishingPier, false),
   smallHotel: e(hotelSmall), luxuryHotel: e(hotelLuxury, false), coffeeStand: e(coffeeStand, false), schirmbar: e(schirmbar, false), 'schirmbar:closed': e(schirmbarClosed, false),
-  pizzeria: e(V.pizzeria, false), bakery: e(V.bakery, false), touristOffice: e(V.touristOffice, false), chapel: e(chapel, false), spa: e(spa, false), 'spa:spring': e(spa, false), startHut: e(startHut, false), halfpipe: e(halfpipe, false), tubingPark: e(tubingPark, false), timingHut: e(timingHut, false), grassStrip: e(V.grassStrip, false), skydiveCentre: e(V.skydiveCentre, false), launchRamp: e(V.launchRamp, false), landingField: e(V.landingField, false),
+  pizzeria: e(V.pizzeria, false), bakery: e(V.bakery, false), touristOffice: e(V.touristOffice, false), chapel: e(chapel, false), spa: e(spa, false), 'spa:spring': e(spa, false), startHut: e(startHut, false), halfpipe: e(halfpipe, false), tubingPark: e(tubingPark, false), skiMuseum: e(skiMuseum, false), cheeseDairy: e(cheeseDairy, false), timingHut: e(timingHut, false), grassStrip: e(V.grassStrip, false), skydiveCentre: e(V.skydiveCentre, false), launchRamp: e(V.launchRamp, false), landingField: e(V.landingField, false),
   sledRental: e(sledRental, false), alpineCoaster: e(alpineCoaster, false),
   smallHydro: e(G.smallHydro), biomassHeating: e(G.biomassHeating), treeNursery: e(G.treeNursery, false), recyclingCentre: e(G.recyclingCentre), ecoCentre: e(G.ecoCentre),
 };

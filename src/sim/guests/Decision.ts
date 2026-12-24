@@ -21,7 +21,7 @@ import { NEEDS } from './Needs';
 import { Touring } from './Tourer';
 import { SPA_USE } from '../../config/spa';
 import { TUBING } from '../../config/tubing';
-import { MUSEUM, DAIRY, INDOOR_PULL } from '../../config/indoor';
+import { MUSEUM, DAIRY } from '../../config/indoor';
 import { seasonOf } from '../Clock';
 
 /** Current activity of a guest (stored in GuestStore.act). */
@@ -245,7 +245,7 @@ export class Decider {
   /** Bad-weather pull of the indoor venues (Ski Museum, Cheese Dairy; 1 = a fair day), set by GuestSim each tick from the weather and stories. */
   indoor = 1;
   /** Score added for the indoor venues: a base pull plus a share of the day's bad-weather pull. No rng draw. */
-  indoorScore(type: string): number { return type === 'skiMuseum' ? MUSEUM.pull + MUSEUM.weather * (this.indoor - 1) : type === 'cheeseDairy' ? DAIRY.pull + DAIRY.weather * (this.indoor - 1) * INDOOR_PULL.dairyShare : 0; }
+  indoorScore(type: string): number { return type === 'skiMuseum' ? MUSEUM.pull + MUSEUM.weather * (this.indoor - 1) : type === 'cheeseDairy' ? DAIRY.pull + DAIRY.weather * (this.indoor - 1) : 0; }
   /** Thermal Spa pull (docs/spa.md) on top of the type appeal: grows with tiredness, the cold (season + snowy weather) and the evening window. A pure function of the guest + the date: no rng draw. */
   spaPull(fatigue: number, hour: number): number {
     const cold = Math.min(1, (SPA_USE.coldBySeason[seasonOf({ day: this.day })] ?? 0.5) + this.snowy * SPA_USE.snowCold);

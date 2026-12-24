@@ -173,7 +173,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     id: 'senior', label: 'Senior', seasons: { winter: 0.05, spring: 0.05, summer: 0.04, autumn: 0.06 }, minLevel: 2, requires: ['heatedTerrace', 'cafe', 'toilets'], fallback: 'couple', segment: 'couple',
     weather: { rain: 0.5, storm: 0.1, snow: 0.8, heavySnow: 0.5 }, dayMult: { weekday: 1.4, weekend: 0.7 },
     // `pool` = a lodging with the pool amenity (Luxury Hotel); `tour` = sleigh / guided tours (M6.5); the viewpoint is a hiking goal (`viewBonus`), not an attraction.
-    appeal: { museum: 1.4, dairy: 1.1, tubing: 0.4, heatedTerrace: 1.5, terrace: 1.5, cafe: 1.4, restaurant: 1.0, pool: 1.5, lodging: 0.9, tour: 1.3, zoo: 0.8, farm: 0.8, beach: 0.6, boats: 0.7, shop: 0.7, hike: 0.3, bar: 0.3, rink: 0.3, carpet: 0.1, kidsGround: 0.1, playground: 0.1, adventure: 0.05, stunt: 0.05, climbing: 0.05 },
+    appeal: { museum: 0.5, dairy: 0.5, tubing: 0.4, heatedTerrace: 1.5, terrace: 1.5, cafe: 1.4, restaurant: 1.0, pool: 1.5, lodging: 0.9, tour: 1.3, zoo: 0.8, farm: 0.8, beach: 0.6, boats: 0.7, shop: 0.7, hike: 0.3, bar: 0.3, rink: 0.3, carpet: 0.1, kidsGround: 0.1, playground: 0.1, adventure: 0.05, stunt: 0.05, climbing: 0.05 },
     group: [1, 2], budget: [350, 650], overnight: 0.55, skill: [0.45, 0.55, 0, 0], maxSkill: 1, pref: [25, 0],
     needs: { fatigue: 1.5, urge: 2 }, viewBonus: 1.5, foodPrefer: ['heatedTerrace', 'cafe'], eatBonus: 0.35,
     look: { top: 15, topShare: 0.6, colour: 0xb39ddb, age: 3, ageShare: 0.9, noHelmet: true }, // brown cardigans, grey / white hair
@@ -185,7 +185,7 @@ export const SHIPPED_TYPES: readonly GuestTypeDef[] = [
     requiresIn: { winter: ['skiSchoolHQ', 'kidsGround', 'magicCarpet', 'tubingPark'], summer: ['playground', 'pettingZoo', 'campground'] },
     when: (c) => c.weekday !== undefined && c.weekday < 5 && !c.holiday && (c.season === 'summer' || c.month === 0 || (c.month === 11 && (c.dom ?? 99) <= 8)),
     weather: { rain: 0.5, storm: 0.05, heavySnow: 0.6 },
-    appeal: { museum: 1.2, tubing: 1.4, skiSchoolHQ: 1.4, carpet: 1.4, kidsGround: 1.4, playground: 1.4, zoo: 1.2, rink: 0.9, beach: 0.7, farm: 0.7, restaurant: 0.4, shop: 0.3, bar: 0, adventure: 0.2, stunt: 0.2 },
+    appeal: { museum: 0.42, tubing: 1.4, skiSchoolHQ: 1.4, carpet: 1.4, kidsGround: 1.4, playground: 1.4, zoo: 1.2, rink: 0.9, beach: 0.7, farm: 0.7, restaurant: 0.4, shop: 0.3, bar: 0, adventure: 0.2, stunt: 0.2 },
     group: [9, 16], budget: [70, 130], overnight: 0, pref: [10, 10], kidGroup: { adults: 1 },
     look: { top: 1, topShare: 1, colour: 0xf08a24 }, // matching orange bibs
   },

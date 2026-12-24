@@ -29,7 +29,7 @@ export const MUSEUM = {
   serviceTicks: 12, capacity: 24,
   hours: [9, 18] as readonly [number, number],
   /** Added to the activity score (a quiet treat, never the default idle stop; tuned with `npm run analysis:roi`); plus `weather` x (pull - 1) on a bad day. */
-  pull: 0.5, weather: 1.0,
+  pull: 0, weather: 0.8,
   /** Several museums share the same guests: each one's pull is divided by `1 + crowd x (n - 1)` (1 = untouched, 2 = 0.8, 3 = 0.71). */
   crowd: 0.25,
   /** Heating of the old house, energy dollars a day per active museum in winter / spring / autumn (summer none). Counted as demand, so green power offsets it. */
@@ -44,7 +44,8 @@ export const MUSEUM = {
 export const DAIRY = {
   serviceTicks: 5, capacity: 16,
   hours: [8, 19] as readonly [number, number],
-  pull: 0.5, weather: 1.0,
+  /** Guests pick the best-scoring activity, so the dairy must not be starved by the museum on a bad day: its weather term is 0.6 of the museum's (the dairy FEELS half the pull in `dairyPull`, this is the score). */
+  pull: 0, weather: 0.5,
   crowd: 0.25,
   /** An Alpine Farm within this many tiles in summer: farm cheese, +15 % appeal (derived each call, never saved). */
   farmRadius: 12, farmAppeal: 1.15,

@@ -7,8 +7,8 @@ import type { AttractionSpec } from './Attraction';
  * Appeal [solo, couple, family, vip, budget, adventure]: the museum suits couples and families, the dairy couples, VIPs and families.
  */
 export const INDOOR_SPECS: Record<string, AttractionSpec> = {
-  skiMuseum: { kind: 'museum', serviceTicks: MUSEUM.serviceTicks, slots: MUSEUM.capacity, effects: { happiness: 0.08, fatigue: -0.03 }, appeal: [0.5, 0.8, 0.9, 0.4, 0.6, 0.2], indoor: 'museum', hours: MUSEUM.hours },
-  cheeseDairy: { kind: 'dairy', serviceTicks: DAIRY.serviceTicks, slots: DAIRY.capacity, effects: { hungerBy: 0.15, happiness: 0.06 }, appeal: [0.4, 1.0, 0.9, 0.8, 0.5, 0.2], indoor: 'dairy', hours: DAIRY.hours },
+  skiMuseum: { kind: 'museum', serviceTicks: MUSEUM.serviceTicks, slots: MUSEUM.capacity, effects: { happiness: 0.08, fatigue: -0.03 }, appeal: [0.18, 0.28, 0.32, 0.14, 0.2, 0.07], indoor: 'museum', hours: MUSEUM.hours },
+  cheeseDairy: { kind: 'dairy', serviceTicks: DAIRY.serviceTicks, slots: DAIRY.capacity, effects: { hungerBy: 0.15, happiness: 0.06 }, appeal: [0.18, 0.45, 0.4, 0.36, 0.22, 0.09], indoor: 'dairy', hours: DAIRY.hours },
 };
 
 export interface IndoorWeather {

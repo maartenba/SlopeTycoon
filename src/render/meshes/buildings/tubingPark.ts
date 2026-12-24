@@ -1,4 +1,4 @@
-import { C, PartBuilder, flagPole, ticketHut, tubeRack } from '../common';
+import { C, PartBuilder, flagPole, signBoard, ticketHut, tubeRack } from '../common';
 
 /** Lane centres across the 4-wide footprint (x). The carpet runs along the +x edge. Shared with the tube view (render/attractions/TubingTubes.ts). */
 export const TUBING_LANE_X = [-1.3, -0.5, 0.3] as const;
@@ -39,10 +39,13 @@ export function tubingPark(b: PartBuilder, w: number, h: number): void {
   b.box(-0.5, 0.05, top - 0.3, 2.9, 0.14, 0.45, C.wood, 'wood');
   flagPole(b, -1.85, top - 0.35, 0.8, C.red, C.orange, 0.19);
   flagPole(b, 0.85, top - 0.35, 0.8, C.blue, C.yellow, 0.19);
-  // ticket booth at the bottom: a small alpine ticket hut (pitched overhanging roof, serving window with counter and awning, shutters, side door) with a hanging sign board, and a rack of waiting tubes
+  // ticket booth at the bottom: a small alpine ticket hut (pitched overhanging roof, serving window with counter and awning, shutters, side door) and a rack of waiting tubes
   const bz = bottom + 0.95;
   ticketHut(b, 1.1, bz);
-  b.box(1.1, 0.72, bz - 0.63, 0.62, 0.22, 0.04, C.dark); // sign board frame standing proud of the gable front
-  b.sign('TUBING', 1.1, 0.83, bz - 0.655, 0.54, 0.16, Math.PI, '#2c5a96');
+  // 0.18.0: the TUBING sign is readable at play zoom. The old 0.54 x 0.16 board was squeezed onto a 2:1 texture (squashed glyphs, a few pixels high) and faced away from most views. Now a real 2:1 board:
+  // one on two posts on the booth's roof ridge facing +-z (every one of the four iso views sees one of its faces). It is a back-to-back pair of planes (the sign material is double sided,
+  // so a single plane would read mirrored from behind). The board is 1.3 x 0.65 (was 0.54 x 0.16).
+  signBoard(b, 'TUBING', 1.1, 1.0, bz, 1.3, 'z', '#2c5a96', '#ffffff');
   tubeRack(b, -1.55, -0.45, bz);
 }
+

@@ -106,6 +106,7 @@ try {
     let n = 0;
     for (const yaw of [0.785398, 2.356194, 3.926991, 5.497787]) { await focus(11, yaw); await shot(`rot${n++}`); }
     await focus(5, 0.785398); await shot('close');
+    for (const yaw of [0.785398, 3.926991]) { await focus(3.2, yaw); await shot(`play${yaw > 2 ? 'B' : 'A'}`); } // the normal play zoom: the booth sign must read at this size (0.18.0)
     // closed: a forced thaw (the story the weather system starts) stops new sessions and the tubes go away
     await page.evaluate((pid: number) => { const s = (window as any).__slope, sim = s.sim, d = sim.game.date.year * 180 + sim.game.date.day; sim.game.date.minute = 11 * 60; sim.weather.current.kind = 'clear'; sim.weatherStories.active.push({ id: 'thaw', start: d, until: d + 1 }); sim.attractions.refreshOpen(pid); }, id);
     await page.evaluate(() => { const s = (window as any).__slope, loop = s.loop; for (let i = 0; i < 3; i++) { loop.setSpeed(1); loop.advance(1); loop.setSpeed(0); s.tubingTubes.update(s.sim.game.date.tick); } });

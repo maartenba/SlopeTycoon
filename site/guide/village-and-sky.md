@@ -19,6 +19,14 @@ A **Bakery** ($2,200, 1 x 2, footpath or road) sells rolls and coffee from **06:
 
 One **Tourist Office** ($3,500, 2 x 2, road or footpath) per resort. While it is open it brings **+6 % arrivals**, always, no matter the season. Rudi suggests it once the resort is settled.
 
+## Ski Museum (level 3) and Cheese Dairy (level 2)
+
+Two small indoor buildings that give guests something to do when the weather is poor. Both are open all year, both can be built several times, and several copies **share the same guests**, so a second one earns far less than the first.
+
+- **Ski Museum** ($12,000, 3 x 3, beside a footpath or a road, one staff member): old skis, sleds and photographs for **$8 a visit**, open **09:00 to 18:00**. Quiet on a clear day, busy on a **rainy, stormy, foggy or heavy-snow day** and during a thaw, a wind or an avalanche hold. A few more guests also **arrive** on a rain or storm day when you have one (1.5 % per museum, 3 % at most for the whole resort), so a bad day hurts a little less, but it never beats a good one. Seniors and school groups like it most. The museum is heated outside summer (a small energy bill).
+- **Cheese Dairy** ($8,500, 4 x 3, beside a road, two staff): a shop counter with **$11 baskets of cheese**, open **08:00 to 19:00**, a little busier on bad-weather days. Next to an **Alpine Farm** (within 12 tiles) it sells **farm cheese** in summer, about 15 % better, and about 25 % better still during the **Almabtrieb**. The cold room is a small energy bill all year.
+- Both lift the Facilities rating a little (together at most +1.5 points). Rudi suggests the museum on a stormy day and the dairy when you own an Alpine Farm. Trophies: **Rainy day out** (a thousand museum visits) and **Say cheese** (two thousand baskets). The card shows today's visits or sales and says when bad weather or the farm is helping.
+
 ## Chapel (level 2)
 
 One **Chapel** ($4,200, 2 x 3, level ground beside a footpath or a road) per resort: a whitewashed mountain chapel with a bell tower, a bench by the door and a few graves. It costs $8 a day. While it is connected it adds a little **village charm** to the rating (it counts as scenery, and one chapel is all that counts). Nothing in the game needs it.

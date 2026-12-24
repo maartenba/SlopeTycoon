@@ -4,6 +4,26 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Highlights
+
+- **Ski Museum** (level 3, $12,000): a quiet indoor visit for $8, open all year and much busier on rainy, stormy, foggy or heavy-snow days. A rain or storm day also brings a few more guests when you own one (a small bonus, capped, and a bad day still never beats a good one).
+- **Cheese Dairy** (level 2, $8,500): a shop counter on a road selling $11 baskets of cheese all year; next to an Alpine Farm it sells farm cheese in summer, and better still at the Almabtrieb.
+- **Both can be built several times**, but copies share the same guests. Rudi suggests the museum on a stormy day and the dairy when you have an Alpine Farm; two new trophies, *Rainy day out* and *Say cheese*.
+- **Readable signs**: the Snow Tubing Park's TUBING board and every other building sign now show their whole text (they were drawing a quarter of the board), and the new boards stand on posts so they read from any side.
+
+### Added
+
+- `skiMuseum` and `cheeseDairy` (`src/config/indoor.ts`, `src/sim/attractions/indoor.ts`, `docs/ski-museum.md`, `docs/cheese-dairy.md`); `npm run museum:sanity`; bad-weather pull `indoorPull`, bad-day arrivals `badDayArrivals` (rain / storm only, +1.5 % per museum, capped at +3 %).
+- Rudi tips `museum.weather` and `dairy.farm`; trophies *Rainy day out* (1,000 museum visits) and *Say cheese* (2,000 baskets).
+
+### Fixed
+
+- Building signs drew only the lower-left quarter of their canvas (`PartBuilder.sign` UVs); the Snow Tubing Park sign is now a 1.3 x 0.65 double-faced board on the booth roof.
+
+### Changed
+
+- Only the staff `progression` golden moved (two unlock rows), `docs/balance.md` "0.18.0".
+
 ## [0.17.0] - 2026-12-24 (pre-release)
 
 ### Highlights
@@ -27,7 +47,7 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 - **Snow Tubing Park**: a new family winter venue (level 2, $9,500) with three groomed lanes and a carpet that brings the tubes back up. Families and school classes love it, and each ride is $12 for three laps.
 - **It needs a gentle slope with snow**: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow, rain, wind, fog and a thaw, and you can switch it off from its card.
-- **A proper little ticket hut**: a pitched roof, a serving window with a counter and a striped awning, a sign board and a rack of waiting tubes.
+- **A proper little ticket hut**: a pitched roof, a serving window with a counter and a striped awning, a sign board on the roof and a rack of waiting tubes.
 - **Rudi can point you to it**: when many of your guests are families he suggests a park, and a new trophy, *Tube time*, counts a thousand laps.
 
 ### Added

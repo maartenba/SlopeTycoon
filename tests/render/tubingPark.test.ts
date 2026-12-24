@@ -73,3 +73,21 @@ describe('tubes follow the real occupancy', () => {
     expect(tubingViews({ all: () => list })).toEqual([{ id: 1, users: 4, open: true, h: 8 }]);
   });
 });
+
+describe('signs show their whole canvas (0.18.0)', () => {
+  it('a sign plane UV spans exactly 0..1 once (the PartBuilder doubles UVs for tiling; the board halves them first)', () => {
+    for (const id of ['tubingPark', 'skiMuseum', 'cheeseDairy']) {
+      const d = BUILDINGS[id]!, p = buildParts(id, d.w, d.h);
+      const uv = p.sign!.geometry.getAttribute('uv') as THREE.BufferAttribute;
+      let mx = 0, mn = 9;
+      for (let i = 0; i < uv.count; i++) { mx = Math.max(mx, uv.getX(i), uv.getY(i)); mn = Math.min(mn, uv.getX(i), uv.getY(i)); }
+      expect(mx, id).toBeCloseTo(1, 5); expect(mn, id).toBeCloseTo(0, 5);
+    }
+  });
+  it('the TUBING board is a 2:1 board (the canvas is 2:1: a flatter board squashes the text) and is readable size', () => {
+    const p = buildParts('tubingPark', 4, 8), pos = p.sign!.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const box = new THREE.Box3().setFromBufferAttribute(pos);
+    expect(box.max.x - box.min.x).toBeGreaterThanOrEqual(1.25);
+    expect(box.max.y - box.min.y).toBeGreaterThanOrEqual(0.6);
+  });
+});

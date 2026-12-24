@@ -18,7 +18,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     "highlights": [
       "Snow Tubing Park: a new family winter venue (level 2, $9,500) with three groomed lanes and a carpet that brings the tubes back up. Families and…",
       "It needs a gentle slope with snow: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow…",
-      "A proper little ticket hut: a pitched roof, a serving window with a counter and a striped awning, a sign board and a rack of waiting tubes.",
+      "A proper little ticket hut: a pitched roof, a serving window with a counter and a striped awning, a sign board on the roof and a rack of waiting…",
       "Rudi can point you to it: when many of your guests are families he suggests a park, and a new trophy, Tube time, counts a thousand laps."
     ]
   },

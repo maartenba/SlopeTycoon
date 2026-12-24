@@ -11,6 +11,8 @@ import { badDayArrivals, dairyNearFarm, dairyPull, indoorPull } from '../../../s
 import { GuestType } from '../../../src/sim/guests/Guest';
 import { seasonOf } from '../../../src/sim/Clock';
 import { harness } from './harness';
+import { createSim } from '../../../src/game/createSim';
+import { placeIndoor } from '../../game/indoorFixture';
 
 const dayOf = (season: string): number => { for (let d = 0; d < 180; d++) if (seasonOf({ day: d }) === season) return d + 3; throw new Error('no day'); };
 
@@ -31,10 +33,10 @@ describe('catalog rows (owner decisions 2026-12-23)', () => {
   });
   it('appeal: seniors love the museum, school groups like it; both buildings are skiing-neutral for the sporty types', () => {
     const ap = (b: string, id: string): number | undefined => appealFor(ATTRACTION_SPECS[b]!, b, CORE_TYPE_COUNT + SHIPPED_TYPES.findIndex((d) => d.id === id));
-    expect(ap('skiMuseum', 'senior')).toBe(1.4);
-    expect(ap('skiMuseum', 'school')).toBe(1.2);
+    expect(ap('skiMuseum', 'senior')).toBe(0.5);
+    expect(ap('skiMuseum', 'school')).toBe(0.42);
     for (const id of ['tourer', 'racer', 'freestyler']) expect(ap('skiMuseum', id), id).toBeLessThanOrEqual(0.2);
-    expect(ap('cheeseDairy', 'senior')).toBe(1.1);
+    expect(ap('cheeseDairy', 'senior')).toBe(0.5);
   });
 });
 
@@ -123,4 +125,23 @@ describe('visits and sales', () => {
     const s = structuredClone(h.sys.get(m.id)!.save());
     expect(s.stats.served).toBe(1);
   });
+});
+
+describe('in a real resort (same seed, weather forced day by day)', () => {
+  const mkSim = (): ReturnType<typeof createSim> => createSim({ size: 64, seed: 61, starterResort: true, mode: 'sandbox', startSeason: 'winter', now: () => 0, money: 5e6 } as never);
+  const play = (kind: 'clear' | 'rain', days: number): { visits: number; baskets: number; arrivals: number } => {
+    const sim = mkSim(), m = placeIndoor(sim, 'skiMuseum'), d = placeIndoor(sim, 'cheeseDairy');
+    expect(m).toBeDefined(); expect(d).toBeDefined();
+    let arr = 0; sim.bus.on('guest:arrived', () => { arr++; });
+    for (let day = 0; day < days; day++) for (let t = 0; t < 240; t++) { sim.weather.current.kind = kind; sim.weather.current.fog = 0; sim.tick(1); }
+    return { visits: sim.attractions.get(m!)!.stats.served, baskets: sim.attractions.get(d!)!.stats.served, arrivals: arr };
+  };
+  it('a rain day sends a bigger share of the guests into the museum than a clear day', () => {
+    const clear = play('clear', 8), rain = play('rain', 8);
+    expect(clear.visits).toBeGreaterThan(0);
+    expect(clear.baskets).toBeGreaterThan(0);
+    // rain brings fewer guests (weather rate 0.6) but the museum is the better stop: more visits PER ARRIVAL than on a clear day
+    expect(rain.visits / rain.arrivals).toBeGreaterThan(clear.visits / clear.arrivals);
+    console.log('indoor real resort', JSON.stringify({ clear, rain }));
+  }, 240_000);
 });
