@@ -14,7 +14,7 @@ import { seasonOf, hourOfDay, jumpTo, seasonStartDay, monthIndex, weekdayOf } fr
 import { nightWarp } from '../core/pacing';
 import { sunTimes } from '../sim/Daylight';
 import { Energy } from '../sim/Energy';
-import { poolHeatCost, SPA } from '../config/energy';
+import { poolHeatCost, SPA, GENERATORS } from '../config/energy';
 import { SPA_USE } from '../config/spa';
 import { TUBING } from '../config/tubing';
 import { Eco } from '../sim/meta/Eco';
@@ -1605,6 +1605,13 @@ export function createSim(opts: SimOptions) {
       eveningRides: () => night.boardings,
       eveningIncome: () => night.ticketsIncome,
       eveningShare: () => night.eveningShare(),
+      // 0.17.0 eco facts (A Breath of Fresh Air): the grid's last settled day + derived readings
+      gridDay: () => ({ demand: energy.last.demand, applied: energy.last.applied }),
+      sustainability: () => sustain.last()?.score ?? 0,
+      forestLost: () => Math.round(1000 * (sustain.last()?.raw.treeLoss ?? 0)) / 10,
+      railShare: () => Math.round(100 * (marketingRef?.railShare() ?? 0)),
+      ecoCertified: () => eco.everCertifiedFlag,
+      greenKinds: () => new Set(buildings.all().filter((b) => b.active && GENERATORS[b.type]).map((b) => GENERATORS[b.type]!.kind)).size,
     });
     scenarioRef = new ScenarioRunner(sdef, sw, bus);
   }

@@ -66,6 +66,12 @@ export const FACTS = [
   { id: 'eveningRides', label: 'Evening rides on the lit runs', arg: 'none', mono: true, unit: 'count' },
   { id: 'eveningIncome', label: 'Evening ticket income', arg: 'none', mono: true, unit: 'money' },
   { id: 'eveningShare', label: 'Evening tickets as a share of last month\'s lift income', arg: 'none', unit: 'percent' },
+  { id: 'greenShare', label: 'Green power as a share of last month\'s energy demand', arg: 'none', unit: 'percent' },
+  { id: 'sustainability', label: 'Sustainability score', arg: 'none', unit: 'count' },
+  { id: 'forestLost', label: 'Forest lost and not replanted', arg: 'none', unit: 'percent' },
+  { id: 'railShare', label: 'Arrivals by rail (last 14 days)', arg: 'none', unit: 'percent' },
+  { id: 'ecoCertified', label: 'Carbon-neutral certificate earned (1 = yes)', arg: 'none', mono: true, unit: 'count' },
+  { id: 'greenKinds', label: 'Different kinds of green generator', arg: 'none', unit: 'count' },
   { id: 'level', label: 'Resort level (Career unlocks only)', arg: 'none', unit: 'count' },
 ] as const satisfies readonly FactInfo[];
 export type FactId = (typeof FACTS)[number]['id'];
@@ -152,8 +158,9 @@ export interface ScenarioDef {
  * v2 (0.10.0): `spa` / `spaLast` (cumulative spa visits). A v1 save loads (the counter starts from the visits the standing spas have served).
  * v3 (0.13.0): `clean` (open days since the last lift breakdown). A v1 / v2 save loads with 0.
  * v4 (0.14.0): `tours` / `toursLast` (cumulative tour riders). A v1-v3 save loads with 0 (counting starts from the riders the standing bases have carried).
+ * v5 (0.17.0): `gd` / `ga` / `gs` (this month's grid demand and applied green energy, last closed month's green share). A v1-v4 save loads with 0.
  */
-export const SCENARIO_VERSION = 4;
+export const SCENARIO_VERSION = 5;
 
 // ---------------------------------------------------------------------------------------------------------------------------- validator
 
