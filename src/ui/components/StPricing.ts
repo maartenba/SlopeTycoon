@@ -20,6 +20,7 @@ const css = `
 :host{display:block;flex:1;min-width:0}
 .wrap{display:flex;flex-direction:column;gap:4px;max-height:min(34vh,340px);overflow:auto}
 .tabs,.bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.tabs{gap:2px}
 .row{display:grid;grid-template-columns:150px 1fr 70px 110px 90px;gap:6px;align-items:center;font-size:11px}
 .row .step{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;min-width:0}
 .row .step input[type=range]{flex:1 1 auto;min-width:0;width:auto}
@@ -91,7 +92,7 @@ export class StPricing extends StElement {
     const out: HTMLElement[] = [];
     const tabs = el('div', 'tabs');
     for (const t of PRICE_TABS) {
-      const b = el('button', t.id === this.tab ? 'active' : '', t.label);
+      const b = el('button', t.id === this.tab ? 'tab active' : 'tab', t.label);
       b.addEventListener('click', () => { this.tab = t.id; this.refresh(); });
       tabs.appendChild(b);
     }

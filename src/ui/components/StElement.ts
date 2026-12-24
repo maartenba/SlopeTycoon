@@ -46,7 +46,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--c-border-soft); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs > * { flex: none; white-space: nowrap; }
-.tab, button.tab { background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; padding: 5px 14px; color: var(--c-muted); font-weight: 700; margin-bottom: -1px; }
+.tab, button.tab { background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; padding: 5px 14px; color: var(--c-muted); font-weight: 700; margin-bottom: -1px; min-height: max(30px, var(--touch-min, 0px)); }
 .tab:hover:not(:disabled) { background: rgba(255,255,255,.06); color: #fff; border-color: transparent; }
 .tab.active, button.tab.active { background: rgba(255,255,255,.08); color: var(--c-accent-text); border-color: var(--c-border-soft); border-bottom: 1px solid #1a2331; }
 [data-tip] { position: relative; }

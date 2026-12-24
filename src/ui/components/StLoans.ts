@@ -15,9 +15,9 @@ export interface LoansApi {
 const css = `
 :host{display:block;flex:1;min-width:0}
 .wrap{display:flex;flex-direction:column;gap:6px;max-height:min(34vh,340px);overflow:auto}
-.row{display:flex;gap:8px;align-items:center;font-size:11px}.row span{flex:1}
-h4{margin:2px 0;font-size:12px;color:#ffd070}
-.msg{color:#ff9a8a;font-size:11px}
+.row{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-lg)}.row span{flex:1;padding-top:3px}.row button{flex:none}
+h4{margin:2px 0;font-size:var(--fs-lg);color:#ffd070}
+.msg{color:#ff9a8a;font-size:var(--fs-sm)}
 `;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);

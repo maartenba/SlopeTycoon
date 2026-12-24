@@ -2,6 +2,7 @@ import type { Economy } from '@/sim/Economy';
 import { buildFinanceTable, formatSigned, MONTH_NAMES, sparklinePoints, type FinanceRow } from '../financeFormat';
 import { formatMoney } from '../format';
 import { StElement } from './StElement';
+import { confirmDialog } from './StModal';
 
 export interface FinanceApi {
   economy: Economy; debt(): number; guests?(): number;
@@ -19,9 +20,9 @@ const TABS: ReadonlyArray<[Tab, string]> = [['overview', 'Overview'], ['table', 
 const css = `
 :host{display:block;flex:1;min-width:0}
 .wrap{display:flex;flex-direction:column;gap:6px;max-height:min(34vh,340px);overflow:auto}
-.tabs{display:flex;gap:3px;flex-wrap:wrap}
-.tabs button{padding:2px 6px;font-size:12px;white-space:nowrap}
-table{border-collapse:collapse;width:100%;font-size:11px}
+.tabs{flex-wrap:wrap;overflow:visible}
+.tabs button{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-lg)}
 th,td{padding:2px 6px;text-align:right;border-bottom:1px solid #3a4a60}
 th:first-child,td:first-child{text-align:left}
 tr.tot td{font-weight:700;border-top:1px solid #8aa}
@@ -71,7 +72,7 @@ export class StFinance extends StElement {
     for (const [id, name] of TABS) {
       if (id === 'reports' && !a.reports) continue;
       const fresh = id === 'reports' && a.reports!.list().some((r) => r.isNew);
-      const b = el('button', id === this.tab ? 'active' : '', fresh ? `${name} \u2022` : name);
+      const b = el('button', id === this.tab ? 'tab active' : 'tab', fresh ? `${name} \u2022` : name);
       b.dataset.tab = id;
       b.addEventListener('click', () => { this.tab = id; this.refresh(); });
       tabs.appendChild(b);
@@ -96,10 +97,11 @@ export class StFinance extends StElement {
     if (st && st.status === 'debt') {
       box.append(el('div', 'banner', `In debt for ${st.negDays} day${st.negDays === 1 ? '' : 's'}: you cannot build, overdraft interest is 1.5%/month, and the resort rating suffers. Earn money, take a "Restructure debt" loan, or give up.`));
     }
-    box.append(cards, el('div', 'small', 'Monthly net trend'), svg);
+    box.append(cards, el('div', 'small', 'Monthly net trend'));
+    if (nets.length >= 2) box.append(svg); else box.append(el('div', 'small', 'Not enough data yet: the trend appears after the first closed month.'));
     if (a.declare && st && st.status !== 'bankrupt') {
       const b = el('button', 'danger', 'Declare bankruptcy');
-      b.addEventListener('click', () => { if (window.confirm('Declare bankruptcy? The game ends: the resort is closed and you can only look at it afterwards.')) a.declare?.(); });
+      b.addEventListener('click', () => { void confirmDialog(document.getElementById('ui') ?? document.body, { title: 'Declare bankruptcy?', message: 'The game ends: the resort is closed and you can only look at it afterwards.', confirm: 'Declare bankruptcy', cancel: 'Keep playing', danger: true }).then((ok) => { if (ok) a.declare?.(); }); });
       box.append(b);
     }
     return box;

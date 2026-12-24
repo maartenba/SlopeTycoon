@@ -68,8 +68,14 @@ describe('st-save-load', () => {
     e.clickRow('s1', 'load'); await flush();
     e.clickRow('s2', 'export'); await flush();
     e.clickAction('export-current'); await flush();
-    (window as unknown as { prompt: (m: string, d?: string) => string | null }).prompt = () => 'Newer name';
+    // rename is a styled dialog with a required-field notice (UI polish P1-8), never window.prompt
     e.clickRow('s2', 'rename'); await flush();
+    const rm = document.querySelector('st-modal') as unknown as { root: ShadowRoot; clickAction(a: string): boolean };
+    const inp = rm.root.querySelector<HTMLInputElement>('[data-role="rename-input"]')!;
+    inp.value = '  '; rm.clickAction('rename');
+    expect(rm.root.querySelector<HTMLElement>('[data-role="required-note"]')!.hidden).toBe(false); // empty name: notice, dialog stays
+    expect(h.calls).not.toContain('rename:s2:');
+    inp.value = 'Newer name'; rm.clickAction('rename'); await flush();
     e.clickRow('s2', 'delete'); await flush();
     expect(h.calls).toEqual(['save:null:Brand new', 'save:s1:', 'load:s1', 'export:s2', 'export:null', 'rename:s2:Newer name', 'remove:s2']);
     expect(e.rowIds()).toEqual(['s1']); // list refreshed after delete

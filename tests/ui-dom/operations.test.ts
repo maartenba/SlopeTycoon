@@ -26,7 +26,7 @@ describe('operations panel', () => {
 });
 
 describe('finance panel: declare bankruptcy', () => {
-  it('shows a debt banner and asks for confirmation before declaring', () => {
+  it('shows a debt banner and asks for confirmation before declaring', async () => {
     const p = el('st-finance'); document.body.append(p);
     const declare = vi.fn();
     const economy = new Economy({ money: -500 });
@@ -34,9 +34,10 @@ describe('finance panel: declare bankruptcy', () => {
     const root = (p as unknown as { root: ShadowRoot }).root;
     expect(root.textContent).toMatch(/In debt for 12 days/);
     const b = [...root.querySelectorAll('button')].find((x) => /Declare bankruptcy/.test(x.textContent ?? ''))!;
-    const confirm = vi.spyOn(window, 'confirm');
-    confirm.mockReturnValueOnce(false); b.click(); expect(declare).not.toHaveBeenCalled();
-    confirm.mockReturnValueOnce(true); b.click(); expect(declare).toHaveBeenCalledTimes(1);
+    // a styled dialog (UI polish P1-8), not window.confirm
+    const native = vi.spyOn(window, 'confirm');
+    const ask = async (action: string): Promise<void> => { b.click(); const m = document.querySelector('st-modal') as unknown as { clickAction(a: string): boolean }; expect(m).toBeTruthy(); m.clickAction(action); await Promise.resolve(); await Promise.resolve(); };
+    return ask('cancel').then(() => { expect(declare).not.toHaveBeenCalled(); return ask('confirm'); }).then(() => { expect(declare).toHaveBeenCalledTimes(1); expect(native).not.toHaveBeenCalled(); });
   });
 });
 

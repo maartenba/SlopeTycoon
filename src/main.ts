@@ -704,7 +704,7 @@ stripBootParams(window.location, window.history);
 async function goToMenu(): Promise<void> {
   if (saves && !sim.finance.ended) {
     const rec = await saves.autosave('manual').catch(() => null);
-    if (!rec && !window.confirm('Autosave is off or failed: leave without saving this game?')) return;
+    if (!rec && !(await confirmDialog(document.getElementById('ui') ?? document.body, { title: 'Leave without saving?', message: 'Autosave is off or failed: leave without saving this game?', confirm: 'Leave', cancel: 'Stay', danger: true }))) return;
   }
   window.location.search = 'menu=1';
 }
