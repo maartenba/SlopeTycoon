@@ -169,7 +169,7 @@ export class StAssistant extends StElement {
     this.advBadge.className = 'advbadge'; this.advBadge.hidden = true;
     this.advBadge.addEventListener('click', () => this.toggleAdvice());
     this.arow.className = 'arow'; this.arow.append(this.avatar, this.advBadge);
-    const advSheet = sheetFor(this.advCard, `${RANGER_NAME}: ${ADVISOR_UI.title}`, 'advice', 210, 'hidden');
+    const advSheet = sheetFor(this.advCard, `${RANGER_NAME}: ${ADVISOR_UI.title}`, 'advice', 150, 'hidden');
     advSheet.setAttribute('closable', ''); advSheet.addEventListener('sheet-close', () => this.toggleAdvice(false)); // phones: the sheet's title row carries the close button, the card's own header row is hidden (no second "Ranger Rudi" row)
     this.wrap.append(this.hintBox, this.bubble, advSheet, this.goals, this.arow);
     this.root.append(this.wrap);
