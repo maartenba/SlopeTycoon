@@ -14,7 +14,10 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 
 /* Layout: top-left bar; right column (HUD, tool status, inspectors); bottom-centre tool dock + drawer;
    debug bottom-left (collapsed); help button bottom-right. Only the st-* panels take pointer events. */
-#right-col { position: absolute; display: flex; flex-direction: column; gap: 6px; pointer-events: none; right: 8px; top: 8px; width: 260px; align-items: stretch; }
+#right-col { position: absolute; display: flex; flex-direction: column; gap: 6px; pointer-events: none; right: 8px; top: 8px; width: 260px; align-items: stretch; max-height: calc(100% - 148px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; } /* POL-A: a tall inspector scrolls above the News button instead of running under it */
+#right-col::-webkit-scrollbar { display: none; }
+.town-caption { z-index: 21 !important; } /* below #ui (z 22): a modal footer / menu item is never covered by the caption */
+@media (max-width: 520px), (max-height: 520px) { .town-caption { display: none !important; } } /* Space: next town means nothing on touch */
 #right-col > * { position: static; pointer-events: auto; }
 #tool-status { background: rgba(20,28,40,0.78); color: #fff; border-radius: 6px; padding: 4px 8px; font: calc(12px * var(--ui-scale, 1)) var(--font-ui); }
 #tool-status b { color: #ffd070; }

@@ -57,9 +57,9 @@ export class StNews extends StElement {
   private absDay = 0;
 
   protected css(): string {
-    return `:host{position:absolute;right:8px;bottom:84px;width:244px}.wrap{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+    return `:host{position:absolute;right:8px;bottom:84px;width:260px}.wrap{display:flex;flex-direction:column;gap:4px;align-items:stretch}
 .wrap>button{white-space:nowrap}
-@media (max-width:1099px){:host{width:auto;min-width:64px}:host(.open){width:244px}.wrap>button .w{display:none}}
+@media (max-width:1099px){:host{width:auto;min-width:64px}:host(.open){width:260px}.wrap>button .w{display:none}}
 .list{max-height:clamp(100px,calc(100vh - 480px),240px);overflow:auto;display:flex;flex-direction:column;gap:3px}
 .e{display:flex;gap:6px;align-items:flex-start;padding:3px 6px;border-radius:4px;background:rgba(20,28,40,.85);border-left:3px solid #5a7090;cursor:default}
 .e.loc{cursor:pointer}.e .go{margin-top:2px;font-size:11px;padding:0 6px}.e.crit{background:rgba(70,20,20,.9)}.e.good{border-color:#4caf50}.e.warn{border-color:#e0a030}.e.bad{border-color:#ff5555}
