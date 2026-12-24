@@ -4,6 +4,21 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Highlights
+
+- **A new scenario, A Breath of Fresh Air**: a valley whose council wants clean power, a whole forest and the cars left at the station. One chairlift, a blue run and $160,000, from 1 October for eighteen months (two winters).
+- **Green power is the puzzle**: solar, wind, hydro and biomass offset the lifts' energy bill (the grid still takes at most 60 %), the objectives count the share of the last months, a Train Station brings guests by rail, and the forest must stay whole.
+- **Gold needs half your power green for two months and a fifth of the arrivals by train**; the carbon-neutral certificate is a bonus, and the snowscooter and quad bases stay allowed (they only cost sustainability).
+- **Rudi points to a first generator on day one** in this scenario, before any energy has been measured.
+
+### Added
+
+- **Scenario *A Breath of Fresh Air*** (`breath-of-fresh-air`, 4 stars, 128 / seed 66, 1 October start, 18 months, `docs/scenarios.md` "0.17.0"): six read-only facts (`greenShare`, `sustainability`, `forestLost`, `railShare`, `ecoCertified`, `greenKinds`), the `scenario` save is v5 (this month's grid sums, written only when > 0; older saves load with 0), bot script `ecoScript`, `scripts/analysis/ecoSeedScan.ts`, `npm run ecoscen:sanity`.
+
+### Changed
+
+- Rudi's `energy.green` tip shows from day one in a scenario with a green-power objective. No golden moved.
+
 ## [0.16.0] - 2026-12-23 (pre-release)
 
 ### Highlights

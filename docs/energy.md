@@ -82,3 +82,6 @@ The Eco Centre (level 4) opens an Eco programme worth up to +29 facet points (a 
 
 ## Floodlights (0.12.0)
 The masts of lit runs draw `NIGHT.kwPerMast` (1.2 kW each) from dusk while a night lift runs. The dollars go onto the lift energy line AND into the grid demand (like the heated pools), so green generators offset them under the same capped share. See `docs/night-skiing.md`.
+
+## Scenario: A Breath of Fresh Air (0.17.0)
+The eco scenario reads the grid without changing it: the runner samples `energy.last` (`demand`, `applied`) once a day and closes a month on `finance:monthClosed`; the fact `greenShare` is applied / demand of the last closed month, so it can never exceed the 60 % `ENERGY.maxOffsetShare` (the gold target is 50 %). `greenKinds` counts the distinct generator kinds of the active buildings. In a scenario with a `greenShare` objective Rudi's `energy.green` tip shows from day one while no generator works. See `docs/scenarios.md` "0.17.0 A Breath of Fresh Air".
