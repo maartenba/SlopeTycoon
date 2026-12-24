@@ -9,7 +9,7 @@ export class StHelp extends StElement {
   private readonly dlg: Modal;
   protected css(): string {
     return ':host{position:absolute;right:8px;bottom:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}' +
-      '.grid h3{margin:0 0 4px;font:400 var(--fs-lg)/1.2 var(--font-display);color:#ffd070}.r{display:flex;gap:12px;justify-content:space-between;padding:1px 0}.k{font-weight:800;color:#ffd070;white-space:nowrap}.a{text-align:right;color:#dbe6f6}';
+      '.grid h3{margin:0 0 4px;font:400 var(--fs-lg)/1.2 var(--font-display);color:#ffd070}.r{display:grid;grid-template-columns:128px 1fr;gap:12px;padding:1px 0}.k{font-weight:800;color:#ffd070;white-space:nowrap}.a{text-align:left;color:#dbe6f6}';
   }
   constructor() {
     super();

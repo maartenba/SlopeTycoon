@@ -92,6 +92,7 @@ export class StSettings extends StElement {
       '.cos{display:flex;flex-direction:column;gap:8px}.cos .grp{display:flex;flex-direction:column;gap:4px}.cos .grp>label{font-weight:700;color:#cfe0f5;font-size:var(--fs-sm)}.tiles{display:flex;flex-wrap:wrap;gap:6px}' +
       '.tile{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:104px;padding:5px;border-radius:8px;background:#1c2838;border:2px solid #2f4057;color:#dbe7f5;cursor:pointer;text-align:center;font-size:11.5px}.tile:hover:not([disabled]){border-color:#5a7090}.tile.sel{border-color:#e0b84a}.tile[disabled]{cursor:not-allowed;opacity:.62}' +
       '.tile .sw{display:flex;height:16px;border-radius:4px;overflow:hidden}.tile .sw i{flex:1}.tile .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .lk{font-size:10px;color:#e0b84a;line-height:1.15;min-height:23px;display:flex;align-items:center;justify-content:center;gap:3px}.tile .lk svg{flex:none}' +
+      '.row:has(>input[type=range]){display:grid;grid-template-columns:172px minmax(80px,1fr) 52px;gap:10px;align-items:center}.row:has(>input[type=range])>label{min-width:0!important}.row:has(>input[type=range])>.v{width:auto;text-align:right}.links{margin-top:4px}' +
       '.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;box-sizing:border-box;padding-right:2px}.cols>*{min-width:0}@media (max-width:700px){.cols{grid-template-columns:1fr}}';
   }
 
@@ -111,7 +112,7 @@ export class StSettings extends StElement {
 
   constructor() {
     super();
-    this.dlg = new Modal(this.root, { title: 'Settings', icon: '⚙', size: 'md', pausesGame: true, onOpen: () => this.setAttribute('open', ''), onClose: () => this.removeAttribute('open') });
+    this.dlg = new Modal(this.root, { title: 'Settings', icon: '⚙', size: 'lg', pausesGame: true, onOpen: () => this.setAttribute('open', ''), onClose: () => this.removeAttribute('open') });
     this.hint.className = 'hintbtn';
     this.hint.append(icon('mute', 16)); this.hint.setAttribute('aria-label', 'Click to enable sound');
     this.hint.title = 'Click to enable sound';
@@ -334,8 +335,8 @@ export class StSettings extends StElement {
     if (g?.hints) { const b = this.hintsBox = document.createElement('input'); this.gameSec.append(this.chk(b, 'Show hints', g.hints.title ?? 'Contextual tips and the assistant', (on) => g.hints!.set(on))); }
     if (g?.monthSummary) { const b = document.createElement('input'); b.dataset.opt = 'monthSummary'; b.checked = g.monthSummary.get(); this.gameSec.append(this.chk(b, 'Month-end summary', 'Show a small card with income, expenses and net when a month closes', (on) => g.monthSummary!.set(on))); }
     if (g?.yearReport) { const b = document.createElement('input'); b.dataset.opt = 'yearReport'; b.checked = g.yearReport.get(); this.gameSec.append(this.chk(b, 'Year-end report', 'Show the Resort of the Year report (and pause the game) when an in-game year ends. Past reports stay in Finance > Reports', (on) => g.yearReport!.set(on))); }
-    if (g?.replayTutorial) { const b = document.createElement('button'); b.textContent = 'Replay tutorial'; b.title = 'Restart the guided tutorial on its own map'; b.addEventListener('click', () => g.replayTutorial!()); this.gameSec.append(b); }
-    if (g?.unmuteNews) { const b = document.createElement('button'); b.textContent = 'Unmute news'; b.title = 'Show all news categories again'; b.addEventListener('click', () => g.unmuteNews!()); this.gameSec.append(b); }
+    if (g?.replayTutorial) { const b = document.createElement('button'); b.textContent = 'Replay tutorial'; b.title = 'Restart the guided tutorial on its own map'; b.addEventListener('click', () => g.replayTutorial!()); this.linksBox.prepend(b); }
+    if (g?.unmuteNews) { const b = document.createElement('button'); b.textContent = 'Unmute news'; b.title = 'Show all news categories again'; b.addEventListener('click', () => g.unmuteNews!()); this.linksBox.prepend(b); }
     if (!this.gameSec.childElementCount) this.gameSec.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'Gameplay options appear once a game is running.' }));
   }
 

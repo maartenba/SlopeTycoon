@@ -53,6 +53,7 @@ export class StNewGame extends StElement {
   protected css(): string {
     return ':host{display:block;width:0;height:0}.prog{height:6px;background:#34465e;border-radius:3px;overflow:hidden}.prog>i{display:block;height:100%;width:40%;background:#e0a030;animation:p 1s infinite linear}@keyframes p{from{margin-left:-40%}to{margin-left:100%}}' +
       '.err{color:#ff8a8a;min-height:0}.seg{display:flex;gap:4px;flex-wrap:wrap}.field>label,.field>.lbl{min-width:118px}.seed{width:210px}details{border-top:1px solid #34465e;padding-top:6px}summary{display:flex;align-items:center;min-height:var(--touch-min,0px);cursor:pointer;color:#cfe0f5;font-weight:700}' +
+      'summary::before{content:"\\25B8";display:inline-block;width:14px;color:#ffd070}details[open]>summary::before{content:"\\25BE"}summary::-webkit-details-marker{display:none}@media (max-width:520px),(max-height:520px){.field:has(.seed){flex-wrap:nowrap}.field .seed{width:auto;flex:1 1 0;min-width:0}}' +
       '@media (prefers-reduced-motion:reduce){.prog>i{animation:none;width:100%}}';
   }
 
@@ -167,7 +168,7 @@ export class StNewGame extends StElement {
     money.value = String(startingMoney(c)); money.setAttribute('aria-label', 'Starting money');
     this.moneyOut.className = 'money'; this.moneyOut.textContent = formatMoney(startingMoney(c)) + (c.money === null ? ' (difficulty default)' : '');
     money.addEventListener('input', () => { this.cfg.money = Number(money.value); this.moneyOut.textContent = formatMoney(this.cfg.money); });
-    const loan = document.createElement('input'); loan.type = 'checkbox'; loan.checked = c.startLoan; loan.addEventListener('change', () => { this.cfg.startLoan = loan.checked; });
+    const loan = document.createElement('input'); loan.type = 'checkbox'; loan.className = 'toggle'; loan.checked = c.startLoan; loan.addEventListener('change', () => { this.cfg.startLoan = loan.checked; });
     const radius = document.createElement('input'); radius.type = 'number'; radius.min = String(WALKING_RADIUS_RANGE.min); radius.max = String(WALKING_RADIUS_RANGE.max); radius.value = String(c.radius ?? WALKING_RADIUS_TILES); radius.style.width = '64px';
     radius.addEventListener('change', () => { const v = Number(radius.value); this.cfg.radius = v === WALKING_RADIUS_TILES ? null : normalizeConfig({ radius: v }).radius; });
     const starter = this.seg([{ v: false, text: 'Empty map', title: 'Only the Base Lodge and roads' }, { v: true, text: 'Pre-built resort', title: 'Sandbox: lifts, pistes and services are already there' }], c.starterResort, (v) => this.set({ starterResort: v }));
