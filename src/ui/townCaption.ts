@@ -1,3 +1,5 @@
+import { modalStack } from './modal';
+
 export interface CaptionHandle { el: HTMLElement; setText(t: string): void; dispose(): void }
 
 /**
@@ -20,6 +22,12 @@ export function mountTownCaption(doc: Document, text: string, onShuffle: () => v
   btn.addEventListener('click', () => onShuffle());
   el.append(label, hint, btn);
   host.appendChild(el);
+  // Never over a dialog, never on touch (Space means nothing there, and an iPhone / iPad can be wider than the 520 px media rule):
+  // hidden while any modal / popup is open and on a coarse pointer / no-hover device / `data-touch`.
+  const isTouch = (): boolean => doc.documentElement.hasAttribute('data-touch') || !!doc.defaultView?.matchMedia?.('(pointer: coarse), (hover: none)').matches;
+  const sync = (): void => { el.style.display = modalStack.size > 0 || isTouch() ? 'none' : 'flex'; };
+  const offModal = modalStack.onChange(sync);
+  sync();
   const onKey = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key !== ' ' && e.key.toLowerCase() !== 'n') return;
@@ -29,5 +37,5 @@ export function mountTownCaption(doc: Document, text: string, onShuffle: () => v
     onShuffle();
   };
   doc.addEventListener('keydown', onKey);
-  return { el, setText: (t) => { label.textContent = t; }, dispose: () => { doc.removeEventListener('keydown', onKey); el.remove(); } };
+  return { el, setText: (t) => { label.textContent = t; }, dispose: () => { offModal(); doc.removeEventListener('keydown', onKey); el.remove(); } };
 }

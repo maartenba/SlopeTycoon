@@ -28,3 +28,23 @@ describe('title town caption', () => {
     add.mockRestore(); rem.mockRestore();
   });
 });
+
+import { modalStack } from '../../src/ui/modal';
+describe('title town caption: never over a dialog / on touch', () => {
+  it('hides while a modal is open and returns after', () => {
+    const h = mountTownCaption(document, 'x', () => {});
+    expect(h.el.style.display).toBe('flex');
+    const e = { close() {}, trap: { containsFocus: () => false, cycle() {} } };
+    modalStack.push(e);
+    expect(h.el.style.display).toBe('none');
+    modalStack.remove(e);
+    expect(h.el.style.display).toBe('flex');
+    h.dispose();
+  });
+  it('is hidden under data-touch', () => {
+    document.documentElement.setAttribute('data-touch', '');
+    const h = mountTownCaption(document, 'x', () => {});
+    expect(h.el.style.display).toBe('none');
+    h.dispose(); document.documentElement.removeAttribute('data-touch');
+  });
+});
