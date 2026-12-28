@@ -5,7 +5,7 @@ import { ViewModeMachine } from './view/ViewMode';
 import { ViewFog, fogDensityFor, fogRangeFor } from './Fog';
 import { ShadowRig } from './ShadowRig';
 import { QUALITY_PRESETS, pixelRatioFor, type GraphicsQuality } from '../config/balance';
-import { scaledPixelRatio, type RenderScale } from './renderScale';
+import { scaledPixelRatio, clampPixelRatio, type RenderScale } from './renderScale';
 
 export class Renderer {
   readonly webgl: THREE.WebGLRenderer;
@@ -26,6 +26,7 @@ export class Renderer {
   quality: GraphicsQuality = 'med';
   private raf = 0;
   private last = 0;
+  private ro: ResizeObserver | null = null;
   private onResize = (): void => this.resize();
   /** Runs after the iso controls and BEFORE `onFrame` (the ride rig positions its camera here so every per-frame consumer sees the final pose). */
   preFrame: ((dt: number) => void) | null = null;
@@ -52,6 +53,10 @@ export class Renderer {
     this.rig.setMapSize(mapSize);
     this.fog = new ViewFog(this.scene);
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('orientationchange', this.onResize);
+    window.visualViewport?.addEventListener('resize', this.onResize);
+    if (typeof ResizeObserver !== 'undefined') { this.ro = new ResizeObserver(this.onResize); this.ro.observe(container); }
+    this.applyPixelRatio();
     this.resize();
   }
 
@@ -97,14 +102,24 @@ export class Renderer {
   /** Render scale (0.10.1): supersampling multiplier on the tier's pixel ratio; 1x = unchanged. */
   renderScale: RenderScale = '1x';
   setRenderScale(s: RenderScale): void { this.renderScale = s; this.applyPixelRatio(); this.resize(); }
-  private applyPixelRatio(): void { this.webgl.setPixelRatio(scaledPixelRatio(pixelRatioFor(this.quality, window.devicePixelRatio), this.renderScale)); }
+  private wantedRatio = 1;
+  private applyPixelRatio(): void {
+    this.wantedRatio = scaledPixelRatio(pixelRatioFor(this.quality, window.devicePixelRatio), this.renderScale);
+    this.webgl.setPixelRatio(this.wantedRatio);
+  }
 
   setShadows(on: boolean): void { this.shadows.setEnabled(on); }
 
   resize(): void {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.webgl.setSize(w, h);
+    // The CSS size comes from the stylesheet (#app canvas 100% x 100%), never from an inline px size measured once: on iOS Safari the toolbar
+    // moves the layout viewport without always firing a window resize, and a stale inline height left the lower part of the screen undrawn.
+    // The drawing buffer is clamped to the GPU / WebView limits (iOS caps a canvas area), the CSS size stays full.
+    const gl = this.webgl.getContext();
+    const maxDim = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number || 4096, (gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | null)?.[0] ?? 4096);
+    this.webgl.setPixelRatio(clampPixelRatio(this.wantedRatio, w, h, maxDim));
+    this.webgl.setSize(w, h, false);
     this.controls.setAspect(w / h);
     this.rig.setAspect(w / h);
   }
@@ -146,6 +161,9 @@ export class Renderer {
   dispose(): void {
     cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('orientationchange', this.onResize);
+    window.visualViewport?.removeEventListener('resize', this.onResize);
+    this.ro?.disconnect();
     this.controls.dispose();
     this.webgl.dispose();
     this.webgl.domElement.remove();

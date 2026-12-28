@@ -32,3 +32,12 @@ export class RenderScaleGuard {
     return false;
   }
 }
+
+/** iOS Safari caps a canvas at 16,777,216 px (4096 x 4096); beyond it the buffer is partly or not drawn. Stay well under it. */
+export const MAX_BUFFER_AREA = 16_000_000;
+/** Largest pixel ratio <= `ratio` whose drawing buffer (w x h CSS px) fits `maxDim` per side and MAX_BUFFER_AREA; never below 1 unless the CSS size itself is over the limits. */
+export function clampPixelRatio(ratio: number, w: number, h: number, maxDim = 4096, maxArea = MAX_BUFFER_AREA): number {
+  if (!(w > 0) || !(h > 0)) return ratio;
+  const byDim = maxDim / Math.max(w, h), byArea = Math.sqrt(maxArea / (w * h));
+  return Math.max(0.25, Math.min(ratio, byDim, byArea));
+}

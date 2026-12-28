@@ -27,3 +27,15 @@ describe('render scale (0.10.1)', () => {
     expect(n).toBe(1);
   });
 });
+
+import { clampPixelRatio, MAX_BUFFER_AREA } from '../../src/render/renderScale';
+describe('clampPixelRatio (iOS drawing-buffer cap)', () => {
+  it('keeps the ratio when the buffer fits', () => { expect(clampPixelRatio(3, 390, 844)).toBe(3); });
+  it('lowers it so the buffer stays under the area and side limits', () => {
+    const r = clampPixelRatio(3, 1366, 1024, 4096, 4_000_000);
+    expect(1366 * r * 1024 * r).toBeLessThanOrEqual(4_000_000 + 1);
+    expect(clampPixelRatio(3, 2000, 900, 4096) * 2000).toBeLessThanOrEqual(4096);
+    expect(clampPixelRatio(3, 3000, 3000) ** 2 * 9e6).toBeLessThanOrEqual(MAX_BUFFER_AREA + 1);
+  });
+  it('ignores a zero size', () => { expect(clampPixelRatio(2, 0, 0)).toBe(2); });
+});
