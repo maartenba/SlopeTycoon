@@ -73,6 +73,6 @@ The snow line follows the real calendar, so by April the high slopes still ski w
 
 ## Free, offline, private, on a phone too
 
-The game is free and has no ads. It runs on a phone or tablet with touch controls, though the map is happiest on a bigger screen, and the [player guide](page:getting-started) covers the first hour. There are no accounts. If you click Allow on the consent bar, anonymous usage statistics are sent so I can see what is being played; if you do not, nothing is sent. The details are on the [privacy page](lp:privacy).
+The game is free and has no ads. It runs on a phone or tablet with touch controls, though the map is happiest on a bigger screen, and the [player guide](page:getting-started) starts with your first lift. There are no accounts. If you click Allow on the consent bar, anonymous usage statistics are sent so I can see what is being played; if you do not, nothing is sent. The details are on the [privacy page](lp:privacy).
 
 It is a pre-release, so expect rough edges and balance changes between versions. The [devlog](lp:devlog) lists what changed in each release.

@@ -70,7 +70,7 @@ describe('keyword landing pages', () => {
   it('round 2 keyword pages: distinct titles, the sequel question, the builder phrase, no stray competitor names', () => {
     const by = (slug: string): string => pages.find((p) => p.path === slug)!.html;
     const title = (h: string): string => /<title>([^<]*)<\/title>/.exec(h)![1]!;
-    expect(title(by('ski-resort-tycoon'))).toBe('Ski Resort Tycoon Online: Play Free');
+    expect(title(by('ski-resort-tycoon'))).toBe('Ski Resort Tycoon You Can Play Free in a Browser');
     expect(title(by('play-ski-games-online'))).toMatch(/^Play Ski Games Online/);
     expect(title(by('build-a-ski-resort'))).toMatch(/Build a Ski Resort/);
     expect(plainText(by('ski-resort-tycoon'))).toContain('Is there a Ski Resort Tycoon 2?');
