@@ -24,6 +24,10 @@ describe('site crawler', () => {
     expect(resolveRel('guide/x/index.html', '../../assets/a.png')).toBe('assets/a.png'); expect(resolveRel('index.html', './play/#a')).toBe('play');
     expect(resolveRel('index.html', '../out')).toBeNull(); expect(extractRefs('<img src="a.png" srcset="b.webp 640w, c.webp 1280w"><a href="#x">')).toHaveLength(4);
   });
+  it('flags a second <title> (an inline SVG title counts)', () => {
+    const d = fixture({}, { 'index.html': page('Home', '<a href="guide/">g</a><a href="./play/">p</a><svg role="img"><title>Logo</title></svg>') });
+    expect(checkSite(d).problems.join('\n')).toMatch(/index\.html: 2 <title> elements/);
+  });
   it('passes on a healthy fixture', () => { const r = checkSite(fixture()); expect(r.problems).toEqual([]); expect(r.pages).toBe(3); });
   it('reports broken links, missing anchors, missing alt, root-absolute and external URLs', () => {
     const d = fixture({}, { 'index.html': page('Home', '<a href="nope/">b</a><a href="guide/x/#zzz">a</a><img src="assets/shots/a-640.webp" width="1" height="1"><a href="/play/">r</a><a href="https://evil.example/">e</a><a href="https://github.com/o/r">ok</a>') });

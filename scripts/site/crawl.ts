@@ -104,6 +104,7 @@ export function checkSite(dir: string, opts: { siteUrl?: string; budgets?: Budge
   for (const f of htmlFiles) {
     const h = html(f);
     if (!/<title>[^<]{3,}<\/title>/.test(h)) bad(`${f}: missing <title>`);
+    { const nt = (h.match(/<title[\s>]/g) ?? []).length; if (nt > 1) bad(`${f}: ${nt} <title> elements (inline SVG titles count): exactly one, in <head>`); }
     if (!/<meta name="description" content="[^"]{30,}"/.test(h)) bad(`${f}: missing meta description`);
     if (!/<html lang="/.test(h)) bad(`${f}: missing html lang`);
     if ((h.match(/<h1[ >]/g) ?? []).length !== 1) bad(`${f}: needs exactly one <h1>`);

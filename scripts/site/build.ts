@@ -55,7 +55,9 @@ export async function buildSite(env: SiteEnv = siteEnv()): Promise<{ pages: numb
   const man = loadManifest(); const errs = validateManifest(man); if (errs.length) throw new Error(errs.join('; '));
   const idx = readIndex(); const shots: Record<string, ShotInfo> = {};
   for (const m of man.shots) { const s = shotInfo(m, idx); if (s) shots[m.id] = s; }
-  const markSvg = logoSvg({ variant: 'mark' }), fullLogo = logoSvg({ variant: 'full' }).replace('class="logo logo-full"', 'class="logo logo-full logo"');
+  // the inline logos keep role=img + aria-label but drop the SVG <title>: a page has ONE <title>, in <head>
+  const noTitle = (svg: string): string => svg.replace(/<title>[^<]*<\/title>/g, '');
+  const markSvg = noTitle(logoSvg({ variant: 'mark' })), fullLogo = noTitle(logoSvg({ variant: 'full' })).replace('class="logo logo-full"', 'class="logo logo-full logo"');
 
   // assets
   mkdirSync(join(OUT, 'assets', 'fonts'), { recursive: true }); mkdirSync(join(OUT, 'assets', 'icons'), { recursive: true });
