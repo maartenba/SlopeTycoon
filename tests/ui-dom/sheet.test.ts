@@ -16,7 +16,9 @@ const mk = (attrs: Record<string, string> = {}): ReturnType<typeof el<'st-sheet'
 const root = (s: HTMLElement): ShadowRoot => s.shadowRoot!;
 const sheetEl = (s: HTMLElement): HTMLElement => root(s).querySelector('.sheet')!;
 const handle = (s: HTMLElement): HTMLButtonElement => root(s).querySelector('.handle')!;
-const ptr = (type: string, y: number, t: number, x = 100): Event => { const e = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0 }); Object.defineProperties(e, { pointerId: { value: 1 }, pointerType: { value: 'touch' }, timeStamp: { value: t } }); return e; };
+// StSheet reads `e.timeStamp || performance.now()`: a 0 stamp (the first event of a drag) would fall back to the REAL clock, so a slow runner got a negative / huge dt and a fling. All synthetic stamps are offset so none is 0.
+const T0 = 1000;
+const ptr = (type: string, y: number, t: number, x = 100): Event => { const e = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0 }); Object.defineProperties(e, { pointerId: { value: 1 }, pointerType: { value: 'touch' }, timeStamp: { value: t + T0 } }); return e; };
 const heightOf = (s: HTMLElement): number => parseFloat(sheetEl(s).style.height);
 
 describe('st-sheet', () => {
