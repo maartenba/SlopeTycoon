@@ -3,6 +3,15 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.18.1",
+    "date": "2026-12-29",
+    "highlights": [
+      "Title caption gone from dialogs on iPhone: the \"Space: next town\" caption no longer sits over the New game dialog on a phone.",
+      "Phones get new versions on the next launch: the title screen now installs a waiting update by itself and reloads once, and the app checks for one…",
+      "One-time step for phones still on an old version: close the app completely and open it again once; after that updates arrive on their own."
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2026-12-29",
     "highlights": [
@@ -22,16 +31,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "Green power is the puzzle: solar, wind, hydro and biomass offset the lifts' energy bill (the grid still takes at most 60 %), the objectives count…",
       "Gold needs half your power green for two months and a fifth of the arrivals by train; the carbon-neutral certificate is a bonus, and the snowscooter…",
       "Rudi points to a first generator on day one in this scenario, before any energy has been measured."
-    ]
-  },
-  {
-    "version": "0.16.0",
-    "date": "2026-12-23",
-    "highlights": [
-      "Snow Tubing Park: a new family winter venue (level 2, $9,500) with three groomed lanes and a carpet that brings the tubes back up. Families and…",
-      "It needs a gentle slope with snow: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow…",
-      "A proper little ticket hut: a pitched roof, a serving window with a counter and a striped awning, a sign board on the roof and a rack of waiting…",
-      "Rudi can point you to it: when many of your guests are families he suggests a park, and a new trophy, Tube time, counts a thousand laps."
     ]
   }
 ];

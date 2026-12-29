@@ -370,9 +370,14 @@ async function showMainMenu(): Promise<void> {
     }
   }
   if (!ui || params.has('nomenu')) return;
-  // Title screen registers the service worker too (docs/pwa.md): a first-time visitor who only sees the title still gets the menu music cached. Same guards as the game page
-  // (production build, https / localhost, dev cleanup); no update card here (nothing to save): a waiting new version is announced by the game page, or applies when all tabs close.
-  void registerSW({ prod: import.meta.env.PROD, navigator, protocol: location.protocol, hostname: location.hostname, cachesApi: typeof caches !== 'undefined' ? caches : undefined, reload: () => { /* title: never reloads by itself */ }, onUpdate: () => { /* game page shows the update card */ } }).catch(() => { /* never affects the title */ });
+  // Title screen registers the service worker too (docs/pwa.md): a first-time visitor who only sees the title still gets the menu music cached. Same guards as the game page.
+  // Nothing to save here, so a waiting new version is applied AT ONCE (as soon as no dialog is open) and the page reloads once: an iPhone home-screen app never closes all
+  // its tabs, so before 0.18.1 it kept serving the old shell for ever (the 0.18.0 caption fix never reached it).
+  void registerSW({ prod: import.meta.env.PROD, navigator, protocol: location.protocol, hostname: location.hostname, cachesApi: typeof caches !== 'undefined' ? caches : undefined, reload: () => { window.location.reload(); }, onUpdate: (apply) => {
+    let off = (): void => {};
+    const go = (): void => { if (modalStack.size === 0) { off(); void apply(); } };
+    off = modalStack.onChange(go); go();
+  } }).catch(() => { /* never affects the title */ });
   const saves = saveBackend ? new SaveManager({ backend: saveBackend, getSim: () => null, restore: async (_env, id) => { window.location.search = loadQuery(id); }, toast: () => {}, download: downloadBytes }) : null;
   const menuAudio = params.has('nomenumusic') ? null : (() => { try { return createMenuAudio({ storage: (() => { try { return window.localStorage; } catch { return null; } })(), rand: uiRand }); } catch (e) { console.warn('[menu music] disabled:', e); return null; } })();
   (window as unknown as { __menuAudio?: unknown }).__menuAudio = menuAudio;

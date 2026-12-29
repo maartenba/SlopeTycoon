@@ -7,6 +7,7 @@ export interface SwReg {
   installing: { state: string; addEventListener(t: 'statechange', fn: () => void): void } | null;
   addEventListener(t: 'updatefound', fn: () => void): void;
   unregister(): Promise<boolean>;
+  update?(): Promise<unknown>;
 }
 export interface SwContainer {
   controller: unknown;
@@ -62,6 +63,10 @@ export async function registerSW(env: PwaEnv): Promise<PwaDecision> {
     const w = reg.installing;
     w?.addEventListener('statechange', () => { if (w.state === 'installed' && sw.controller) announce(reg); });
   });
+  // A home-screen app on iOS resumes without a navigation, so the browser never re-checks sw.js: ask on every return to the foreground.
+  if (typeof document !== 'undefined' && reg.update) {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void reg.update?.().catch(() => { /* offline */ }); });
+  }
   return 'registered';
 }
 

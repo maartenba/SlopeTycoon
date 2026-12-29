@@ -268,5 +268,9 @@
     "tagline": "a museum, a dairy and tidier screens",
     "lead": "Two new buildings for the quiet days. The Ski Museum is an indoor visit that gets busy when it rains, storms or fogs over, and the Cheese Dairy sells baskets of cheese all year, with a bonus next to an Alpine Farm. I also went through every screen and tidied what looked off: signs that showed a quarter of their text, dialogs that were hard to read, and a phone bug where the map only drew in part of the screen. Tell me if the museum draws too many guests on a bad day.",
     "shot": "almabtrieb"
+  },
+  "0.18.1": {
+    "tagline": "the caption was never the problem",
+    "lead": "A friend still saw the title caption over the New game dialog on his iPhone, even after I fixed it. The fix was fine, but his app never got it. The title screen never installed a waiting update, so a home-screen app kept the old version for ever. It now updates itself on the next launch."
   }
 }

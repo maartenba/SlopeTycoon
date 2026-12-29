@@ -48,3 +48,28 @@ describe('title town caption: never over a dialog / on touch', () => {
     h.dispose(); document.documentElement.removeAttribute('data-touch');
   });
 });
+
+import { registerComponents, el } from '../../src/ui';
+describe('title town caption: the REAL New game dialog / touch detection (0.18.1)', () => {
+  it('is hidden while the real New game dialog is open and returns when it closes', () => {
+    registerComponents();
+    const ng = el('st-new-game') as unknown as { open(): void; close(): void; isOpen: boolean; bind(a: unknown): void };
+    document.body.append(ng as unknown as Node);
+    ng.bind({ random: () => 0.5, start: () => {}, cancel: () => {} });
+    const h = mountTownCaption(document, 'Alpine Village · seed 33 · Cloud Heights', () => {});
+    expect(h.el.style.display).toBe('flex');
+    ng.open();
+    expect(ng.isOpen).toBe(true);
+    expect(h.el.style.display).toBe('none');
+    ng.close();
+    expect(h.el.style.display).toBe('flex');
+    h.dispose(); (ng as unknown as Element).remove();
+  });
+  it.each(['(pointer: coarse), (hover: none)'])('is hidden when matchMedia reports touch (%s)', (q) => {
+    const orig = window.matchMedia;
+    window.matchMedia = ((m: string) => ({ matches: m === q, media: m, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const h = mountTownCaption(document, 'x', () => {});
+    expect(h.el.style.display).toBe('none');
+    h.dispose(); window.matchMedia = orig;
+  });
+});

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, it, expect, vi } from 'vitest';
 import { registerSW, canRegister, watchOnline, watchInstall, type SwContainer, type SwReg } from '../../src/pwa/registerSW';
 
@@ -73,5 +74,22 @@ describe('update toast (limiter)', () => {
     const l = new ToastLimiter(); const run = vi.fn();
     expect(l.push({ key: 'pwa:update', text: 'Update available — reload', severity: 'good', tier: 'important', ttlMs: 600000, action: { label: 'Reload', run } }, 0)).toBe('shown');
     const t = l.visible(100000)[0]!; expect(t.action!.label).toBe('Reload'); t.action!.run(); expect(run).toHaveBeenCalled();
+  });
+});
+
+describe('registerSW: foreground update check + apply-at-once (0.18.1)', () => {
+  it('asks the registration to update when the page becomes visible again', async () => {
+    const m = mkSw(); (m.reg as SwReg).update = vi.fn(async () => undefined);
+    await registerSW(base(m.sw));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect((m.reg as SwReg).update).toHaveBeenCalled();
+  });
+  it('an onUpdate that applies at once posts SKIP_WAITING and reloads once on controllerchange', async () => {
+    const m = mkSw(); const env = base(m.sw, { onUpdate: (apply: () => Promise<boolean>) => { void apply(); } });
+    await registerSW(env); m.foundUpdate();
+    await Promise.resolve(); await Promise.resolve();
+    expect(m.posted).toEqual([{ type: 'SKIP_WAITING' }]);
+    m.l.controllerchange!(); m.l.controllerchange!();
+    expect(env.reload).toHaveBeenCalledTimes(1);
   });
 });

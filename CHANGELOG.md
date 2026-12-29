@@ -4,6 +4,18 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-29 (pre-release)
+
+### Highlights
+
+- **Title caption gone from dialogs on iPhone**: the "Space: next town" caption no longer sits over the New game dialog on a phone.
+- **Phones get new versions on the next launch**: the title screen now installs a waiting update by itself and reloads once, and the app checks for one every time you come back to it.
+- **One-time step for phones still on an old version**: close the app completely and open it again once; after that updates arrive on their own.
+
+### Fixed
+
+- The 0.18.0 caption fix never reached iPhones: the title screen never applied a waiting service-worker update, so a home-screen app kept the old shell for ever. `src/pwa/registerSW.ts`, `src/main.ts`, `docs/pwa.md`; tests for the real New game dialog, touch detection and the update path.
+
 ## [0.18.0] - 2026-12-29 (pre-release)
 
 ### Highlights

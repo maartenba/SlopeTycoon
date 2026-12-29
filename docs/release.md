@@ -1,6 +1,16 @@
 # Release notes and checklist
 
-Current release: **0.18.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.18.1 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.18.1 (2026-12-29, macOS, Node v24.24.0)
+
+The iPhone title caption: the 0.18.0 code was right, the phone never received it (the title page applied no waiting service-worker update). The title now applies it at once and reloads once, and the app checks for an update when it returns to the foreground. No sim / save / golden change.
+
+| Check | Command | Result |
+|---|---|---|
+| Site | `site:og`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | all green after the devlog semicolon fix |
+| Gate | `npm run gate:full` | 50 of 50 stages pass, wall 27.1 min, no flaky stage |
 
 ## 0.18.0 (2026-12-29, macOS, Node v24.24.0)
 
