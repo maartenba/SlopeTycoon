@@ -1,12 +1,12 @@
 ---
-title: "Ski Resort Tycoon Online: Play Free"
-heading: "Ski Resort Tycoon online: play it free in your browser"
-description: "Play a free ski resort tycoon online in your browser. Shape the mountain, build lifts and pistes, run all four seasons. No download, no account."
+title: "Ski Resort Tycoon You Can Play Free in a Browser"
+heading: "A ski resort tycoon you can play in your browser today"
+description: "Looking for a ski resort tycoon that runs today? Slope Tycoon is a free ski resort game for your browser: build lifts and pistes, four seasons, offline."
 order: 1
 og: ski-resort-tycoon
 hero: hero-winter
 kind: page
-lead: "Slope Tycoon is a ski resort builder that runs in a browser tab. You get a valley, a lodge and some money, and you turn it into a resort with lifts, pistes, a village and a summer season. It is free, there is nothing to install, and your saves stay on your own device."
+lead: "If you remember the old Ski Resort Tycoon and want something like it that runs on a current computer, this is a free ski resort game for your browser. Slope Tycoon is a ski resort builder that runs in a browser tab. You get a valley, a lodge and some money, and you turn it into a resort with lifts, pistes, a village and a summer season. It is free, there is nothing to install, and your saves stay on your own device."
 related:
   - { href: "play-ski-games-online/", text: "Play ski games online", note: "racing, arcade and management ski games, and where this one fits" }
   - { href: "build-a-ski-resort/", text: "How to build a ski resort", note: "lifts, pistes, snow and village, in the order that works" }
@@ -16,7 +16,7 @@ related:
   - { href: "about/", text: "Why I built this", note: "the story behind the game" }
 faq:
   - q: "Can I play Ski Resort Tycoon online, in my browser?"
-    a: "The 2000 game is a Windows program, so it does not run in a tab. A ski resort tycoon that does run in one is Slope Tycoon: open [the game](game:) in a current desktop browser such as Chrome, Edge, Firefox or Safari. It needs JavaScript and WebGL, nothing else. There is no download and no account."
+    a: "The classic Ski Resort Tycoon is an old Windows program, so it does not run in a tab, and it can be hard to get going on a new machine. A ski resort tycoon that does run in one is Slope Tycoon: open [the game](game:) in a current desktop browser such as Chrome, Edge, Firefox or Safari. It needs JavaScript and WebGL, nothing else. There is no download and no account."
   - q: "Is there a Ski Resort Tycoon 2?"
     a: "There was a sequel, Ski Resort Tycoon II, in the early 2000s. Slope Tycoon is not that game and not an official sequel. It is an independent game inspired by the classic, so it has lifts, pistes and a village, and adds 3D, real months and a summer half."
   - q: "Is Slope Tycoon free?"
@@ -24,13 +24,17 @@ faq:
   - q: "Does it work on a Mac, a phone or a tablet?"
     a: "On a Mac, yes, in any current browser. On Windows, Linux and Chromebooks too. Tablets work well with touch controls, and phones are playable but cramped, because the map needs room. It is best on a desktop with a mouse. See [Touch & tablets](page:touch)."
   - q: "Is it the same game as the old Ski Resort Tycoon?"
-    a: "No. Slope Tycoon is an independent game and is not affiliated with the makers of the 2000 game. I loved that one and wanted something in the same spirit. This one is 3D, uses real months and has a summer half."
+    a: "No. Slope Tycoon is an independent game and is not affiliated with the makers of the old game. I loved that one and wanted something in the same spirit. This one is 3D, uses real months and has a summer half."
+  - q: "Is there a free ski resort game I can play without installing anything?"
+    a: "Yes, this one. Slope Tycoon runs in the browser, costs nothing, has no ads and needs no account. After the first visit it also works offline, and you can install it like an app. Start at [Getting started](page:getting-started) if you want a first lift and piste."
+  - q: "Which ski resort tycoon should I try if I want the old feeling?"
+    a: "Slope Tycoon is my attempt at that feeling: tiny skiers, lifts you place yourself, a resort you grow slowly. It is not a copy and it plays differently, in 3D, with real months and a summer season. [Games like Ski Resort Tycoon](lp:games-like-ski-resort-tycoon) lists other ski management games honestly."
   - q: "How long is a game?"
     a: "A day lasts 150 seconds at normal speed and a year has twelve months, so a full year is about half an hour at 1x. Speeds go up to 10x, and you can pause while you build."
   - q: "Where are my saves kept?"
     a: "In your browser's storage on your device. You can export a .slope file as a backup. Nothing is uploaded. See [Saves & offline](page:saves)."
 ---
-## What kind of game this is
+## What kind of ski resort game this is
 
 If you are looking for a ski resort tycoon, this is the short version. You run a mountain resort from above, in 3D. You place lifts, paint pistes, lay out the village and watch small skiers use what you built. Guests pay for passes, food and rooms, and they leave a rating. The money you make pays for the next lift.
 
@@ -44,11 +48,11 @@ At first you only need that loop to work: a lift that people can reach, a piste 
 
 {{fig:slope-guests}}
 
-## If you remember Ski Resort Tycoon
+## Looking for the old Ski Resort Tycoon?
 
-I started playing [Ski Resort Tycoon](https://en.wikipedia.org/wiki/Ski_Resort_Tycoon) around the year 2000, after family ski holidays, to keep the week in the mountains going a bit longer. Slope Tycoon is inspired by that classic. It is not an official sequel, not a remake, and it does not copy it. It keeps the part I liked most, watching tiny skiers use the lift you placed, and adds 3D and seasons.
+I started playing [Ski Resort Tycoon](https://en.wikipedia.org/wiki/Ski_Resort_Tycoon) years ago, after family ski holidays, to keep the week in the mountains going a bit longer. Slope Tycoon is inspired by that classic. It is not an official sequel, not a remake, and it does not copy it. It keeps the part I liked most, watching tiny skiers use the lift you placed, and adds 3D and seasons.
 
-People also search for Ski Resort Tycoon 2 or a ski tycoon game for a modern machine. This is one answer to that, and I wrote an honest page about the others: [games like Ski Resort Tycoon](lp:games-like-ski-resort-tycoon).
+Plenty of people still look for the old game, and for a ski resort tycoon online or free to play. The original is hard to run on a current machine, so I made one that opens in a tab. People also search for Ski Resort Tycoon 2 or a ski tycoon game for a modern machine. This is one answer to that, and I wrote an honest page about the others: [games like Ski Resort Tycoon](lp:games-like-ski-resort-tycoon).
 
 ## Winter and summer
 
@@ -67,8 +71,8 @@ The snow line follows the real calendar, so by April the high slopes still ski w
 
 {{fig:ui-hud}}
 
-## Free, offline, private
+## Free, offline, private, on a phone too
 
-The game is free and has no ads. There are no accounts. If you click Allow on the consent bar, anonymous usage statistics are sent so I can see what is being played; if you do not, nothing is sent. The details are on the [privacy page](lp:privacy).
+The game is free and has no ads. It runs on a phone or tablet with touch controls, though the map is happiest on a bigger screen, and the [player guide](page:getting-started) covers the first hour. There are no accounts. If you click Allow on the consent bar, anonymous usage statistics are sent so I can see what is being played; if you do not, nothing is sent. The details are on the [privacy page](lp:privacy).
 
 It is a pre-release, so expect rough edges and balance changes between versions. The [devlog](lp:devlog) lists what changed in each release.
