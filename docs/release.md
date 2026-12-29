@@ -1,6 +1,17 @@
 # Release notes and checklist
 
-Current release: **0.17.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+Current release: **0.18.0 (pre-release, never call it 1.0 until the owner says so)**. Per-release details: `CHANGELOG.md`.
+
+## 0.18.0 (2026-12-29, macOS, Node v24.24.0)
+
+Ski Museum and Cheese Dairy (two indoor / shop buildings), readable building signs, a UI polish pass over every screen, and two phone fixes (map canvas size on iOS, title caption over dialogs). Only the staff `progression` golden moved. Devlog reuses the `almabtrieb` shot. Owner playtest approved 2026-12-29.
+
+| Check | Command | Result |
+|---|---|---|
+| Size | `npm run size` | 3443.2 kB raw / 1214.9 kB gzip (0.17.0: 1208.2 kB; budget 2048 kB) |
+| Site | `site:og`, `docs:img`, `build:site`, `site:check`, `verify:site` | all OK |
+| Unit | `npm test` | 5675 passed, 146 skipped (560 files; one About-dialog wording test fixed in the changelog, re-run green) |
+| Gate | `npm run gate:full` | 50 of 50 stages pass, wall 32.2 min, 6 slots, no flaky stage; run on the final tree (only this table was edited afterwards) |
 
 ## 0.17.0 (2026-12-24, macOS, Node v24.24.0)
 

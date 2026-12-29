@@ -4,12 +4,16 @@ All notable changes to Slope Tycoon. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-29 (pre-release)
+
 ### Highlights
 
 - **Ski Museum** (level 3, $12,000): a quiet indoor visit for $8, open all year and much busier on rainy, stormy, foggy or heavy-snow days. A rain or storm day also brings a few more guests when you own one (a small bonus, capped, and a bad day still never beats a good one).
 - **Cheese Dairy** (level 2, $8,500): a shop counter on a road selling $11 baskets of cheese all year; next to an Alpine Farm it sells farm cheese in summer, and better still at the Almabtrieb.
-- **Both can be built several times**, but copies share the same guests. Rudi suggests the museum on a stormy day and the dairy when you have an Alpine Farm; two new trophies, *Rainy day out* and *Say cheese*.
+- **Both can be built several times**, but extra copies split the same guests. Rudi suggests the museum on a stormy day and the dairy when you have an Alpine Farm; two new trophies, *Rainy day out* and *Say cheese*.
 - **Readable signs**: the Snow Tubing Park's TUBING board and every other building sign now show their whole text (they were drawing a quarter of the board), and the new boards stand on posts so they read from any side.
+- **Polished screens**: dialogs, sheets, the Level panel, Statistics, Settings and the Load dialog were tidied, with clearer names, wording and spacing, and styled confirmations for bankruptcy and leaving without saving.
+- **Phone fixes**: the map now fills the whole screen on an iPhone, and the title-screen caption no longer sits over dialogs.
 
 ### Added
 

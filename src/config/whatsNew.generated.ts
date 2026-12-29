@@ -3,6 +3,18 @@ import type { WhatsNewEntry } from './whatsNew';
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    "version": "0.18.0",
+    "date": "2026-12-29",
+    "highlights": [
+      "Ski Museum (level 3, $12,000): a quiet indoor visit for $8, open all year and much busier on rainy, stormy, foggy or heavy-snow days. A rain or…",
+      "Cheese Dairy (level 2, $8,500): a shop counter on a road selling $11 baskets of cheese all year; next to an Alpine Farm it sells farm cheese in…",
+      "Both can be built several times, but extra copies split the same guests. Rudi suggests the museum on a stormy day and the dairy when you have an…",
+      "Readable signs: the Snow Tubing Park's TUBING board and every other building sign now show their whole text (they were drawing a quarter of the…",
+      "Polished screens: dialogs, sheets, the Level panel, Statistics, Settings and the Load dialog were tidied, with clearer names, wording and spacing…",
+      "Phone fixes: the map now fills the whole screen on an iPhone, and the title-screen caption no longer sits over dialogs."
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2026-12-24",
     "highlights": [
@@ -20,16 +32,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
       "It needs a gentle slope with snow: build it on an even slope beside a footpath, with the ticket hut at the low end. It closes in storms, heavy snow…",
       "A proper little ticket hut: a pitched roof, a serving window with a counter and a striped awning, a sign board on the roof and a rack of waiting…",
       "Rudi can point you to it: when many of your guests are families he suggests a park, and a new trophy, Tube time, counts a thousand laps."
-    ]
-  },
-  {
-    "version": "0.15.0",
-    "date": "2026-12-22",
-    "highlights": [
-      "A new scenario, After Work Hill: a small town hill where the evenings under the floodlights are the business. One winter, 1 December to 31 March, a…",
-      "Evening skiers now stay for the lights: guests who planned to ski the evening used to be sent home a quarter of an hour before the night lifts…",
-      "More evening guests in After Work Hill: 60 % of the day guests stay for the lights, the evening ticket is almost the price of the day ticket and can…",
-      "Rudi mentions the lights from day one in After Work Hill, before the first guests arrive."
     ]
   }
 ];
